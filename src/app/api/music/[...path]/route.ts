@@ -3,9 +3,12 @@ import { stat, createReadStream } from "fs";
 import { join } from "path";
 import { promisify } from "util";
 import { Readable } from "stream";
+import { resolveInside } from "@/lib/safe-path";
 
 const statAsync = promisify(stat);
 
+// Collections stored in the project's songs folder; everything else is a main album
+const LOCAL_COLLECTIONS = ["B-side", "MINI DISKS", "TOWERING ABOVE THE REST"];
 const MUSIC_BASE = process.env.MUSIC_BASE_PATH || join(process.cwd(), "songs", "MAIN ALBUMS");
 
 export async function GET(
@@ -14,18 +17,15 @@ export async function GET(
 ) {
   const { path } = await params;
   const decodedPath = path.map((p) => decodeURIComponent(p));
-  let filePath = "";
-  if (decodedPath[0] === "B-side" || decodedPath[0] === "MINI DISKS" || decodedPath[0] === "TOWERING ABOVE THE REST") {
-    // Stream local folders directly from the project root/songs folder
-    filePath = join(process.cwd(), "songs", ...decodedPath);
-  } else {
-    // Stream standard albums from external drive
-    filePath = join(/* turbopackIgnore: true */ MUSIC_BASE, ...decodedPath);
+  const [collection, ...rest] = decodedPath;
 
-    // Security: prevent directory traversal for external files
-    if (!filePath.startsWith(MUSIC_BASE)) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
+  // Security: resolveInside rejects any path that leaves its own folder
+  const filePath = LOCAL_COLLECTIONS.includes(collection)
+    ? resolveInside(join(process.cwd(), "songs", collection), ...rest)
+    : resolveInside(MUSIC_BASE, ...decodedPath);
+
+  if (!filePath) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   try {

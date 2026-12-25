@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { join } from "path";
 import * as mm from "music-metadata";
+import { resolveInside } from "@/lib/safe-path";
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
@@ -12,10 +13,10 @@ export async function GET(request: NextRequest) {
 
   try {
     const bsidesDir = join(process.cwd(), "songs", "B-side");
-    const filePath = join(bsidesDir, fileName);
+    const filePath = resolveInside(bsidesDir, fileName);
     
     // ensure no directory traversal
-    if (!filePath.startsWith(bsidesDir)) {
+    if (!filePath) {
        return new NextResponse("Forbidden", { status: 403 });
     }
 

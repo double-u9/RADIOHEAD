@@ -47,8 +47,6 @@ type FullscreenTab = "visualizer" | "lyrics" | "queue" | "equalizer";
 
 export default function FloatingPlayer() {
   const audioRef = useRef<HTMLAudioElement>(null);
-  const progressRef = useRef<HTMLDivElement>(null);
-  const miniProgressRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [dragProgress, setDragProgress] = useState<number | null>(null);
   const [dragVolume, setDragVolume] = useState<number | null>(null);
@@ -384,42 +382,50 @@ export default function FloatingPlayer() {
     navigator.mediaSession.setActionHandler("nexttrack", () => next());
   }, [currentTrack, currentAlbum, togglePlay, previous, next]);
 
-  // ─── Progress bar drag support ─────────────────────────────
-  const handleProgressSeek = useCallback(
-    (e: React.MouseEvent<HTMLDivElement> | MouseEvent, ref: React.RefObject<HTMLDivElement | null>, isFinal = false) => {
-      const el = ref.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const fraction = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      const newTime = fraction * duration;
-      
-      setDragProgress(newTime);
-      
-      if (isFinal) {
-        seek(newTime);
-        setTimeout(() => setDragProgress(null), 50); // slight delay to prevent flicker during store sync
-      }
-    },
-    [duration, seek]
-  );
+  // ─── Progress bar drag support (mouse, touch and pen) ──────
+  const handleProgressPointerDown = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (!e.isPrimary || e.button !== 0) return;
 
-  const handleProgressMouseDown = useCallback(
-    (e: React.MouseEvent<HTMLDivElement>, ref: React.RefObject<HTMLDivElement | null>) => {
-      setIsDragging(true);
-      handleProgressSeek(e, ref, false);
-
-      const onMouseMove = (ev: MouseEvent) => handleProgressSeek(ev as unknown as React.MouseEvent<HTMLDivElement>, ref, false);
-      const onMouseUp = (ev: MouseEvent) => {
-        setIsDragging(false);
-        handleProgressSeek(ev as unknown as React.MouseEvent<HTMLDivElement>, ref, true);
-        window.removeEventListener("mousemove", onMouseMove);
-        window.removeEventListener("mouseup", onMouseUp);
+      const el = e.currentTarget;
+      const { pointerId } = e;
+      const timeAt = (clientX: number) => {
+        const rect = el.getBoundingClientRect();
+        const fraction = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        return fraction * duration;
       };
 
-      window.addEventListener("mousemove", onMouseMove);
-      window.addEventListener("mouseup", onMouseUp);
+      // Keep receiving events when the finger or mouse leaves the bar
+      el.setPointerCapture(pointerId);
+      setIsDragging(true);
+      setDragProgress(timeAt(e.clientX));
+
+      const onMove = (ev: PointerEvent) => {
+        if (ev.pointerId === pointerId) setDragProgress(timeAt(ev.clientX));
+      };
+      const onEnd = (ev: PointerEvent) => {
+        if (ev.pointerId !== pointerId) return;
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onEnd);
+        window.removeEventListener("pointercancel", onEnd);
+        setIsDragging(false);
+
+        // A cancelled gesture (e.g. an incoming call) must not move the track
+        if (ev.type === "pointercancel") {
+          setDragProgress(null);
+          return;
+        }
+        const newTime = timeAt(ev.clientX);
+        setDragProgress(newTime);
+        seek(newTime);
+        setTimeout(() => setDragProgress(null), 50); // slight delay to prevent flicker during store sync
+      };
+
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onEnd);
+      window.addEventListener("pointercancel", onEnd);
     },
-    [handleProgressSeek]
+    [duration, seek]
   );
 
   // ─── Audio element always renders ──────────────────────────
@@ -726,9 +732,8 @@ export default function FloatingPlayer() {
                 {/* Progress Bar */}
                 <div className="mb-5">
                   <div
-                    ref={progressRef}
-                    className="group relative w-full h-8 flex items-end cursor-pointer overflow-hidden transition-opacity duration-300 opacity-60 hover:opacity-100"
-                    onMouseDown={(e) => handleProgressMouseDown(e, progressRef)}
+                    className="group relative w-full h-8 flex items-end cursor-pointer touch-none overflow-hidden transition-opacity duration-300 opacity-60 hover:opacity-100"
+                    onPointerDown={handleProgressPointerDown}
                   >
                     <AudioVisualizer
                       variant="progress"
@@ -1090,9 +1095,8 @@ export default function FloatingPlayer() {
                   {formatTime(displayProgress)}
                 </span>
                 <div
-                  ref={miniProgressRef}
-                  className="relative flex-1 group cursor-pointer h-4 flex items-center"
-                  onMouseDown={(e) => handleProgressMouseDown(e, miniProgressRef)}
+                  className="relative flex-1 group cursor-pointer touch-none h-7 -my-1.5 flex items-center"
+                  onPointerDown={handleProgressPointerDown}
                 >
                   <div className="w-full h-[3px] group-hover:h-[4px] bg-white/[0.08] rounded-full transition-all duration-300">
                     <div

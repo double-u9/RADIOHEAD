@@ -11,7 +11,7 @@ export const albums: Album[] = [
     accentColor: "hsl(40, 60%, 45%)",
     accentColorRGB: "163, 122, 46",
     description:
-      "Radiohead's raw, guitar-driven debut album, recorded when the band was still finding its voice. Dominated by the unexpected global hit 'Creep,' Pablo Honey captures the band's early Britpop-adjacent sound â€” angular guitars, youthful angst, and an energy that the band would soon transcend entirely. Though the album was commercially successful, the band has often expressed ambivalence about it, viewing it as a stepping stone to their more experimental future.",
+      "Radiohead's raw, guitar-driven debut album, recorded when the band was still finding its voice. Dominated by the unexpected global hit 'Creep,' Pablo Honey captures the band's early Britpop-adjacent sound — angular guitars, youthful angst, and an energy that the band would soon transcend entirely. Though the album was commercially successful, the band has often expressed ambivalence about it, viewing it as a stepping stone to their more experimental future.",
     producer: "Sean Slade & Paul Q. Kolderie",
     label: "Parlophone / Capitol",
     recordedAt: "Chipping Norton Studios & RAK Studios, 1992",
@@ -36,9 +36,9 @@ export const albums: Album[] = [
         duration: "3:56",
         durationSeconds: 236,
         description:
-          "The song that made Radiohead famous worldwide â€” a raw confession of self-loathing and alienation. Jonny Greenwood's violent guitar crunches before each chorus were originally intended to sabotage the song, which he considered too soft.",
+          "The song that made Radiohead famous worldwide — a raw confession of self-loathing and alienation. Jonny Greenwood's violent guitar crunches before each chorus were originally intended to sabotage the song, which he considered too soft.",
         funFacts: [
-          "Jonny Greenwood tried to ruin the song by adding harsh guitar stabs â€” they became the song's most iconic feature",
+          "Jonny Greenwood tried to ruin the song by adding harsh guitar stabs — they became the song's most iconic feature",
           "Initially flopped in the UK, then became a massive hit in the US and Israel",
           "The band grew to resent the song, refusing to play it live for years",
           "Settled a plagiarism lawsuit with The Hollies over similarities to 'The Air That I Breathe'",
@@ -53,7 +53,7 @@ export const albums: Album[] = [
         duration: "2:12",
         durationSeconds: 132,
         description:
-          "A short burst of punk-influenced aggression â€” one of the band's most straightforward rock songs.",
+          "A short burst of punk-influenced aggression — one of the band's most straightforward rock songs.",
       },
       {
         number: 4,
@@ -74,7 +74,7 @@ export const albums: Album[] = [
         duration: "2:41",
         durationSeconds: 161,
         description:
-          "A tender, acoustic-driven love song â€” one of the few straightforwardly romantic tracks in the Radiohead catalog.",
+          "A tender, acoustic-driven love song — one of the few straightforwardly romantic tracks in the Radiohead catalog.",
       },
       {
         number: 6,
@@ -141,7 +141,7 @@ export const albums: Album[] = [
         duration: "4:40",
         durationSeconds: 280,
         description:
-          "The album closer â€” a sprawling, dynamic track that hints at the more ambitious songwriting to come. Features some of Jonny's most expressive early guitar work.",
+          "The album closer — a sprawling, dynamic track that hints at the more ambitious songwriting to come. Features some of Jonny's most expressive early guitar work.",
         funFacts: [
           "Considered by many fans as a sign of the band's future artistic direction",
         ],
@@ -161,7 +161,7 @@ export const albums: Album[] = [
       "The album where Radiohead proved they were far more than a one-hit wonder. The Bends is an emotionally intense alternative rock masterpiece, balancing anthemic guitar epics with tender introspection. Songs like 'Fake Plastic Trees' and 'Street Spirit' demonstrated a depth of songwriting that established the band as one of the most important acts of the 1990s. It was a critical and commercial triumph that set the stage for the seismic shift of OK Computer.",
     producer: "John Leckie",
     label: "Parlophone / Capitol",
-    recordedAt: "RAK Studios, London, 1994â€“1995",
+    recordedAt: "RAK Studios, London, 1994–1995",
     tracks: [
       {
         number: 1,
@@ -185,7 +185,7 @@ export const albums: Album[] = [
         duration: "4:06",
         durationSeconds: 246,
         description:
-          "The title track â€” a raw, cathartic blast about the physical and emotional pressure of fame and touring.",
+          "The title track — a raw, cathartic blast about the physical and emotional pressure of fame and touring.",
       },
       {
         number: 3,
@@ -241,7 +241,7 @@ export const albums: Album[] = [
         duration: "3:54",
         durationSeconds: 234,
         description:
-          "An explosive guitar workout â€” one of Jonny's most virtuosic performances. A song about a person whose behavior is driving others mad.",
+          "An explosive guitar workout — one of Jonny's most virtuosic performances. A song about a person whose behavior is driving others mad.",
         funFacts: [
           "The music video features a man lying on a sidewalk whose final explanation is deliberately subtitled in a way the viewer can't read",
           "The guitar riff was partly inspired by Jonny wanting to outdo Thom",
@@ -254,7 +254,7 @@ export const albums: Album[] = [
         duration: "4:36",
         durationSeconds: 276,
         description:
-          "A meta-commentary on 'Creep' â€” the 'iron lung' that kept the band alive commercially but also trapped them. Alternates between quiet verses and explosive choruses.",
+          "A meta-commentary on 'Creep' — the 'iron lung' that kept the band alive commercially but also trapped them. Alternates between quiet verses and explosive choruses.",
         funFacts: [
           "Directly references 'Creep' as both savior and prison",
           "The quiet-loud-quiet structure deliberately subverts expectations",
@@ -276,7 +276,7 @@ export const albums: Album[] = [
         duration: "4:07",
         durationSeconds: 247,
         description:
-          "A melancholic love song with a gorgeous chorus â€” one of the band's most underrated tracks.",
+          "A melancholic love song with a gorgeous chorus — one of the band's most underrated tracks.",
       },
       {
         number: 11,
@@ -297,7 +297,7 @@ export const albums: Album[] = [
         duration: "4:12",
         durationSeconds: 252,
         description:
-          "One of Radiohead's most devastating songs â€” an arpeggio-driven masterpiece about mortality and the inevitability of death. Thom has called it the darkest song they've ever written.",
+          "One of Radiohead's most devastating songs — an arpeggio-driven masterpiece about mortality and the inevitability of death. Thom has called it the darkest song they've ever written.",
         funFacts: [
           "Thom Yorke called it 'one of the saddest songs I've ever heard. Genuinely.'",
           "The arpeggiated guitar pattern was inspired by R.E.M.",
@@ -316,10 +316,10 @@ export const albums: Album[] = [
     accentColor: "hsl(190, 25%, 55%)",
     accentColorRGB: "109, 155, 163",
     description:
-      "Widely regarded as one of the greatest albums of all time. OK Computer is a prophetic meditation on modern alienation, technology, transport, and the anxieties of the information age â€” recorded years before smartphones and social media. Blending alternative rock with ambient textures, orchestral arrangements, and electronic experimentation, it redefined what a rock album could be. The album was recorded in the mansion of actress Jane Seymour, lending it an eerie, expansive atmosphere.",
+      "Widely regarded as one of the greatest albums of all time. OK Computer is a prophetic meditation on modern alienation, technology, transport, and the anxieties of the information age — recorded years before smartphones and social media. Blending alternative rock with ambient textures, orchestral arrangements, and electronic experimentation, it redefined what a rock album could be. The album was recorded in the mansion of actress Jane Seymour, lending it an eerie, expansive atmosphere.",
     producer: "Nigel Godrich & Radiohead",
     label: "Parlophone / Capitol",
-    recordedAt: "St Catherine's Court, Bath & Canned Applause Studios, 1996â€“1997",
+    recordedAt: "St Catherine's Court, Bath & Canned Applause Studios, 1996–1997",
     tracks: [
       {
         number: 1,
@@ -328,7 +328,7 @@ export const albums: Album[] = [
         duration: "4:44",
         durationSeconds: 284,
         description:
-          "A triumphant opener about surviving a car crash â€” rebirth through technology. The stuttering drum loop was created by cutting up Phil Selway's drumming on tape.",
+          "A triumphant opener about surviving a car crash — rebirth through technology. The stuttering drum loop was created by cutting up Phil Selway's drumming on tape.",
         funFacts: [
           "The drum pattern was created by physically cutting tape into pieces and rearranging them",
           "Inspired by the idea that 'in the nineties, an airbag saved my life'",
@@ -344,12 +344,12 @@ export const albums: Album[] = [
         duration: "6:23",
         durationSeconds: 383,
         description:
-          "A six-minute, multi-part epic â€” Radiohead's 'Bohemian Rhapsody.' Shifts between gentle acoustic passages, manic guitar attacks, and an angelic choir section. Inspired by an unsettling night out in Los Angeles.",
+          "A six-minute, multi-part epic — Radiohead's 'Bohemian Rhapsody.' Shifts between gentle acoustic passages, manic guitar attacks, and an angelic choir section. Inspired by an unsettling night out in Los Angeles.",
         funFacts: [
           "Originally over 14 minutes long before being edited down",
           "Named after Marvin the Paranoid Android from The Hitchhiker's Guide to the Galaxy",
           "The bar scene that inspired it involved seeing someone's eyes 'go black'",
-          "Released as a single despite being over 6 minutes â€” and became a hit",
+          "Released as a single despite being over 6 minutes — and became a hit",
         ],
         productionNotes:
           "Spliced together from three separate songs. The acoustic section, distorted middle, and rain-down finale were originally independent pieces.",
@@ -364,7 +364,7 @@ export const albums: Album[] = [
           "A dreamy, spacious song about feeling like an alien observer on Earth, watching human behavior from above. The title references Bob Dylan.",
         funFacts: [
           "Title is a play on Bob Dylan's 'Subterranean Homesick Blues'",
-          "Inspired by Miles Davis's 'Bitches Brew' â€” the band wanted a similar jazzy, floating feel",
+          "Inspired by Miles Davis's 'Bitches Brew' — the band wanted a similar jazzy, floating feel",
         ],
       },
       {
@@ -404,7 +404,7 @@ export const albums: Album[] = [
         duration: "4:21",
         durationSeconds: 261,
         description:
-          "An instant classic â€” a darkly humorous song about social conformity and judgment. 'This is what you get when you mess with us.' The piano-driven melody channels The Beatles.",
+          "An instant classic — a darkly humorous song about social conformity and judgment. 'This is what you get when you mess with us.' The piano-driven melody channels The Beatles.",
         funFacts: [
           "The phrase 'Karma Police' was an in-joke the band used when someone was being difficult",
           "The piano chord sequence deliberately echoes 'Sexy Sadie' by The Beatles",
@@ -432,7 +432,7 @@ export const albums: Album[] = [
         duration: "3:50",
         durationSeconds: 230,
         description:
-          "The album's most aggressive track â€” a furious guitar-driven attack on political corruption and corporate manipulation.",
+          "The album's most aggressive track — a furious guitar-driven attack on political corruption and corporate manipulation.",
         funFacts: [
           "Influenced by Noam Chomsky's political writings",
           "The most conventional rock song on the album, deliberately placed after 'Fitter Happier' as a jolt",
@@ -459,7 +459,7 @@ export const albums: Album[] = [
         duration: "3:48",
         durationSeconds: 228,
         description:
-          "A deceptively gentle lullaby about suburban despair and the desire to escape â€” or give up entirely. The glockenspiel melody is hauntingly beautiful.",
+          "A deceptively gentle lullaby about suburban despair and the desire to escape — or give up entirely. The glockenspiel melody is hauntingly beautiful.",
         funFacts: [
           "The music video shows Thom's head slowly submerging in water in a single take",
           "Written as early as the Bends sessions but not completed until OK Computer",
@@ -491,7 +491,7 @@ export const albums: Album[] = [
         funFacts: [
           "Written by Jonny Greenwood, one of the few non-Thom compositions",
           "Inspired by watching tourists rush past beautiful scenery in Prague",
-          "Ends with a single bell chime â€” one of music's most famous final notes",
+          "Ends with a single bell chime — one of music's most famous final notes",
         ],
       },
     ],
@@ -506,11 +506,11 @@ export const albums: Album[] = [
     accentColor: "hsl(200, 50%, 55%)",
     accentColorRGB: "69, 148, 194",
     description:
-      "The album that divided fans and redefined Radiohead forever. After the pressure of OK Computer, the band retreated and dismantled their sound entirely, embracing electronic music, jazz, and avant-garde composition. Kid A was a commercial gamble â€” no singles, no music videos, cryptic artwork â€” yet it debuted at #1 worldwide. It is now considered one of the most important and influential albums of the 21st century, predicting the digital fragmentation of modern life.",
+      "The album that divided fans and redefined Radiohead forever. After the pressure of OK Computer, the band retreated and dismantled their sound entirely, embracing electronic music, jazz, and avant-garde composition. Kid A was a commercial gamble — no singles, no music videos, cryptic artwork — yet it debuted at #1 worldwide. It is now considered one of the most important and influential albums of the 21st century, predicting the digital fragmentation of modern life.",
     producer: "Nigel Godrich & Radiohead",
     label: "Parlophone / Capitol",
     recordedAt:
-      "Studios in Paris, Copenhagen, Gloucestershire & Oxford, 1999â€“2000",
+      "Studios in Paris, Copenhagen, Gloucestershire & Oxford, 1999–2000",
     tracks: [
       {
         number: 1,
@@ -519,7 +519,7 @@ export const albums: Album[] = [
         duration: "4:11",
         durationSeconds: 251,
         description:
-          "The album's stunning, disorienting opener â€” built entirely from manipulated vocal loops and electric piano. A meditation on order and disorder.",
+          "The album's stunning, disorienting opener — built entirely from manipulated vocal loops and electric piano. A meditation on order and disorder.",
         funFacts: [
           "Built primarily from a Prophet-5 synthesizer and vocal loops",
           "The vocal mutations were created using a Korg Kaoss Pad in real-time",
@@ -533,7 +533,7 @@ export const albums: Album[] = [
         duration: "4:44",
         durationSeconds: 284,
         description:
-          "The enigmatic title track â€” Thom's voice is processed beyond recognition through an Ondes Martenot and vocoder, creating an eerie lullaby from a digital wasteland.",
+          "The enigmatic title track — Thom's voice is processed beyond recognition through an Ondes Martenot and vocoder, creating an eerie lullaby from a digital wasteland.",
         funFacts: [
           "The vocal is processed through multiple effects making the lyrics almost unintelligible",
           "Features the Ondes Martenot, a rare early electronic instrument",
@@ -575,7 +575,7 @@ export const albums: Album[] = [
         duration: "3:42",
         durationSeconds: 222,
         description:
-          "A pure ambient piece â€” Ed O'Brien's guitar loops slowed, reversed, and layered into a luminous soundscape.",
+          "A pure ambient piece — Ed O'Brien's guitar loops slowed, reversed, and layered into a luminous soundscape.",
         funFacts: [
           "Created entirely from Ed O'Brien's guitar, processed and manipulated",
           "Inspired by Brian Eno's ambient work",
@@ -588,7 +588,7 @@ export const albums: Album[] = [
         duration: "5:15",
         durationSeconds: 315,
         description:
-          "The album's most 'traditional' guitar track â€” an ironic anthem about trying to survive in a world of Darwinian competition.",
+          "The album's most 'traditional' guitar track — an ironic anthem about trying to survive in a world of Darwinian competition.",
         funFacts: [
           "One of the few guitar-driven songs on the album",
           "The title is deliberately ironic given the bleak lyrics",
@@ -601,7 +601,7 @@ export const albums: Album[] = [
         duration: "3:31",
         durationSeconds: 211,
         description:
-          "A swirling, disorienting track built on interlocking guitar patterns â€” a musical representation of being lost and adrift.",
+          "A swirling, disorienting track built on interlocking guitar patterns — a musical representation of being lost and adrift.",
       },
       {
         number: 8,
@@ -625,7 +625,7 @@ export const albums: Album[] = [
         duration: "4:35",
         durationSeconds: 275,
         description:
-          "A ghostly track in 5/4 time about divorce and separation â€” 'Cut the kids in half.'",
+          "A ghostly track in 5/4 time about divorce and separation — 'Cut the kids in half.'",
         funFacts: [
           "Written in 5/4 time signature",
           "A different version appears on Amnesiac, recorded during the same sessions",
@@ -642,7 +642,7 @@ export const albums: Album[] = [
         funFacts: [
           "The pump organ used was a vintage harmonium",
           "Contains a hidden track after several minutes of silence",
-          "Written when Thom was 16 â€” one of their oldest songs",
+          "Written when Thom was 16 — one of their oldest songs",
           "The harp arrangement adds an angelic, ethereal quality",
         ],
       },
@@ -658,11 +658,11 @@ export const albums: Album[] = [
     accentColor: "hsl(0, 60%, 40%)",
     accentColorRGB: "163, 41, 41",
     description:
-      "Recorded during the same sessions as Kid A but released as its dark twin, Amnesiac is a labyrinthine, jazz-inflected album that explores memory, mythology, and dread. Where Kid A felt like a frozen landscape, Amnesiac is a fevered dream â€” warmer, more organic, but equally unsettling. The artwork featured a weeping minotaur, and the album was presented as a hidden library of lost recordings.",
+      "Recorded during the same sessions as Kid A but released as its dark twin, Amnesiac is a labyrinthine, jazz-inflected album that explores memory, mythology, and dread. Where Kid A felt like a frozen landscape, Amnesiac is a fevered dream — warmer, more organic, but equally unsettling. The artwork featured a weeping minotaur, and the album was presented as a hidden library of lost recordings.",
     producer: "Nigel Godrich & Radiohead",
     label: "Parlophone / Capitol",
     recordedAt:
-      "Studios in Paris, Copenhagen, Gloucestershire & Oxford, 1999â€“2000",
+      "Studios in Paris, Copenhagen, Gloucestershire & Oxford, 1999–2000",
     tracks: [
       {
         number: 1,
@@ -680,7 +680,7 @@ export const albums: Album[] = [
         duration: "4:49",
         durationSeconds: 289,
         description:
-          "One of Radiohead's most profound and beautiful compositions â€” a meditation on death, the afterlife, and transcendence. The unusual piano rhythm creates a floating, timeless quality.",
+          "One of Radiohead's most profound and beautiful compositions — a meditation on death, the afterlife, and transcendence. The unusual piano rhythm creates a floating, timeless quality.",
         funFacts: [
           "Inspired by Egyptian mythology and a painting by Gauguin",
           "The rhythm is in a time signature that listeners constantly debate",
@@ -695,7 +695,7 @@ export const albums: Album[] = [
         duration: "4:07",
         durationSeconds: 247,
         description:
-          "An industrial, distorted electronic track â€” Thom's voice is warped into an unrecognizable rhythmic pulse beneath crunching beats.",
+          "An industrial, distorted electronic track — Thom's voice is warped into an unrecognizable rhythmic pulse beneath crunching beats.",
       },
       {
         number: 4,
@@ -718,7 +718,7 @@ export const albums: Album[] = [
         duration: "4:54",
         durationSeconds: 294,
         description:
-          "A propulsive, guitar-driven track with an infectious riff â€” one of the album's most accessible moments.",
+          "A propulsive, guitar-driven track with an infectious riff — one of the album's most accessible moments.",
       },
       {
         number: 6,
@@ -741,7 +741,7 @@ export const albums: Album[] = [
         duration: "3:14",
         durationSeconds: 194,
         description:
-          "A dramatically different version of the Kid A track â€” slower, eerier, with a music box quality that makes it even more disturbing.",
+          "A dramatically different version of the Kid A track — slower, eerier, with a music box quality that makes it even more disturbing.",
         funFacts: [
           "A completely different arrangement of the Kid A version",
           "Has a slower, more haunting quality",
@@ -763,7 +763,7 @@ export const albums: Album[] = [
         duration: "2:01",
         durationSeconds: 121,
         description:
-          "A short, spectral guitar instrumental â€” Jonny's electric guitar processed through effects to create an eerie ambient miniature.",
+          "A short, spectral guitar instrumental — Jonny's electric guitar processed through effects to create an eerie ambient miniature.",
       },
       {
         number: 10,
@@ -775,7 +775,7 @@ export const albums: Album[] = [
           "Created by playing a song backwards, then learning to sing the reversed melody forwards. An eerie, haunting achievement in audio manipulation.",
         funFacts: [
           "The backing track is a reversed version of another song played backwards",
-          "Thom learned to sing the reversed melody forward â€” a mind-bending technique",
+          "Thom learned to sing the reversed melody forward — a mind-bending technique",
           "The live piano version became a fan favorite",
         ],
       },
@@ -808,7 +808,7 @@ export const albums: Album[] = [
       "Radiohead's longest and most politically charged album, born from the anxiety of the War on Terror and the disputed 2000 US election. Hail to the Thief merges the electronic experimentation of Kid A/Amnesiac with the guitar intensity of their earlier work, creating a sprawling, paranoid soundscape. Recorded quickly and spontaneously in two weeks, it has a raw, live energy that distinguishes it from its predecessors.",
     producer: "Nigel Godrich & Radiohead",
     label: "Parlophone / Capitol",
-    recordedAt: "Ocean Way Recording, Los Angeles, 2002â€“2003",
+    recordedAt: "Ocean Way Recording, Los Angeles, 2002–2003",
     tracks: [
       {
         number: 1,
@@ -817,10 +817,10 @@ export const albums: Album[] = [
         duration: "3:19",
         durationSeconds: 199,
         description:
-          "A searing opener referencing George Orwell's 1984 â€” the acceptance of state lies. Starts quietly before exploding into furious guitar assault.",
+          "A searing opener referencing George Orwell's 1984 — the acceptance of state lies. Starts quietly before exploding into furious guitar assault.",
         funFacts: [
           "Title directly references George Orwell's 1984",
-          "The subtitle is 'The Lukewarm' â€” referencing Dante's Inferno",
+          "The subtitle is 'The Lukewarm' — referencing Dante's Inferno",
           "Was the album's lead single",
         ],
       },
@@ -840,7 +840,7 @@ export const albums: Album[] = [
         duration: "4:18",
         durationSeconds: 258,
         description:
-          "A tender, piano-driven lullaby written for Thom's newborn son â€” a wish for a better world. One of the album's most beautiful moments.",
+          "A tender, piano-driven lullaby written for Thom's newborn son — a wish for a better world. One of the album's most beautiful moments.",
         funFacts: [
           "Written for Thom Yorke's son Noah",
           "The subtitle 'Brush the Cobwebs Out of the Sky' is a reference to a children's story",
@@ -871,7 +871,7 @@ export const albums: Album[] = [
         duration: "4:29",
         durationSeconds: 269,
         description:
-          "A driving, bass-heavy track about boundaries between self and other â€” love, politics, identity all blurred together.",
+          "A driving, bass-heavy track about boundaries between self and other — love, politics, identity all blurred together.",
         funFacts: [
           "The subtitle is 'The Sky Is Falling In'",
           "Features one of Colin Greenwood's most prominent bass lines",
@@ -884,7 +884,7 @@ export const albums: Album[] = [
         duration: "4:56",
         durationSeconds: 296,
         description:
-          "A slow, vampiric dirge about the entertainment industry's exploitation of youth â€” complete with handclaps recorded at funeral pace.",
+          "A slow, vampiric dirge about the entertainment industry's exploitation of youth — complete with handclaps recorded at funeral pace.",
       },
       {
         number: 8,
@@ -893,10 +893,10 @@ export const albums: Album[] = [
         duration: "3:32",
         durationSeconds: 212,
         description:
-          "An ominous electronic track built on glitchy beats â€” 'gloaming' means twilight. A song about the gathering darkness of political extremism.",
+          "An ominous electronic track built on glitchy beats — 'gloaming' means twilight. A song about the gathering darkness of political extremism.",
         funFacts: [
           "'Gloaming' is an old English word for twilight/dusk",
-          "Became a controversial live staple â€” fans called its regular setlist appearances 'The Gloaming era'",
+          "Became a controversial live staple — fans called its regular setlist appearances 'The Gloaming era'",
         ],
       },
       {
@@ -906,7 +906,7 @@ export const albums: Album[] = [
         duration: "5:25",
         durationSeconds: 325,
         description:
-          "The album's centerpiece â€” a propulsive, multi-layered epic that builds from tribal drums to a transcendent guitar finale. One of the band's finest moments.",
+          "The album's centerpiece — a propulsive, multi-layered epic that builds from tribal drums to a transcendent guitar finale. One of the band's finest moments.",
         funFacts: [
           "The subtitle is 'The Boney King of Nowhere'",
           "Features three drummers: Phil, Thom, and Jonny",
@@ -967,7 +967,7 @@ export const albums: Album[] = [
         duration: "3:21",
         durationSeconds: 201,
         description:
-          "A frantic, spoken-word-heavy closer â€” Thom rapid-fire delivers paranoid lyrics about violence, consumerism, and dread over a gentle guitar backdrop.",
+          "A frantic, spoken-word-heavy closer — Thom rapid-fire delivers paranoid lyrics about violence, consumerism, and dread over a gentle guitar backdrop.",
         funFacts: [
           "The subtitle is 'It Girl. Rag Doll'",
           "Features Thom's most rapid-fire vocal delivery",
@@ -986,10 +986,10 @@ export const albums: Album[] = [
     accentColor: "hsl(330, 60%, 55%)",
     accentColorRGB: "204, 56, 143",
     description:
-      "Released in a revolutionary 'pay what you want' model, In Rainbows is widely considered Radiohead's warmest and most sensual album. After the angular experimentation of their previous records, In Rainbows embraces intimacy, texture, and groove. The songs â€” many refined over years of live performance â€” glow with a lush, organic warmth. It's an album about desire, connection, and the spaces between people, wrapped in some of the most meticulously crafted production of the band's career.",
+      "Released in a revolutionary 'pay what you want' model, In Rainbows is widely considered Radiohead's warmest and most sensual album. After the angular experimentation of their previous records, In Rainbows embraces intimacy, texture, and groove. The songs — many refined over years of live performance — glow with a lush, organic warmth. It's an album about desire, connection, and the spaces between people, wrapped in some of the most meticulously crafted production of the band's career.",
     producer: "Nigel Godrich & Radiohead",
     label: "Self-released / XL Recordings",
-    recordedAt: "Tottenham House, Wiltshire & Halswell House, Somerset, 2005â€“2007",
+    recordedAt: "Tottenham House, Wiltshire & Halswell House, Somerset, 2005–2007",
     tracks: [
       {
         number: 1,
@@ -1012,7 +1012,7 @@ export const albums: Album[] = [
         duration: "4:02",
         durationSeconds: 242,
         description:
-          "A raw, urgent guitar track â€” the most aggressive song on the album. Recorded live in one take to capture its ferocious energy.",
+          "A raw, urgent guitar track — the most aggressive song on the album. Recorded live in one take to capture its ferocious energy.",
         funFacts: [
           "Recorded in a single take to capture the live energy",
           "One of the most guitar-driven songs in their later catalog",
@@ -1067,7 +1067,7 @@ export const albums: Album[] = [
         duration: "2:10",
         durationSeconds: 130,
         description:
-          "A brief, string-laden acoustic piece â€” like a Radiohead take on a baroque chamber music miniature.",
+          "A brief, string-laden acoustic piece — like a Radiohead take on a baroque chamber music miniature.",
       },
       {
         number: 7,
@@ -1076,7 +1076,7 @@ export const albums: Album[] = [
         duration: "4:50",
         durationSeconds: 290,
         description:
-          "A shimmering, falsetto-driven meditation on mortality and reckoning â€” one of the most beautiful songs Radiohead ever created. The percussion and vocal harmonies create a celestial, floating quality.",
+          "A shimmering, falsetto-driven meditation on mortality and reckoning — one of the most beautiful songs Radiohead ever created. The percussion and vocal harmonies create a celestial, floating quality.",
         funFacts: [
           "Completely different from the aggressive song of the same name performed in the early 2000s",
           "The layered percussion creates an almost celestial atmosphere",
@@ -1092,7 +1092,7 @@ export const albums: Album[] = [
         description:
           "A sultry, groove-based track about infidelity and suburban ennui. The music video used 3D scanning technology instead of traditional cameras.",
         funFacts: [
-          "The music video was shot entirely with structured-light 3D scanning â€” no cameras used",
+          "The music video was shot entirely with structured-light 3D scanning — no cameras used",
           "One of the most sensual songs in the Radiohead catalog",
         ],
       },
@@ -1103,7 +1103,7 @@ export const albums: Album[] = [
         duration: "4:09",
         durationSeconds: 249,
         description:
-          "A kinetic, driving track about a night out and the moment everything clicks â€” or falls apart. The energy builds relentlessly.",
+          "A kinetic, driving track about a night out and the moment everything clicks — or falls apart. The energy builds relentlessly.",
       },
       {
         number: 10,
@@ -1112,7 +1112,7 @@ export const albums: Album[] = [
         duration: "4:40",
         durationSeconds: 280,
         description:
-          "A devastating piano-led closer about recording a final message before death. The simplicity is deceptive â€” the real beat is syncopated against the piano in a way most listeners never notice.",
+          "A devastating piano-led closer about recording a final message before death. The simplicity is deceptive — the real beat is syncopated against the piano in a way most listeners never notice.",
         funFacts: [
           "The hidden rhythmic complexity was analyzed extensively by music theorists",
           "The 'real' downbeat doesn't fall where most listeners expect",
@@ -1132,7 +1132,7 @@ export const albums: Album[] = [
     accentColor: "hsl(90, 30%, 40%)",
     accentColorRGB: "102, 133, 71",
     description:
-      "Radiohead's shortest and most rhythmically complex album. The King of Limbs is a deep dive into loop-based composition, polyrhythmic percussion, and organic electronic textures. Named after an ancient oak tree in Savernake Forest, the album evokes nature, ritual, and the hypnotic quality of repeated patterns. Though initially polarizing, it has grown in reputation as one of the band's most rewarding listens â€” a headphone album that reveals new layers with each play.",
+      "Radiohead's shortest and most rhythmically complex album. The King of Limbs is a deep dive into loop-based composition, polyrhythmic percussion, and organic electronic textures. Named after an ancient oak tree in Savernake Forest, the album evokes nature, ritual, and the hypnotic quality of repeated patterns. Though initially polarizing, it has grown in reputation as one of the band's most rewarding listens — a headphone album that reveals new layers with each play.",
     producer: "Nigel Godrich & Radiohead",
     label: "Ticker Tape Ltd / XL Recordings",
     recordedAt: "The Hospital Club, London & Radiohead's studio, 2010",
@@ -1159,7 +1159,7 @@ export const albums: Album[] = [
         duration: "4:41",
         durationSeconds: 281,
         description:
-          "A funky, groove-driven track about artistic theft â€” addressed to someone who has stolen ideas. The guitar riff has a jagged, accusatory quality.",
+          "A funky, groove-driven track about artistic theft — addressed to someone who has stolen ideas. The guitar riff has a jagged, accusatory quality.",
       },
       {
         number: 3,
@@ -1168,7 +1168,7 @@ export const albums: Album[] = [
         duration: "4:27",
         durationSeconds: 267,
         description:
-          "A slinky, guitar-driven track with a sinuous melody â€” one of the more immediately accessible songs on the album.",
+          "A slinky, guitar-driven track with a sinuous melody — one of the more immediately accessible songs on the album.",
       },
       {
         number: 4,
@@ -1179,7 +1179,7 @@ export const albums: Album[] = [
         description:
           "The album's most abstract track — a rhythmic, largely wordless electronic piece. Primal and animalistic, like something from the forest floor.",
         funFacts: [
-          "Almost entirely wordless â€” one of the most abstract Radiohead songs",
+          "Almost entirely wordless — one of the most abstract Radiohead songs",
           "Live versions transform it into a much more dynamic, bass-heavy experience",
         ],
       },
@@ -1190,7 +1190,7 @@ export const albums: Album[] = [
         duration: "5:01",
         durationSeconds: 301,
         description:
-          "The album's lead single â€” a sinuous, electronic-soul track with one of Thom's most physical vocal performances. The music video of Thom's dancing became a viral sensation.",
+          "The album's lead single — a sinuous, electronic-soul track with one of Thom's most physical vocal performances. The music video of Thom's dancing became a viral sensation.",
         funFacts: [
           "The music video of Thom dancing went viral and became a major internet meme",
           "The dance was choreographed by Wayne McGregor",
@@ -1204,7 +1204,7 @@ export const albums: Album[] = [
         duration: "4:47",
         durationSeconds: 287,
         description:
-          "A hushed, meditative piano ballad â€” one of the most peaceful songs in the Radiohead catalog. Like finding a clearing in a dense forest.",
+          "A hushed, meditative piano ballad — one of the most peaceful songs in the Radiohead catalog. Like finding a clearing in a dense forest.",
         funFacts: [
           "Features trumpeter Peter Pettinger",
           "The calm, meditative quality stands in stark contrast to the album's rhythmic complexity",
@@ -1230,7 +1230,7 @@ export const albums: Album[] = [
         duration: "5:20",
         durationSeconds: 320,
         description:
-          "A luminous, hopeful closer â€” the album's most uplifting moment. 'If you think this is over then you're wrong.' A promise of renewal.",
+          "A luminous, hopeful closer — the album's most uplifting moment. 'If you think this is over then you're wrong.' A promise of renewal.",
         funFacts: [
           "The most optimistic closing track in Radiohead's catalog",
           "The drum pattern blends live and electronic elements seamlessly",
@@ -1252,7 +1252,7 @@ export const albums: Album[] = [
       "Radiohead's most emotionally naked album, released during the aftermath of Thom Yorke's separation from his partner of 23 years. A Moon Shaped Pool is an orchestral, hauntingly beautiful record built around Jonny Greenwood's chamber music arrangements and some of the band's oldest unreleased songs, finally given their definitive form. The album is suffused with loss, regret, and the bittersweet passage of time. Widely regarded as one of their finest works.",
     producer: "Nigel Godrich & Radiohead",
     label: "XL Recordings",
-    recordedAt: "La Fabrique Studios, Saint-RÃ©my-de-Provence, France, 2014â€“2015",
+    recordedAt: "La Fabrique Studios, Saint-Rémy-de-Provence, France, 2014–2015",
     tracks: [
       {
         number: 1,
@@ -1278,7 +1278,7 @@ export const albums: Album[] = [
         description:
           "A spectral, piano-led journey through doorways and memories. At the end, a reversed vocal reveals the phrase 'half of my life.' Devastating in the context of Thom's separation.",
         funFacts: [
-          "The reversed vocal at the end says 'half of my life' â€” referring to Thom's 23-year relationship",
+          "The reversed vocal at the end says 'half of my life' — referring to Thom's 23-year relationship",
           "The Paul Thomas Anderson-directed video shows Thom walking through endless doorways",
           "One of the longest songs in the Radiohead catalog",
         ],
@@ -1290,7 +1290,7 @@ export const albums: Album[] = [
         duration: "4:41",
         durationSeconds: 281,
         description:
-          "A gorgeous, synth-washed track about an alien visitation â€” or perhaps the overwhelming arrival of change itself.",
+          "A gorgeous, synth-washed track about an alien visitation — or perhaps the overwhelming arrival of change itself.",
         funFacts: [
           "Thom described it as being about 'the mothership coming down'",
           "Features lush orchestral arrangements by Jonny Greenwood",
@@ -1303,7 +1303,7 @@ export const albums: Album[] = [
         duration: "3:44",
         durationSeconds: 224,
         description:
-          "An acoustic, folk-influenced meditation on starting over â€” stripping life down to essentials. Named after the BBC Radio 4 show.",
+          "An acoustic, folk-influenced meditation on starting over — stripping life down to essentials. Named after the BBC Radio 4 show.",
       },
       {
         number: 5,
@@ -1334,7 +1334,7 @@ export const albums: Album[] = [
         duration: "4:26",
         durationSeconds: 266,
         description:
-          "A driving, synth-and-guitar track about identity and connection â€” featuring a memorable choir-like vocal section and one of Jonny's most inventive guitar solos.",
+          "A driving, synth-and-guitar track about identity and connection — featuring a memorable choir-like vocal section and one of Jonny's most inventive guitar solos.",
         funFacts: [
           "Performed live as early as 2012 in a significantly different form",
           "Features a prominent vocal choir section",
@@ -1363,7 +1363,7 @@ export const albums: Album[] = [
         description:
           "A bossa nova-influenced meditation on living in the moment and avoiding regret. One of the album's most rhythmically distinctive tracks.",
         funFacts: [
-          "Features a prominent bossa nova rhythm â€” unusual for Radiohead",
+          "Features a prominent bossa nova rhythm — unusual for Radiohead",
           "First performed solo by Thom at Le Bataclan in Paris",
         ],
       },
@@ -1374,7 +1374,7 @@ export const albums: Album[] = [
         duration: "5:03",
         durationSeconds: 303,
         description:
-          "The album's longest title â€” a slowly unfolding orchestral piece based on the children's counting rhyme. Builds from near silence to a wall of strings.",
+          "The album's longest title — a slowly unfolding orchestral piece based on the children's counting rhyme. Builds from near silence to a wall of strings.",
       },
       {
         number: 11,

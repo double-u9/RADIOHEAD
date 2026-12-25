@@ -3,6 +3,7 @@ import { readdir, readFile, writeFile } from "fs/promises";
 import { join } from "path";
 import * as mm from "music-metadata";
 import { Track } from "@/types";
+import { resolveInside } from "@/lib/safe-path";
 
 const memoryCache = new Map<string, Track[]>();
 
@@ -17,7 +18,11 @@ export async function GET(
     return NextResponse.json(memoryCache.get(decodedCd));
   }
 
-  const cdDir = join(process.cwd(), "songs", "TOWERING ABOVE THE REST", decodedCd);
+  // Security: this route also writes a cache file, so the folder must stay inside the collection
+  const cdDir = resolveInside(join(process.cwd(), "songs", "TOWERING ABOVE THE REST"), decodedCd);
+  if (!cdDir) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
   const cacheFilePath = join(cdDir, "cd-cache.json");
 
   try {
