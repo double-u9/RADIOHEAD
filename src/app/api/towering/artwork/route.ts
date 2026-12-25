@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { join } from "path";
 import { readFile } from "fs/promises";
 import { existsSync } from "fs";
+import { resolveInside } from "@/lib/safe-path";
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
@@ -12,7 +13,11 @@ export async function GET(request: NextRequest) {
     
     // Check if specific CD has a cover.jpg
     if (cd) {
-      const cdCoverPath = join(process.cwd(), "songs", "TOWERING ABOVE THE REST", cd, "cover.jpg");
+      const cdDir = resolveInside(join(process.cwd(), "songs", "TOWERING ABOVE THE REST"), cd);
+      if (!cdDir) {
+        return new NextResponse("Forbidden", { status: 403 });
+      }
+      const cdCoverPath = join(cdDir, "cover.jpg");
       if (existsSync(cdCoverPath)) {
         coverPath = cdCoverPath;
       }

@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readdir, readFile, writeFile } from "fs/promises";
-import { join } from "path";
+import { basename, dirname, join } from "path";
 import * as mm from "music-metadata";
 import { Track } from "@/types";
+import { decodeSegment, resolveInside } from "@/lib/safe-path";
 
 const memoryCache = new Map<string, Track[]>();
 
@@ -11,13 +12,21 @@ export async function GET(
   { params }: { params: Promise<{ cd: string }> }
 ) {
   const { cd } = await params;
-  const decodedCd = decodeURIComponent(cd);
-  
-  if (memoryCache.has(decodedCd)) {
-    return NextResponse.json(memoryCache.get(decodedCd));
+
+  // Security: this route also writes a cache file, so it only accepts a direct subfolder of the collection
+  const collectionDir = join(process.cwd(), "songs", "TOWERING ABOVE THE REST");
+  const cdDir = resolveInside(collectionDir, decodeSegment(cd));
+  if (!cdDir || dirname(cdDir) !== collectionDir) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const cdDir = join(process.cwd(), "songs", "TOWERING ABOVE THE REST", decodedCd);
+  // The resolved name, so "CD 1" and "./CD 1" share one cache entry
+  const decodedCd = basename(cdDir);
+  const cached = memoryCache.get(decodedCd);
+  if (cached) {
+    return NextResponse.json(cached);
+  }
+
   const cacheFilePath = join(cdDir, "cd-cache.json");
 
   try {
@@ -94,6 +103,9 @@ export async function GET(
 
     return NextResponse.json(tracks);
   } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      return NextResponse.json({ error: "CD not found" }, { status: 404 });
+    }
     console.error("Error reading CD:", decodedCd, error);
     return NextResponse.json({ error: `Failed to load CD ${decodedCd}` }, { status: 500 });
   }

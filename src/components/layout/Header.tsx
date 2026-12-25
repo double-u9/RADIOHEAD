@@ -1,81 +1,123 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 
-export default function Header({ 
-  onMenuClick 
-}: { 
-  onMenuClick?: () => void;
-}) {
+const NAV_LINKS = [
+  { href: "/", label: "Home" },
+  { href: "/albums", label: "Albums" },
+  { href: "/b-sides", label: "B-Sides" },
+  { href: "/minidiscs", label: "Mini Discs" },
+  { href: "/towering", label: "Towering Above the Rest" },
+];
+
+export default function Header() {
   const pathname = usePathname();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+
+  // While the mobile menu is open: lock page scroll, close on Escape or when the desktop nav appears
+  useEffect(() => {
+    if (!isMenuOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setIsMenuOpen(false);
+      toggleRef.current?.focus();
+    };
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const onDesktop = () => setIsMenuOpen(false);
+
+    window.addEventListener("keydown", onKeyDown);
+    desktop.addEventListener("change", onDesktop);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+      desktop.removeEventListener("change", onDesktop);
+    };
+  }, [isMenuOpen]);
 
   return (
-    <motion.header
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1, ease: "easeOut", delay: 0.5 }}
-      className="fixed top-0 left-0 right-0 z-50 mix-blend-difference"
-    >
-      <div className="flex items-center justify-between px-8 md:px-12 py-6">
-        {/* Logo — just text */}
-        <Link
-          href="/"
-          className="nav-link text-[11px] tracking-[0.3em] uppercase text-white font-medium"
-        >
-          Radiohead
-        </Link>
-
-        {/* Navigation — minimal text links */}
-        <nav className="flex items-center gap-8">
+    <>
+      <motion.header
+        initial={{ opacity: 0, y: -20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 1, ease: "easeOut", delay: 0.5 }}
+        className={`fixed top-0 left-0 right-0 mix-blend-difference ${isMenuOpen ? "z-[95]" : "z-50"}`}
+      >
+        <div className="flex items-center justify-between px-6 md:px-12 py-6">
+          {/* Logo — just text */}
           <Link
             href="/"
-            className={`nav-link text-[11px] tracking-[0.2em] uppercase font-medium transition-opacity duration-300 ${pathname === "/"
-              ? "text-white active"
-              : "text-white/50 hover:text-white"
-              }`}
+            onClick={() => setIsMenuOpen(false)}
+            className="nav-link text-[11px] tracking-[0.3em] uppercase text-white font-medium"
           >
-            Home
+            Radiohead
           </Link>
-          <Link
-            href="/albums"
-            className={`nav-link text-[11px] tracking-[0.2em] uppercase font-medium transition-opacity duration-300 ${pathname.startsWith("/albums")
-              ? "text-white active"
-              : "text-white/50 hover:text-white"
-              }`}
+
+          {/* Navigation — minimal text links */}
+          <nav aria-label="Main" className="hidden lg:flex items-center gap-8">
+            {NAV_LINKS.map(({ href, label }) => (
+              <Link
+                key={href}
+                href={href}
+                className={`nav-link text-[11px] tracking-[0.2em] uppercase font-medium transition-opacity duration-300 ${
+                  isActive(href) ? "text-white active" : "text-white/50 hover:text-white"
+                }`}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+
+          <button
+            ref={toggleRef}
+            type="button"
+            onClick={() => setIsMenuOpen((open) => !open)}
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile-menu"
+            className="lg:hidden -my-4 -mr-3 min-h-11 px-3 text-[11px] tracking-[0.2em] uppercase text-white font-medium"
           >
-            Albums
-          </Link>
-          <Link
-            href="/b-sides"
-            className={`nav-link text-[11px] tracking-[0.2em] uppercase font-medium transition-opacity duration-300 ${pathname.startsWith("/b-sides")
-              ? "text-white active"
-              : "text-white/50 hover:text-white"
-              }`}
+            {isMenuOpen ? "Close" : "Menu"}
+          </button>
+        </div>
+      </motion.header>
+
+      {/* Outside the header so its blend mode does not affect the menu */}
+      <AnimatePresence>
+        {isMenuOpen && (
+          <motion.nav
+            id="mobile-menu"
+            aria-label="Main"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="lg:hidden fixed inset-0 z-[90] flex flex-col overflow-y-auto bg-black px-6 md:px-12 pt-24 pb-12"
           >
-            B-Sides
-          </Link>
-          <Link
-            href="/minidiscs"
-            className={`nav-link text-[11px] tracking-[0.2em] uppercase font-medium transition-opacity duration-300 ${pathname.startsWith("/minidiscs")
-              ? "text-white active"
-              : "text-white/50 hover:text-white"
-              }`}
-          >
-            Mini Discs
-          </Link>
-          <Link
-            href="/towering"
-            className={`nav-link text-[11px] tracking-[0.2em] uppercase font-medium transition-opacity duration-300 ${pathname.startsWith("/towering")
-              ? "text-white active"
-              : "text-white/50 hover:text-white"
-              }`}
-          >
-            Towering Above the Rest
-          </Link>
-        </nav>
-      </div>
-    </motion.header>
+            {NAV_LINKS.map(({ href, label }) => (
+              <Link
+                key={href}
+                href={href}
+                onClick={() => setIsMenuOpen(false)}
+                aria-current={isActive(href) ? "page" : undefined}
+                className={`border-b border-white/10 py-5 text-2xl font-medium transition-colors ${
+                  isActive(href) ? "text-white" : "text-white/50 active:text-white"
+                }`}
+              >
+                {label}
+              </Link>
+            ))}
+          </motion.nav>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
