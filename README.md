@@ -1,270 +1,177 @@
 # Radiohead Interactive Discography
 
-> A cinematic, immersive web experience dedicated to the discography of Radiohead.
+> A cinematic, fan-made web app for exploring the music and history of Radiohead.
 
-![Radiohead App Banner](https://img.shields.io/badge/Radiohead-Immersive%20Experience-black?style=for-the-badge&logo=next.js)
-![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js_16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
+![React](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS_4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
 ![Framer Motion](https://img.shields.io/badge/Framer_Motion-0055FF?style=for-the-badge&logo=framer&logoColor=white)
 
-## 1. Project Overview
+![Home page](docs/screenshots/home.jpg)
 
-The **Radiohead Interactive Discography** is a premium, fan-made web application designed to present the band's extensive catalog—ranging from their studio albums to massive archives like the 18-hour MiniDiscs—in a visually stunning, cinematic, and highly interactive interface. 
+This is an unofficial fan project. It is not affiliated with or endorsed by Radiohead or their labels. See [Music and copyright](#music-and-copyright).
 
-**Goal/Purpose:** To transcend traditional music player interfaces by blending high-end web design with deep musical archives, offering fans an engaging way to explore Radiohead's history, lore, and music.
+## Screenshots
 
-**User Experience:**
-Users are greeted with an atmospheric "Enter" overlay that sets the mood via ambient background audio. The app features smooth page transitions, custom cursors, film-grain overlays, and cinematic scroll animations. A persistent, floating audio player provides gapless playback, complete with a real-time Web Audio API visualizer and synchronized lyrics.
+| Band members | Studio albums |
+|---|---|
+| ![Thom Yorke section on the home page](docs/screenshots/band.jpg) | ![Grid of studio albums](docs/screenshots/albums.jpg) |
 
-**Technical Vision:**
-Built for extreme performance despite handling gigabytes of local audio data. The application leverages modern React Server Components, aggressive server-side caching, and lightweight client state management to ensure a buttery-smooth 60fps experience.
+| Album tracks and stories | MiniDiscs |
+|---|---|
+| ![In Rainbows track list with the notes for Nude open](docs/screenshots/album.jpg) | ![MiniDiscs archive page](docs/screenshots/minidiscs.jpg) |
 
----
+| B-sides with the mini player | Full-screen player and equalizer |
+|---|---|
+| ![B-sides list with a track playing](docs/screenshots/b-sides-player.jpg) | ![Full-screen player with the equalizer open](docs/screenshots/player-equalizer.jpg) |
 
-## 2. Features
+## Features
 
-- **Cinematic Landing Page:** Atmospheric hero section, interactive band timeline, and parallax band member showcases.
-- **Studio Albums Showcase:** Deep dives into each studio album with rich metadata, historical context, and tracklists.
-- **B-Sides & Rarities Archive:** A comprehensive collection of non-album singles and hidden gems, parsed dynamically from the file system.
-- **MiniDiscs Archive:** An expansive UI to navigate the legendary 18-hour *OK Computer* MiniDisc leaks.
-- **Advanced Floating Player:** 
-  - Persistent global playback across page navigations.
-  - Real-time **Audio Visualizer** tapping into the Web Audio API.
-  - Interactive **Equalizer Panel** for custom sound sculpting.
-  - Real-time **Lyrics Panel** (parsing `.txt` and LRC files).
-- **Custom UI Physics:** Bespoke custom cursor interactions, film grain overlays, and fluid Framer Motion page transitions.
-- **Ultra-Fast Metadata Extraction:** Custom APIs that extract ID3 tags concurrently from large media libraries, heavily optimized via persistent file-system caching.
+- **Home page:** an "enter" screen with ambient audio, a scroll-driven band history, band member profiles and an album timeline.
+- **Studio albums:** all nine albums from *Pablo Honey* to *A Moon Shaped Pool*, with descriptions, fun facts and production notes for tracks.
+- **B-sides and rarities:** built from the MP3 files in `songs/B-side`, with artwork read from the files.
+- **MiniDiscs:** the 18 *OK Computer* era discs.
+- **Towering Above the Rest:** a browser for the 24-CD fan compilation, if you have your own copy.
+- **Player:** keeps playing while you move between pages, with:
+  - a 10-band equalizer with presets and a live spectrum
+  - lyrics that follow the song, timed when an `.lrc` file is available
+  - a queue, and repeat all or repeat one
+  - keyboard shortcuts and system media controls
+- **Look and feel:** dark theme, custom cursor, film grain and Framer Motion animations.
 
----
+### Keyboard shortcuts
 
-## 3. Tech Stack
+| Key | Action |
+|---|---|
+| `Space` | Play or pause |
+| `←` / `→` | Back or forward 10 seconds |
+| `↑` / `↓` | Volume |
+| `M` | Mute |
+| `N` / `P` | Next or previous track |
+| `L` | Open lyrics |
+| `Esc` | Close the full-screen player |
 
-| Technology | Purpose |
-|------------|---------|
-| **Next.js 16** | Core React framework. Utilizes App Router for optimized server-rendered pages and fast API routes. |
-| **React 19** | UI component architecture. Leverages the latest React concurrent features. |
-| **TypeScript** | End-to-end type safety, eliminating runtime errors and improving developer experience. |
-| **Tailwind CSS v4** | Utility-first styling for rapid, highly-responsive, and maintainable UI design. |
-| **Framer Motion** | Orchestrates complex orchestrations, page transitions, and micro-interactions. |
-| **Zustand** | Lightweight, fast global state management. Used extensively for the persistent global Audio Player state. |
-| **music-metadata** | Server-side extraction of ID3 tags and audio metadata from raw `.mp3` files. |
-| **Lucide React** | Clean, modern iconography system. |
+## Getting started
 
----
+### Requirements
 
-## 4. Architecture
+- Node.js 20.9 or newer, and npm
+- Internet access for `npm run build`, which downloads a font from Google Fonts
 
-### Frontend Architecture
-- **App Router Paradigm:** The app uses Next.js `app/` directory. Pages are kept as lightweight as possible.
-- **Persistent Layouts:** `src/app/layout.tsx` wraps the application in the `FloatingPlayer` and `PageTransition` wrappers, ensuring audio never stops when the user navigates.
+### Install and run
 
-### State Flow (Zustand)
-The core of the application's interactivity is `src/store/player-store.ts`.
-1. **User interacts** with a track (e.g., clicks "Play" on the B-Sides page).
-2. **Action dispatched** to Zustand (`playTrack(album, track)`).
-3. **Store updates** global state (`currentTrack`, `isPlaying`, `audioContext`).
-4. **FloatingPlayer** reacts to the state change, dynamically loading the audio source via Next.js API routes and triggering the Web Audio API visualizers.
+The repository is large: expect a download of about 2 GB. This command skips a further 3.9 GB of Git LFS files:
 
-### Data Flow & API Communication
-- Client components fetch metadata via standard `fetch` to Next.js API routes (e.g., `/api/minidiscs`).
-- **Metadata Parsing:** The API routes read directories (like `songs/MINI DISKS/`), parse MP3/FLAC ID3 tags on the server, and return JSON arrays of tracks.
-- **Caching Strategy:** To prevent the server from choking on gigabytes of audio, the API routes utilize a custom persistent JSON cache layer, reducing 2-second load times down to `1ms`.
-
----
-
-## 5. Folder Structure
-
-```text
-radiohead-app/
-├── public/                     # Static assets (fonts, images, shadows)
-├── songs/                      # Local storage for all audio archives
-│   ├── B-side/                 # B-side audio files and lyrics
-│   ├── MAIN ALBUMS/            # Studio albums storage
-│   ├── MINI DISKS/             # Massive MiniDisc archives
-│   └── TOWERING ABOVE THE REST/# 24-CD comprehensive compilation
-├── src/
-│   ├── app/                    # Next.js App Router root
-│   │   ├── albums/             # Album showcase routes
-│   │   ├── api/                # Backend API Routes (metadata, audio streaming)
-│   │   ├── b-sides/            # B-sides catalog route
-│   │   ├── minidiscs/          # MiniDiscs catalog route
-│   │   ├── towering/           # Towering Above the Rest catalog route
-│   │   ├── layout.tsx          # Root layout (injects global UI/Player)
-│   │   └── page.tsx            # Landing Page
-│   ├── components/
-│   │   ├── home/               # Hero, Timeline, Band Members components
-│   │   ├── layout/             # Header, EnterOverlay, CustomCursor, Grain
-│   │   └── player/             # FloatingPlayer, Visualizer, Equalizer, Lyrics
-│   ├── data/                   # Hardcoded static data (Album descriptions, etc)
-│   ├── store/                  # Zustand global stores (player-store.ts)
-│   └── types/                  # Global TypeScript interfaces
-└── package.json
+```bash
+GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/double-u9/radiohead.git
+cd radiohead
+npm install
+npm run dev
 ```
 
----
+On Windows PowerShell, run `$env:GIT_LFS_SKIP_SMUDGE=1` first, then the `git clone` command on its own.
 
-## 6. Installation Guide
+Open http://localhost:3000. The pages, artwork and album notes work without any album audio. A track plays only if its audio file is present.
 
-### Prerequisites
-- Node.js (v18 or higher)
-- npm, yarn, or pnpm
-- Valid audio files placed in the `songs/` subdirectories (e.g., `songs/B-side`, `songs/MINI DISKS`).
+For a production build:
 
-### Setup Instructions
+```bash
+npm run build
+npm run start
+```
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/your-username/radiohead-app.git
-   cd radiohead-app
-   ```
+### Add your own music
 
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+Use copies that you own, such as files you bought or ripped from your own CDs. This project does not provide download links.
 
-3. **Populate Audio Directories:**
-   Ensure you have your `.mp3` or `.flac` files inside the `songs/B-side` and `songs/MINI DISKS` folders.
-   
-   **For the "Towering Above the Rest" Archive:**
-   You can download the full 24-CD collection from this Google Drive link:
-   [Download Towering Above the Rest](https://drive.google.com/drive/folders/1BFLIY4va5MpXWtMzc8P-p1ntijUlJcKe?usp=sharing)
-   
-   Once downloaded, extract the contents directly into: `songs/TOWERING ABOVE THE REST/`. The application will automatically detect the folders and audio files.
+| Collection | Folder | Format | How files are found |
+|---|---|---|---|
+| Studio albums | `songs/MAIN ALBUMS/<album folder>/` | FLAC | Folder and file names must match `folderName` and `fileName` in `src/data/albums.ts` |
+| Studio album lyrics | Next to each FLAC file | `.lrc` | Same name as the FLAC file |
+| B-sides | `songs/B-side/` | MP3 | Any `.mp3` file |
+| MiniDiscs | `songs/MINI DISKS/` | MP3 | Any `.mp3` file, with covers in `covers/<disc id>.jpg` |
+| Towering Above the Rest | `songs/TOWERING ABOVE THE REST/<CD folder>/` | FLAC or MP3 | One folder per CD, with an optional `cover.jpg` |
 
-4. **Start the Development Server:**
-   ```bash
-   npm run dev
-   ```
-   *The app will be available at http://localhost:3000.*
+After changing files:
 
-5. **Build for Production:**
-   ```bash
-   npm run build
-   npm run start
-   ```
+- **B-sides:** restart the server.
+- **MiniDiscs:** delete `songs/MINI DISKS/minidiscs-cache.json`, then restart.
+- **Towering:** delete `cd-cache.json` in that CD's folder, then restart.
 
----
+### Configuration
 
-## 7. Environment Variables
+No configuration is required. There is one optional setting, which you can put in `.env.local`:
 
-Create a `.env.local` file in the root directory.
+| Variable | Purpose |
+|---|---|
+| `MUSIC_BASE_PATH` | Absolute path to the studio albums, if you keep them outside `songs/MAIN ALBUMS` |
 
-| Variable | Purpose | Required |
-|----------|---------|----------|
-| `NODE_ENV` | Dictates caching behavior inside API routes (development/production). | No |
-| `NEXT_PUBLIC_API_URL` | Base URL for fetching internal APIs if deployed externally. | No |
+## How it works
 
-*(Currently, the application is heavily reliant on local file-system APIs and requires minimal environment configuration).*
+| Technology | Used for |
+|---|---|
+| Next.js 16 (App Router) and React 19 | Pages and API routes |
+| Zustand | Player state, in `src/store/player-store.ts` |
+| Web Audio API | Equalizer and spectrum |
+| Framer Motion | Animations |
+| music-metadata | Reading titles, durations and artwork from audio files |
+| Tailwind CSS 4 | Styling |
 
----
+There is no database. Studio album details are in `src/data/albums.ts`; the other collections are read from the `songs/` folder. The player is mounted once in `src/app/layout.tsx`, so audio continues when the page changes.
 
-## 8. Scripts
+### API routes
+
+| Route | Returns |
+|---|---|
+| `GET /api/music/[...path]` | An audio or `.lrc` file, with range requests for seeking |
+| `GET /api/bsides` | B-side tracks. Cached in memory until the server restarts |
+| `GET /api/bsides/artwork?file=` | Artwork embedded in a B-side MP3 |
+| `GET /api/minidiscs` | MiniDisc tracks. Cached in `minidiscs-cache.json` |
+| `GET /api/minidiscs/artwork?id=` | A MiniDisc cover |
+| `GET /api/towering` | The list of CD folders |
+| `GET /api/towering/[cd]` | Tracks on one CD. Cached in `cd-cache.json` |
+| `GET /api/towering/artwork?cd=` | A CD cover |
+| `GET /api/lyrics?artist=&title=` | Lyrics looked up online when there is no local file |
+
+### Project structure
+
+```text
+├── docs/screenshots/     # Images used in this README
+├── public/               # Covers, band photos, ambient audio, B-side lyrics
+├── scripts/              # One-off scripts for fetching and aligning lyrics
+├── songs/                # Audio collections (see "Add your own music")
+└── src/
+    ├── app/              # Pages and API routes
+    ├── components/       # albums, home, layout and player components
+    ├── data/             # Album and B-side details
+    ├── store/            # Player state
+    └── types/            # Shared TypeScript types
+```
+
+### Scripts
 
 | Command | Description |
-|---------|-------------|
-| `npm run dev` | Starts the Next.js Turbopack development server with hot-reloading. |
-| `npm run build` | Compiles the application into highly optimized static and server-rendered chunks. |
-| `npm run start` | Boots the production server serving the compiled `.next` build. |
-| `npm run lint` | Runs ESLint to strictly enforce code quality and styling rules. |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run build` | Create a production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | Run ESLint |
 
----
+## Hosting
 
-## 9. UI/UX System
+The app is designed to run on your own computer. It has no sign-in, so anyone who can reach the server can stream the files in `songs/`. Do not put it on the public internet with music you do not have the right to share.
 
-- **Design Philosophy:** "Digital brutalism meets cinematic elegance." High contrast, stark typography, and atmospheric elements.
-- **Typography:** Uses a combination of stark Sans-serif for UI elements and stylized, chaotic fonts (e.g., "Rock Salt") for artistic accents (like band member names).
-- **Layout System:** CSS Grid and Flexbox powering responsive, snap-scrolling sections.
-- **Animation System:** `Framer Motion` handles stagger animations, scroll-linked parallax (e.g., the `BandHistory` section), and fluid mounting/unmounting of track details.
-- **Micro-Interactions:** A custom cursor tracks mouse movement, transforming to indicate interactive zones.
-- **Theme:** Strict Dark Mode to emphasize the cinematic vibe.
+It also needs a normal Node.js server with access to the `songs/` folder, so serverless hosts such as Vercel or Netlify are not a good fit.
 
----
+## Troubleshooting
 
-## 10. Performance Analysis
+- **A track does not play:** check that its audio file exists and its name matches. A FLAC file of around 130 bytes is a Git LFS pointer, not real audio.
+- **New files do not appear:** see the cache notes in [Add your own music](#add-your-own-music).
+- **No sound or a still spectrum:** browsers block audio until you click. Click the enter screen or a play button.
 
-- **API Caching Optimization:** Initial load times for massive directories (like the 1.5GB MiniDiscs folder) were optimized from 2.5s down to 1ms by implementing persistent `fs` JSON caching (`minidiscs-cache.json`).
-- **Concurrent Processing:** ID3 tag extraction leverages `Promise.all` to parse multiple audio files simultaneously rather than sequentially.
-- **Code Splitting:** Next.js automatically code-splits routes, ensuring the user only downloads Javascript necessary for the current view.
-- **Image Optimization:** `next/image` is utilized to serve appropriately sized, WebP-compressed images.
+## Music and copyright
 
----
+The [MIT License](LICENSE) covers this project's source code only. It does not cover music, lyrics, album artwork, band photos or the Radiohead name, which belong to Radiohead, their labels and other rights holders.
 
-## 11. Security Considerations
-
-- **Path Traversal Protection:** API routes explicitly `join(process.cwd(), "specific_folder")` and filter for `.mp3` or `.txt` extensions, preventing malicious users from accessing sensitive server files via the audio streaming APIs.
-- **XSS Protection:** React natively escapes all metadata strings parsed from the audio files before rendering them to the DOM.
-
----
-
-## 12. API Documentation
-
-### `GET /api/bsides`
-- **Purpose:** Fetches metadata and lyrics for all B-sides.
-- **Behavior:** Parses ID3 tags. If `bsides-cache.json` exists, it serves the payload in 1ms.
-
-### `GET /api/minidiscs`
-- **Purpose:** Fetches metadata for the MiniDisc archive.
-- **Behavior:** Extracts duration and titles, utilizing `minidiscs-cache.json` to prevent server CPU thrashing.
-
-### `GET /api/bsides/artwork` & `/api/minidiscs/artwork`
-- **Purpose:** Serves embedded ID3 cover art or static images associated with a specific file ID.
-
----
-
-## 13. Database Documentation
-
-This application intentionally operates **without a traditional database**. 
-- It acts as a localized File-System CMS. 
-- **Storage Logic:** The file system serves as the database. `music-metadata` queries the files, and Node.js `fs` writes to `.json` cache files to mimic database indexing.
-
----
-
-## 14. Deployment
-
-Deploying this application requires a platform that allows local file-system access or mounting of volumes (due to the gigabytes of audio files).
-
-**Recommended: Docker & Traditional VPS (DigitalOcean / AWS EC2)**
-1. Dockerize the application.
-2. Mount the `songs/` directory as an external Docker volume.
-3. Serve via NGINX reverse proxy.
-
-*Note: Standard Vercel/Netlify deployments are NOT recommended because serverless functions have a 50MB-250MB size limit, which cannot accommodate gigabytes of local `.mp3` files.*
-
----
-
-## 15. Developer Experience
-
-- **Maintainability:** The codebase strictly separates concerns: layout wrappers, atomic UI components, global state stores, and isolated API backend routes.
-- **Scalability:** Adding new albums or archives requires zero code changes. Simply drop new `.mp3` files into the respective folders, delete the JSON cache, and the app automatically indexes them.
-- **Engineering Quality:** Strict TypeScript typing across the entire application prevents runtime data-flow errors.
-
----
-
-## 16. Future Improvements
-
-1. **User Authentication:** Allow users to create accounts to save custom playlists or "favorite" specific tracks.
-2. **Spotify/Apple Music Integration:** Fallback to streaming APIs if the user does not possess the local `.mp3` files.
-3. **WebSockets:** Implement a "Listening Party" feature allowing multiple users to sync their players in real-time.
-
----
-
-## 17. Troubleshooting
-
-- **Issue:** Tracks are taking 5+ seconds to load in development.
-  - **Fix:** Ensure you haven't deleted the `*-cache.json` files. If you added new files, the first load will take time to rebuild the cache.
-- **Issue:** "Return statement is not allowed here" in Next.js Turbopack.
-  - **Fix:** Turbopack may hold onto stale cache. Completely restart the dev server (`Ctrl+C` -> `npm run dev`).
-- **Issue:** Audio visualizer isn't moving.
-  - **Fix:** The Web Audio API requires a user interaction to unlock. Ensure you have clicked the "Enter" overlay or clicked a play button manually.
-
----
-
-## 18. Conclusion
-
-The Radiohead Interactive Discography represents the intersection of passionate fandom and elite web engineering. By combining high-performance metadata parsing, persistent file-system caching, and a highly polished framer-motion powered UI, it delivers a deeply immersive, desktop-class application experience directly in the browser.
-
----
-### Elevating the Code
-*“Everything in its right place.”*
+To support the band, buy or stream their music through official channels at [radiohead.com](https://www.radiohead.com).
