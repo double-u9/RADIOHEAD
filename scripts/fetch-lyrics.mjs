@@ -1,8 +1,15 @@
 import fs from 'fs';
-import lyricsFinder from 'lyrics-finder';
 import path from 'path';
 
 const ALBUMS_FILE = path.resolve('src/data/albums.ts');
+
+async function findLyrics(artist, title) {
+  const query = new URLSearchParams({ artist_name: artist, track_name: title });
+  const res = await fetch(`https://lrclib.net/api/get?${query}`);
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`LRCLIB returned ${res.status}`);
+  return (await res.json()).plainLyrics;
+}
 
 async function run() {
   console.log("Reading albums.ts...");
@@ -37,7 +44,7 @@ async function run() {
   for (const { title, index, fullMatch } of matches) {
     console.log(`Fetching lyrics for: ${title}`);
     try {
-      let lyrics = await lyricsFinder("Radiohead", title);
+      let lyrics = await findLyrics("Radiohead", title);
       
       if (lyrics) {
         // Clean up lyrics (escape backticks, etc. actually we'll use stringify)
