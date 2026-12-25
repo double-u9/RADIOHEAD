@@ -16,3 +16,12 @@ export function resolveInside(baseDir: string, ...segments: string[]): string | 
   }
   return target;
 }
+
+/** Decode a URL segment, leaving malformed escapes (e.g. a lone "%") as they are. */
+export function decodeSegment(segment: string): string {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
