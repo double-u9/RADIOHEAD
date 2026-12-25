@@ -1,13 +1,13 @@
-# Towering Above the Rest Archive
+# Towering Above the Rest
 
-To enable this collection, download the full 24-CD archive from this link:
-[Download Towering Above the Rest](https://drive.google.com/drive/folders/1BFLIY4va5MpXWtMzc8P-p1ntijUlJcKe?usp=sharing)
+This folder is for your own copy of the 24-CD fan compilation. The project does not provide a download.
 
-Once downloaded, extract your ZIP file directly into this folder. 
+Use one folder per CD, with the audio files (`.flac` or `.mp3`) directly inside:
 
-Your folder structure should look like this after extraction:
-- CD 01 Singles B-Side
-- CD 02 Singles B-Side
-...
+- `CD 01 Singles B-Side`
+- `CD 02 Singles B-Side`
+- ...
 
-The application will automatically detect the folders and audio files.
+A `cover.jpg` in a CD folder is used as its artwork. The app finds the folders automatically.
+
+See "Music and copyright" in the main README.
