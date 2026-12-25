@@ -1,7 +1,17 @@
 "use client";
 
 import { create } from "zustand";
-import { Album, Track } from "@/types";
+import { Album, QueueItem, Track } from "@/types";
+import { audioEngine } from "@/lib/audio-engine";
+import { getTrackUrl, trackKey } from "@/lib/player-media";
+import { loadPlayer, savePlayer } from "@/lib/player-storage";
+
+export type RepeatMode = "off" | "all" | "one";
+export type PlayerPanel = "lyrics" | "queue" | "sound";
+/** Minutes, or the end of the current track. */
+export type SleepOption = number | "track" | null;
+
+type Favourite = { album: Album; track: Track };
 
 interface PlayerState {
   // Current playback
@@ -12,29 +22,37 @@ interface PlayerState {
   duration: number;
   volume: number;
   isMuted: boolean;
+  hasError: boolean;
+  /** 1 when the last change went forwards, -1 backwards. Drives the cover transition. */
+  direction: 1 | -1;
 
   // Queue
-  queue: { album: Album; track: Track }[];
+  queue: QueueItem[];
   queueIndex: number;
+  repeatMode: RepeatMode;
+  shuffle: boolean;
+  favourites: Favourite[];
+
+  // Sound
+  /** 10 bands, -12 to +12 dB */
+  eqBands: number[];
+  /** Seconds two tracks overlap. 0 is gapless. */
+  crossfade: number;
+  sleep: SleepOption;
+  /** Timestamp when the sleep timer ends */
+  sleepAt: number | null;
 
   // UI
   isExpanded: boolean;
   isQueueOpen: boolean;
-  repeatMode: "off" | "all" | "one";
-
-  // Audio element ref
-  audioRef: HTMLAudioElement | null;
-  
-  // Deferred playback: URL to load once audioRef becomes available
-  pendingTrackUrl: string | null;
-
-  // Equalizer state: 10 bands (-12 to +12 dB)
-  eqBands: number[];
+  isHelpOpen: boolean;
+  panel: PlayerPanel | null;
 
   // Actions
-  setAudioRef: (ref: HTMLAudioElement) => void;
+  init: () => void;
   playTrack: (album: Album, track: Track) => void;
   playAlbum: (album: Album, startIndex?: number) => void;
+  playQueueIndex: (index: number) => void;
   togglePlay: () => void;
   pause: () => void;
   resume: () => void;
@@ -43,200 +61,339 @@ interface PlayerState {
   seek: (time: number) => void;
   setVolume: (volume: number) => void;
   toggleMute: () => void;
-  setProgress: (progress: number) => void;
-  setDuration: (duration: number) => void;
   toggleExpanded: () => void;
   toggleQueue: () => void;
+  toggleHelp: () => void;
+  togglePanel: (panel: PlayerPanel) => void;
+  openPanel: (panel: PlayerPanel) => void;
   toggleRepeat: () => void;
+  toggleShuffle: () => void;
   addToQueue: (album: Album, track: Track) => void;
-  clearPendingTrack: () => void;
+  removeFromQueue: (uid: number) => void;
+  reorderQueue: (queue: QueueItem[]) => void;
+  toggleFavourite: (album: Album, track: Track) => void;
+  /** Play all favourites, starting from this one. */
+  playFavourite: (index: number) => void;
   setEqBand: (index: number, gain: number) => void;
   setEqPreset: (bands: number[]) => void;
+  setCrossfade: (seconds: number) => void;
+  setSleep: (sleep: SleepOption) => void;
 }
 
-function getTrackUrl(album: Album, track: Track): string {
-  const encodedFolder = album.folderName.split("/").map(encodeURIComponent).join("/");
-  return `/api/music/${encodedFolder}/${encodeURIComponent(track.fileName)}`;
+const REPEAT_CYCLE: Record<RepeatMode, RepeatMode> = { off: "all", all: "one", one: "off" };
+const SAVE_EVERY_MS = 5000;
+
+let nextUid = 1;
+let initialised = false;
+
+const makeItem = (album: Album, track: Track, order: number): QueueItem => ({
+  uid: nextUid++,
+  order,
+  album,
+  track,
+});
+
+function shuffled<T>(items: T[]): T[] {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
 }
 
-export const usePlayerStore = create<PlayerState>((set, get) => ({
-  currentAlbum: null,
-  currentTrack: null,
-  isPlaying: false,
-  progress: 0,
-  duration: 0,
-  volume: 0.8,
-  isMuted: false,
-  queue: [],
-  queueIndex: -1,
-  isExpanded: false,
-  isQueueOpen: false,
-  repeatMode: "all",
-  audioRef: null,
-  pendingTrackUrl: null,
-  eqBands: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+/** Keeps the playing track first and shuffles everything else. */
+function shuffleAround(queue: QueueItem[], index: number): QueueItem[] {
+  return [queue[index], ...shuffled(queue.filter((_, i) => i !== index))];
+}
 
-  setEqBand: (index, gain) =>
-    set((state) => {
-      const newBands = [...state.eqBands];
-      newBands[index] = gain;
-      return { eqBands: newBands };
-    }),
+export const usePlayerStore = create<PlayerState>((set, get) => {
+  /** Index that follows the current track by itself, or null to stop. */
+  const upcomingIndex = (): number | null => {
+    const { queue, queueIndex, repeatMode, sleep } = get();
+    if (!queue.length || sleep === "track") return null;
+    if (repeatMode === "one") return queueIndex;
+    if (queueIndex < queue.length - 1) return queueIndex + 1;
+    return repeatMode === "all" ? 0 : null;
+  };
 
-  setEqPreset: (bands) => set({ eqBands: bands }),
-
-  setAudioRef: (ref) => set({ audioRef: ref }),
-
-  playTrack: (album, track) => {
-    const url = getTrackUrl(album, track);
-
-    // Build queue from album tracks
-    const queue = album.tracks.map((t) => ({ album, track: t }));
-    const queueIndex = album.tracks.findIndex(
-      (t) => t.number === track.number
-    );
-
+  /** Point the state at a queue item without touching the audio. */
+  const select = (index: number, direction: 1 | -1 = 1) => {
+    const item = get().queue[index];
     set({
-      currentAlbum: album,
-      currentTrack: track,
-      queue,
-      queueIndex,
-      isPlaying: true,
+      currentAlbum: item.album,
+      currentTrack: item.track,
+      queueIndex: index,
       progress: 0,
+      duration: item.track.durationSeconds || 0,
+      isPlaying: true,
+      hasError: false,
+      direction,
     });
-    
-    // Auto-play new track if audio ref exists
-    const { audioRef, volume, isMuted } = get();
-    if (audioRef) {
-      audioRef.src = url;
-      audioRef.volume = isMuted ? 0 : volume;
-      audioRef.play().catch(() => {});
-      set({ pendingTrackUrl: null });
-    } else {
-      set({ pendingTrackUrl: url });
-    }
-  },
+    return item;
+  };
 
-  playAlbum: (album, startIndex = 0) => {
-    const track = album.tracks[startIndex];
-    if (track) {
-      get().playTrack(album, track);
-    }
-  },
+  const start = (index: number, direction: 1 | -1 = 1) => {
+    const item = select(index, direction);
+    audioEngine.load(getTrackUrl(item.album, item.track));
+  };
 
-  togglePlay: () => {
-    const { audioRef, isPlaying } = get();
-    if (!audioRef) return;
+  const stop = () => {
+    audioEngine.pause();
+    audioEngine.seek(0);
+    set({ isPlaying: false, progress: 0 });
+  };
 
-    if (isPlaying) {
-      audioRef.pause();
-    } else {
-      audioRef.play().catch(() => {});
-    }
-    set({ isPlaying: !isPlaying });
-  },
+  const save = () => {
+    const s = get();
+    savePlayer({
+      volume: s.volume,
+      isMuted: s.isMuted,
+      repeatMode: s.repeatMode,
+      shuffle: s.shuffle,
+      eqBands: s.eqBands,
+      crossfade: s.crossfade,
+      queue: s.queue,
+      queueIndex: s.queueIndex,
+      progress: s.progress,
+      favourites: s.favourites,
+    });
+  };
 
-  pause: () => {
-    const { audioRef } = get();
-    if (audioRef) {
-      audioRef.pause();
+  return {
+    currentAlbum: null,
+    currentTrack: null,
+    isPlaying: false,
+    progress: 0,
+    duration: 0,
+    volume: 0.8,
+    isMuted: false,
+    hasError: false,
+    direction: 1,
+    queue: [],
+    queueIndex: -1,
+    repeatMode: "all",
+    shuffle: false,
+    favourites: [],
+    eqBands: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    crossfade: 0,
+    sleep: null,
+    sleepAt: null,
+    isExpanded: false,
+    isQueueOpen: false,
+    isHelpOpen: false,
+    panel: null,
+
+    init: () => {
+      if (initialised) return;
+      initialised = true;
+
+      audioEngine.init({
+        onTime: (progress) => set({ progress }),
+        onDuration: (duration) => set({ duration }),
+        onPlayingChange: (isPlaying) => set({ isPlaying }),
+        getNextUrl: () => {
+          const index = upcomingIndex();
+          if (index === null) return null;
+          const { album, track } = get().queue[index];
+          return getTrackUrl(album, track);
+        },
+        onAdvance: () => {
+          const index = upcomingIndex();
+          if (index !== null) select(index);
+        },
+        onFinished: () => {
+          stop();
+          set({ sleep: null });
+        },
+        onError: () => set({ isPlaying: false, hasError: true }),
+      });
+
+      const saved = loadPlayer();
+      if (saved) {
+        const { queue, queueIndex, progress, ...settings } = saved;
+        nextUid = queue.length + 1;
+        set(settings);
+        const item = queue[queueIndex];
+        if (item) {
+          set({
+            queue,
+            queueIndex,
+            progress,
+            currentAlbum: item.album,
+            currentTrack: item.track,
+            duration: item.track.durationSeconds || 0,
+          });
+          audioEngine.load(getTrackUrl(item.album, item.track), {
+            autoplay: false,
+            startAt: progress,
+          });
+        }
+      }
+      const { volume, isMuted, eqBands, crossfade } = get();
+      audioEngine.setVolume(isMuted ? 0 : volume);
+      audioEngine.setEq(eqBands);
+      audioEngine.setCrossfade(crossfade);
+
+      // Remember settings right away, and the position every few seconds
+      let lastSave = 0;
+      usePlayerStore.subscribe((state, previous) => {
+        const onlyTimeMoved =
+          state.queue === previous.queue &&
+          state.queueIndex === previous.queueIndex &&
+          state.favourites === previous.favourites &&
+          state.isPlaying === previous.isPlaying &&
+          state.repeatMode === previous.repeatMode;
+        if (onlyTimeMoved && Date.now() - lastSave < SAVE_EVERY_MS) return;
+        lastSave = Date.now();
+        save();
+      });
+      window.addEventListener("pagehide", save);
+    },
+
+    playTrack: (album, track) => {
+      const index = album.tracks.findIndex((t) => t.fileName === track.fileName);
+      const queue = album.tracks.map((t, i) => makeItem(album, t, i));
+      if (index < 0) return;
+      if (get().shuffle) {
+        set({ queue: shuffleAround(queue, index) });
+        start(0);
+      } else {
+        set({ queue });
+        start(index);
+      }
+    },
+
+    playAlbum: (album, startIndex = 0) => {
+      const track = album.tracks[startIndex];
+      if (track) get().playTrack(album, track);
+    },
+
+    playQueueIndex: (index) => {
+      const { queue, queueIndex, togglePlay } = get();
+      if (index === queueIndex) togglePlay();
+      else if (queue[index]) start(index, index > queueIndex ? 1 : -1);
+    },
+
+    togglePlay: () => (get().isPlaying ? get().pause() : get().resume()),
+
+    pause: () => {
+      audioEngine.pause();
       set({ isPlaying: false });
-    }
-  },
+    },
 
-  resume: () => {
-    const { audioRef } = get();
-    if (audioRef) {
-      audioRef.play().catch(() => {});
+    resume: () => {
+      const { currentTrack, hasError, queueIndex } = get();
+      if (!currentTrack) return;
+      if (hasError) return start(queueIndex);
       set({ isPlaying: true });
-    }
-  },
+      audioEngine.play();
+    },
 
-  next: () => {
-    const { queue, queueIndex, repeatMode } = get();
-    if (repeatMode === "one") {
-      const { audioRef } = get();
-      if (audioRef) {
-        audioRef.currentTime = 0;
-        audioRef.play().catch(() => {});
-        set({ progress: 0, isPlaying: true });
-      }
-      return;
-    }
-    if (queueIndex < queue.length - 1) {
-      const next = queue[queueIndex + 1];
-      get().playTrack(next.album, next.track);
-    } else if (repeatMode === "all" && queue.length > 0) {
-      const next = queue[0];
-      get().playTrack(next.album, next.track);
-    } else {
-      set({ isPlaying: false, progress: 0 });
-      const { audioRef } = get();
-      if (audioRef) {
-        audioRef.pause();
-        audioRef.currentTime = 0;
-      }
-    }
-  },
+    next: () => {
+      const { queue, queueIndex, repeatMode } = get();
+      if (!queue.length) return;
+      if (queueIndex < queue.length - 1) start(queueIndex + 1);
+      else if (repeatMode !== "off") start(0);
+      else stop();
+    },
 
-  previous: () => {
-    const { queue, queueIndex, audioRef, progress } = get();
-    // If more than 3 seconds in, restart current track
-    if (progress > 3 && audioRef) {
-      audioRef.currentTime = 0;
-      set({ progress: 0 });
-      return;
-    }
-    if (queueIndex > 0) {
-      const prev = queue[queueIndex - 1];
-      get().playTrack(prev.album, prev.track);
-    }
-  },
+    previous: () => {
+      const { queueIndex, progress, seek } = get();
+      // More than 3 seconds in, or nothing before it: restart the current track
+      if (progress > 3 || queueIndex <= 0) seek(0);
+      else start(queueIndex - 1, -1);
+    },
 
-  seek: (time) => {
-    const { audioRef } = get();
-    if (audioRef) {
-      audioRef.currentTime = time;
+    seek: (time) => {
+      if (!get().currentTrack) return;
+      audioEngine.seek(time);
       set({ progress: time });
-    }
-  },
+    },
 
-  setVolume: (volume) => {
-    const { audioRef } = get();
-    set({ volume, isMuted: false });
-    if (audioRef) {
-      audioRef.volume = volume;
-    }
-  },
+    setVolume: (volume) => {
+      audioEngine.setVolume(volume);
+      set({ volume, isMuted: false });
+    },
 
-  toggleMute: () => {
-    const { audioRef, isMuted, volume } = get();
-    set({ isMuted: !isMuted });
-    if (audioRef) {
-      audioRef.volume = isMuted ? volume : 0;
-    }
-  },
+    toggleMute: () => {
+      const { isMuted, volume } = get();
+      audioEngine.setVolume(isMuted ? volume : 0);
+      set({ isMuted: !isMuted });
+    },
 
-  setProgress: (progress) => set({ progress }),
-  setDuration: (duration) => set({ duration }),
+    toggleExpanded: () => set((s) => ({ isExpanded: !s.isExpanded, isQueueOpen: false })),
+    toggleQueue: () => set((s) => ({ isQueueOpen: !s.isQueueOpen })),
+    toggleHelp: () => set((s) => ({ isHelpOpen: !s.isHelpOpen })),
+    togglePanel: (panel) => set((s) => ({ panel: s.panel === panel ? null : panel })),
+    openPanel: (panel) => set({ panel, isExpanded: true, isQueueOpen: false }),
 
-  toggleExpanded: () => set((s) => ({ isExpanded: !s.isExpanded })),
-  toggleQueue: () => set((s) => ({ isQueueOpen: !s.isQueueOpen })),
-  toggleRepeat: () =>
-    set((s) => {
-      const nextMode: Record<string, "off" | "all" | "one"> = {
-        off: "all",
-        all: "one",
-        one: "off",
-      };
-      return { repeatMode: nextMode[s.repeatMode] || "off" };
-    }),
+    toggleRepeat: () => set((s) => ({ repeatMode: REPEAT_CYCLE[s.repeatMode] })),
 
-  addToQueue: (album, track) => {
-    set((s) => ({
-      queue: [...s.queue, { album, track }],
-    }));
-  },
+    toggleShuffle: () =>
+      set(({ shuffle, queue, queueIndex }) => {
+        if (!queue.length) return { shuffle: !shuffle };
+        if (!shuffle) {
+          // Remember the order as it is now, including anything moved by hand
+          const numbered = queue.map((item, order) => ({ ...item, order }));
+          return { shuffle: true, queue: shuffleAround(numbered, queueIndex), queueIndex: 0 };
+        }
+        const ordered = [...queue].sort((a, b) => a.order - b.order);
+        return { shuffle: false, queue: ordered, queueIndex: ordered.indexOf(queue[queueIndex]) };
+      }),
 
-  clearPendingTrack: () => set({ pendingTrackUrl: null }),
-}));
+    addToQueue: (album, track) =>
+      set(({ queue }) => {
+        const order = Math.max(-1, ...queue.map((item) => item.order)) + 1;
+        return { queue: [...queue, makeItem(album, track, order)] };
+      }),
+
+    removeFromQueue: (uid) =>
+      set(({ queue, queueIndex }) => {
+        const index = queue.findIndex((item) => item.uid === uid);
+        if (index < 0 || index === queueIndex) return {};
+        return {
+          queue: queue.filter((item) => item.uid !== uid),
+          queueIndex: index < queueIndex ? queueIndex - 1 : queueIndex,
+        };
+      }),
+
+    reorderQueue: (reordered) =>
+      set(({ queue, queueIndex }) => ({
+        queue: reordered,
+        queueIndex: reordered.indexOf(queue[queueIndex]),
+      })),
+
+    toggleFavourite: (album, track) =>
+      set(({ favourites }) => {
+        const key = trackKey(album, track);
+        const kept = favourites.filter((f) => trackKey(f.album, f.track) !== key);
+        return {
+          favourites: kept.length < favourites.length ? kept : [{ album, track }, ...favourites],
+        };
+      }),
+
+    playFavourite: (index) => {
+      const queue = get().favourites.map((f, i) => makeItem(f.album, f.track, i));
+      if (!queue[index]) return;
+      const { shuffle } = get();
+      set({ queue: shuffle ? shuffleAround(queue, index) : queue });
+      start(shuffle ? 0 : index);
+    },
+
+    setEqBand: (index, gain) => get().setEqPreset(get().eqBands.map((b, i) => (i === index ? gain : b))),
+
+    setEqPreset: (eqBands) => {
+      audioEngine.setEq(eqBands);
+      set({ eqBands });
+    },
+
+    setCrossfade: (crossfade) => {
+      audioEngine.setCrossfade(crossfade);
+      set({ crossfade });
+    },
+
+    setSleep: (sleep) =>
+      set({ sleep, sleepAt: typeof sleep === "number" ? Date.now() + sleep * 60_000 : null }),
+  };
+});

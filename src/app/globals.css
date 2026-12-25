@@ -369,3 +369,54 @@ input[type="range"]:hover::-moz-range-thumb {
   animation: shimmer 2s infinite;
   border-radius: 8px;
 }
+
+/* ─── Player ────────────────────────────────────────── */
+input.player-range::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(to right, #fff var(--fill), rgba(255, 255, 255, 0.28) var(--fill));
+}
+
+input.player-range::-webkit-slider-thumb {
+  margin-top: -5px;
+  opacity: 1;
+}
+
+input.player-range::-moz-range-track {
+  height: 2px;
+  background: linear-gradient(to right, #fff var(--fill), rgba(255, 255, 255, 0.28) var(--fill));
+}
+
+input.player-range::-moz-range-thumb {
+  opacity: 1;
+}
+
+/* Room for a finger around the thin line */
+input.player-range {
+  height: 44px;
+}
+
+input.player-range:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.player-fade {
+  mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 78%, transparent);
+}
+
+@keyframes player-bar {
+  0%, 100% { transform: scaleY(0.25); }
+  50% { transform: scaleY(1); }
+}
+
+.player-bar {
+  transform-origin: bottom;
+  animation: player-bar 0.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-bar {
+    animation: none;
+    transform: scaleY(0.6);
+  }
+}
