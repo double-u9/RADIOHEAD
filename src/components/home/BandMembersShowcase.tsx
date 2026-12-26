@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer
 import { ChevronDown, Play } from "lucide-react";
 import { Rock_Salt } from "next/font/google";
 import LiveVideo from "@/components/home/LiveVideo";
+import StopRail from "@/components/layout/StopRail";
 import { FOCUS_RING } from "@/components/player/controls";
 import { members, type Member } from "@/data/members";
 import { useHold } from "@/hooks/useHold";
@@ -123,7 +124,7 @@ function Picture({ member, clip }: { member: Member; clip?: string }) {
 export default function BandMembersShowcase() {
   const ref = useRef<HTMLElement>(null);
   // Upwards, the page lands on the last line of the story before this section
-  const { index, direction, isHere, goTo } = useStops(ref, members.length, 1.29);
+  const { index, direction, isHere, goTo } = useStops(ref, members.length, { before: 1.29 });
   const hasNoScene = useWorldStore((s) => s.unavailable);
   const reducedMotion = useReducedMotion();
   const isLit = !hasNoScene && !reducedMotion;
@@ -232,29 +233,13 @@ export default function BandMembersShowcase() {
           </p>
         )}
 
-        <nav
-          aria-label="Members of the band"
-          className={`absolute top-1/2 right-1 z-10 flex -translate-y-1/2 flex-col transition-opacity duration-500 md:right-6 ${
-            isHere ? "" : "pointer-events-none opacity-0"
-          }`}
-        >
-          {members.map(({ id, name }, i) => (
-            <button
-              key={id}
-              type="button"
-              aria-label={name}
-              aria-current={i === index}
-              onClick={() => goTo(i)}
-              className={`group flex h-11 w-11 items-center justify-end pr-3 short:h-9 ${FOCUS_RING}`}
-            >
-              <span
-                className={`h-0.5 transition-all duration-500 ${
-                  i === index ? "w-6 bg-red-600" : "w-3 bg-white/50 group-hover:w-5 group-hover:bg-white"
-                }`}
-              />
-            </button>
-          ))}
-        </nav>
+        <StopRail
+          label="Members of the band"
+          names={members.map(({ name }) => name)}
+          index={index}
+          onPick={goTo}
+          className={`absolute transition-opacity duration-500 ${isHere ? "" : "pointer-events-none opacity-0"}`}
+        />
 
         <ChevronDown
           aria-hidden

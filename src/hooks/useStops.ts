@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { usePlayerStore } from "@/store/player-store";
 
 /** A finger has to travel this far, and no further, to move on */
 const SWIPE_PX = 26;
@@ -13,14 +14,23 @@ const WHEEL_REST_MS = 130;
 
 const isTouch = () => window.matchMedia("(pointer: coarse)").matches;
 
+/** Arrows turn the volume while a song is loaded, see FloatingPlayer */
+const PAGE_KEYS: Record<string, 1 | -1> = { PageDown: 1, PageUp: -1 };
+const ARROW_KEYS: Record<string, 1 | -1> = { ArrowDown: 1, ArrowUp: -1 };
+
+interface Options {
+  /** How far above the section to land when leaving upwards, in screens */
+  before?: number;
+  /** The stops are the section's children, one after the other, instead of one pinned screen */
+  flows?: boolean;
+}
+
 /**
  * A tall section whose content stays pinned to the screen and only ever rests on one of
  * its stops. One short swipe, wheel push or key goes to the next stop, and past the last
  * one the page scrolls on by itself.
- *
- * `before` is how far above the section to land when leaving upwards, in screens.
  */
-export function useStops(ref: RefObject<HTMLElement | null>, count: number, before = 1) {
+export function useStops(ref: RefObject<HTMLElement | null>, count: number, { before = 1, flows = false }: Options = {}) {
   const [stop, setStop] = useState({ index: 0, direction: 1 });
   /** The section has the screen */
   const [isHere, setIsHere] = useState(false);
@@ -39,8 +49,16 @@ export function useStops(ref: RefObject<HTMLElement | null>, count: number, befo
 
     const screen = () => window.innerHeight;
     const first = () => section.getBoundingClientRect().top + window.scrollY;
-    const last = () => first() + section.offsetHeight - screen();
-    const at = (i: number) => first() + ((last() - first()) * i) / (count - 1);
+    const at = (i: number) =>
+      flows
+        ? section.children[i].getBoundingClientRect().top + window.scrollY
+        : first() + ((section.offsetHeight - screen()) * i) / (count - 1);
+    const last = () => at(count - 1);
+    const closest = (y: number) => {
+      let best = 0;
+      for (let i = 1; i < count; i++) if (Math.abs(at(i) - y) < Math.abs(at(best) - y)) best = i;
+      return best;
+    };
     const scrollTo = (top: number) => {
       window.scrollTo({ top, behavior: "instant" });
       lastY = window.scrollY;
@@ -57,11 +75,12 @@ export function useStops(ref: RefObject<HTMLElement | null>, count: number, befo
       cancelAnimationFrame(gliding);
       const from = window.scrollY;
       const start = performance.now();
-      busyUntil = start + GLIDE_MS + 100;
+      const length = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : GLIDE_MS;
+      busyUntil = start + length + 100;
       // The page may still be flying from the last fling. Only this stops it.
       if (isTouch()) root.style.overflow = "hidden";
       const step = (now: number) => {
-        const t = Math.min(1, Math.max(0, (now - start) / GLIDE_MS));
+        const t = length ? Math.min(1, Math.max(0, (now - start) / length)) : 1;
         scrollTo(from + (to() - from) * (1 - (1 - t) ** 3));
         if (t < 1) {
           gliding = requestAnimationFrame(step);
@@ -81,6 +100,9 @@ export function useStops(ref: RefObject<HTMLElement | null>, count: number, befo
       glide(() => at(index), () => pin(true));
     };
 
+    /** Pinned content stays where it is, so then this only moves the scroll bar */
+    const move = () => (flows ? glide(() => at(index)) : scrollTo(at(index)));
+
     const go = (direction: 1 | -1) => {
       const now = performance.now();
       if (now < busyUntil) return;
@@ -89,8 +111,9 @@ export function useStops(ref: RefObject<HTMLElement | null>, count: number, befo
         busyUntil = now + ARRIVAL_MS;
         index = next;
         setStop({ index, direction });
-        // The content is pinned, so this only moves the scroll bar
-        scrollTo(at(index));
+        move();
+      } else if (direction < 0 && first() < 2) {
+        return; // the top of the page
       } else {
         pin(false);
         glide(() => (direction > 0 ? last() + screen() : first() - screen() * before));
@@ -101,7 +124,7 @@ export function useStops(ref: RefObject<HTMLElement | null>, count: number, befo
       busyUntil = performance.now() + ARRIVAL_MS;
       setStop({ index: next, direction: next > index ? 1 : -1 });
       index = next;
-      scrollTo(at(index));
+      move();
     };
 
     const onScroll = () => {
@@ -130,8 +153,7 @@ export function useStops(ref: RefObject<HTMLElement | null>, count: number, befo
           // Mostly on what comes before or after: leave it where it was put
           const half = screen() / 2;
           if (window.scrollY < first() - half || window.scrollY > last() + half) return isPinned && pin(false);
-          const share = ((window.scrollY - first()) / (last() - first())) * (count - 1);
-          const nearest = Math.min(count - 1, Math.max(0, Math.round(share + direction * 0.3)));
+          const nearest = closest(window.scrollY + direction * half * 0.6);
           arrive(nearest, nearest < index ? -1 : 1);
         }, 160);
       }
@@ -173,13 +195,18 @@ export function useStops(ref: RefObject<HTMLElement | null>, count: number, befo
     const onKeyDown = (e: KeyboardEvent) => {
       if (!isPinned || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
       if ((e.target as HTMLElement).closest?.("input, textarea, dialog, [role=dialog], [role=slider]")) return;
-      const direction = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key];
-      if (!direction) return;
+      const direction = PAGE_KEYS[e.key] ?? (usePlayerStore.getState().currentTrack ? undefined : ARROW_KEYS[e.key]);
+      if (!direction || !section.checkVisibility({ visibilityProperty: true })) return;
       e.preventDefault();
-      go(direction as 1 | -1);
+      go(direction);
     };
 
     const onResize = () => isPinned && !gliding && scrollTo(at(index));
+
+    // A page that starts with its stops
+    const opening = requestAnimationFrame(() => {
+      if (first() < 2 && window.scrollY < 2) pin(true);
+    });
 
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
@@ -188,6 +215,7 @@ export function useStops(ref: RefObject<HTMLElement | null>, count: number, befo
     section.addEventListener("touchmove", onTouchMove, { passive: true });
     section.addEventListener("wheel", onWheel, { passive: false });
     return () => {
+      cancelAnimationFrame(opening);
       cancelAnimationFrame(gliding);
       clearTimeout(settling);
       root.style.overflow = "";
@@ -198,7 +226,7 @@ export function useStops(ref: RefObject<HTMLElement | null>, count: number, befo
       section.removeEventListener("touchmove", onTouchMove);
       section.removeEventListener("wheel", onWheel);
     };
-  }, [ref, count, before]);
+  }, [ref, count, before, flows]);
 
   return { ...stop, isHere, goTo: useCallback((index: number) => jump.current(index), []) };
 }

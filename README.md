@@ -43,7 +43,7 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Radi
 - **Disappear completely:** hides the page and leaves only the world and the lyrics.
 - **Home page:** an opening screen of static, the band's history told through the worlds, the band members and the radio.
 - **The band:** one short swipe, wheel push or arrow key brings the next member, who gathers from particles into a figure of light and then into their photo. Hold the picture to turn it back into light. A button opens a performance from the band's or From The Basement's own YouTube channel; nothing loads from YouTube before that.
-- **Studio albums:** all nine albums from *Pablo Honey* to *A Moon Shaped Pool*, as worlds or as a grid of covers, with descriptions, fun facts and production notes for tracks.
+- **Studio albums:** all nine albums from *Pablo Honey* to *A Moon Shaped Pool*, as worlds, one swipe each, or as a grid of covers, with descriptions, fun facts and production notes for tracks.
 - **B-sides and rarities:** built from the MP3 files in `songs/B-side`, with artwork read from the files and a search.
 - **MiniDiscs:** the 18 *OK Computer* era discs.
 - **Towering Above the Rest:** a browser for the 24-CD fan compilation, if you have your own copy.

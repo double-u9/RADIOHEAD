@@ -196,6 +196,33 @@ test("the band's own films open on request, and give the page back", async () =>
   assert.match(await page.evaluate(() => document.activeElement.textContent), /Lotus Flower/);
 });
 
+test("one push of the wheel is one album, and the arrows belong to the volume once a song is on", async () => {
+  await tuneIn();
+  await open("/albums");
+  const at = (name) => page.locator(`nav[aria-label="Albums"] [aria-current="true"][aria-label="${name}"]`).waitFor();
+  const settled = () => page.waitForTimeout(900);
+  await page.mouse.move(600, 300);
+  await page.mouse.wheel(0, -300);
+  await settled();
+  await at("Pablo Honey");
+  await page.mouse.wheel(0, 900);
+  await at("The Bends");
+  await settled();
+  await page.keyboard.press("ArrowDown");
+  await at("OK Computer");
+  await settled();
+  await page.locator('nav[aria-label="Albums"]').getByRole("button", { name: "Kid A" }).click();
+  await at("Kid A");
+  await settled();
+  await page.getByRole("button", { name: "Play Kid A", exact: true }).click();
+  await visible(`${PLAYER} [aria-label="Pause"]`);
+  await page.keyboard.press("ArrowDown");
+  await settled();
+  await at("Kid A");
+  await page.keyboard.press("PageDown");
+  await at("Amnesiac");
+});
+
 test("the radio tunes from the keyboard, and pausing turns it off", async () => {
   await tuneIn();
   await open("/");
