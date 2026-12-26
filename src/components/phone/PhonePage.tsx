@@ -6,7 +6,7 @@ import { ArrowDownToLine, X } from "lucide-react";
 import { FOCUS_RING, IconButton } from "@/components/player/controls";
 import PageHero from "@/components/tracks/PageHero";
 import {
-  APP_URL,
+  APP_PATH,
   APP_VERSION,
   formatBytes,
   refreshPhone,
@@ -36,7 +36,7 @@ function GetTheApp() {
         title="On your phone"
         intro="The whole site as an Android app. It plays with the screen off, and it saves songs for when your computer is off."
       >
-        <a href={APP_URL} className={PRIMARY}>
+        <a href={APP_PATH} download className={PRIMARY}>
           <ArrowDownToLine size={17} strokeWidth={2.25} /> Download the app
         </a>
       </PageHero>
@@ -85,8 +85,9 @@ function Saved() {
             : "Nothing yet. Every album and every song has a Save button, and what you save plays with your computer off."
         }
       >
-        {isOld && (
-          <a href={APP_URL} className={PRIMARY}>
+        {isOld && address && (
+          // From the computer itself, so it opens in the phone's browser, which can install it
+          <a href={`${address}${APP_PATH}`} className={PRIMARY}>
             <ArrowDownToLine size={17} strokeWidth={2.25} /> Update the app
           </a>
         )}

@@ -86,6 +86,17 @@ test("other apps on the phone get nothing", async () => {
   assert.equal((await fetch(`${home}/__app/state`)).status, 403);
 });
 
+test("the site offers the app", async () => {
+  const other = await browser.newPage();
+  await other.goto(`http://${SITE}/phone`);
+  const [file] = await Promise.all([
+    other.waitForEvent("download"),
+    other.getByRole("link", { name: "Download the app" }).click(),
+  ]);
+  assert.equal(file.suggestedFilename(), "radiohead.apk");
+  await other.close();
+});
+
 test("the first start asks for the computer, and refuses what is not the site", async () => {
   await page.goto(home);
   const field = page.getByLabel("Address of your computer");
