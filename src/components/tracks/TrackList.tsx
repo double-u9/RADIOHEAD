@@ -78,7 +78,6 @@ export default function TrackList({ album, tracks = album.tracks, covers = false
                       src={getCoverUrl(album, track)}
                       alt=""
                       fill
-                      unoptimized
                       sizes="48px"
                       className={`object-cover transition ${isActive ? "brightness-40" : "group-hover:brightness-40"}`}
                     />

@@ -2,6 +2,16 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  images: {
+    // The archives' covers come from the API, at full size: the lists only need thumbnails
+    localPatterns: [
+      { pathname: "/covers/**", search: "" },
+      { pathname: "/shadow/**", search: "" },
+      { pathname: "/api/bsides/artwork" },
+      { pathname: "/api/minidiscs/artwork" },
+      { pathname: "/api/towering/artwork" },
+    ],
+  },
   async headers() {
     return [
       {

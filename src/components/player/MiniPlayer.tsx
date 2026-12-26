@@ -100,7 +100,6 @@ export default function MiniPlayer({ album, track, lyrics, lyricsAvailable }: Mi
               alt=""
               fill
               sizes="52px"
-              unoptimized={getCoverUrl(album, track).startsWith("/api/")}
               draggable={false}
               className="object-cover transition duration-300 group-hover:brightness-50"
             />

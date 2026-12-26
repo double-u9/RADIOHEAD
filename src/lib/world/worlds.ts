@@ -1,3 +1,4 @@
+import { getImageProps } from "next/image";
 import { albums } from "@/data/albums";
 import type { WorldId } from "./formations";
 
@@ -209,6 +210,8 @@ export async function loadPalette(id: WorldId): Promise<Rgb[]> {
   const album = albums.find((a) => a.id === id);
   const fallback = fromHex(PAPER);
   if (!album) return fallback;
-  const image = await loadImage(album.coverPath).catch(() => null);
+  // Forty pixels across are read from it, so the full picture would be wasted
+  const { src } = getImageProps({ src: album.coverPath, alt: "", width: 128, height: 128 }).props;
+  const image = await loadImage(src).catch(() => null);
   return (image && fromImage(image, world)) ?? fallback;
 }

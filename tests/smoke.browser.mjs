@@ -101,6 +101,17 @@ test("an album plays, pauses and opens in the player", async () => {
   await page.getByRole("dialog", { name: "Now playing" }).waitFor();
 });
 
+test("covers are downloaded at the size they are shown", async () => {
+  const full = [];
+  page.on("request", (request) => /^\/covers\//.test(new globalThis.URL(request.url()).pathname) && full.push(request.url()));
+  await tuneIn();
+  await open("/albums");
+  const cover = page.locator("main img").first();
+  await cover.evaluate((image) => image.decode());
+  assert.ok((await cover.evaluate((image) => image.naturalWidth)) > 0);
+  assert.deepEqual(full, []);
+});
+
 test("the radio tunes from the keyboard, and pausing turns it off", async () => {
   await tuneIn();
   await open("/");
