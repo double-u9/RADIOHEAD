@@ -27,6 +27,9 @@ export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
+  // The opening screen of the home page stands alone
+  const isOpening = useWorldStore((s) => !s.entered) && pathname === "/";
+
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   const here = Math.max(0, NAV_LINKS.findIndex(({ href }) => isActive(href)));
@@ -87,7 +90,7 @@ export default function Header() {
     <>
       <motion.header
         initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
+        animate={isOpening ? { opacity: 0, y: -20 } : { opacity: 1, y: 0 }}
         transition={{ duration: 1, ease: "easeOut", delay: 0.5 }}
         className={`fixed inset-x-0 top-0 ${isMenuOpen ? "z-[95]" : "z-50 bg-gradient-to-b from-black via-black/75 to-transparent"}`}
       >
