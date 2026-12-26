@@ -1,3 +1,4 @@
+import { tilt } from "@/lib/tilt";
 import { FrameKeeper } from "@/lib/frame-keeper";
 import { buildFormation, type WorldId } from "./formations";
 import { figureOf } from "./figure";
@@ -96,6 +97,7 @@ export class WorldScene {
   private flowAt = 0;
   private turn = 0;
   private wander = 0;
+  private leaning = { x: 0, y: 0 };
   /** 0 while the camera has to look straight ahead */
   private free = 1;
   /** Starts as static, and tunes in once there is something to show */
@@ -308,6 +310,9 @@ export class WorldScene {
     if (act !== this.act.id && this.act.weight < 0.02) this.act = { id: act, weight: 0 };
     this.wander = ease(this.wander, input.roaming ? 1 : 0, 0.6, dt);
 
+    this.leaning.x = ease(this.leaning.x, tilt.x, 7, dt);
+    this.leaning.y = ease(this.leaning.y, tilt.y, 7, dt);
+
     const { pointer } = input;
     if (pointer) {
       const speed = this.touch < 0.05 ? 60 : 12;
@@ -371,10 +376,10 @@ export class WorldScene {
     const lean = this.touch * 0.12;
     const yaw =
       camera.yaw + this.pointer.x * lean +
-      this.free * (this.turn + this.scroll * 0.00022 + Math.sin(this.time * 0.11) * 0.07) +
+      this.free * (this.turn + this.leaning.x * 0.24 + this.scroll * 0.00022 + Math.sin(this.time * 0.11) * 0.07) +
       Math.sin(this.time * 0.07) * this.wander * 0.7;
     const pitch =
-      camera.pitch + this.free * Math.sin(this.time * 0.09) * 0.03 - this.pointer.y * lean * 0.5 +
+      camera.pitch + this.free * (Math.sin(this.time * 0.09) * 0.03 + this.leaning.y * 0.12) - this.pointer.y * lean * 0.5 +
       Math.sin(this.time * 0.05) * this.wander * 0.12;
     // Fewer particles have to shine brighter to give the same picture
     const density = Math.pow(42000 / count, 0.55);
