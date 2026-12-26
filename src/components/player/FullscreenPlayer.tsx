@@ -205,7 +205,7 @@ export default function FullscreenPlayer({
               : { fontSize: `clamp(2rem, min(13vw, 15vh, ${Math.round(150 / track.title.length)}vw), 8rem)` }
           }
         >
-          <TunedText text={track.title} isOn world={album.id as SceneId} />
+          <TunedText text={track.title} isOn world={album.id as SceneId} dances={isPlaying && !panel} />
         </h2>
         <Link
           href={getAlbumHref(album)}

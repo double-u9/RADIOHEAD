@@ -10,11 +10,13 @@ import TrackList from "@/components/tracks/TrackList";
 import { DisappearButton } from "@/components/world/Vanish";
 import { albums } from "@/data/albums";
 import { frequencyOf } from "@/lib/radio";
+import { usePlayerStore } from "@/store/player-store";
 import { usePageWorld } from "@/store/world-store";
 import type { Album } from "@/types";
 
 export default function AlbumPage({ album }: { album: Album }) {
   usePageWorld(album.id);
+  const isPlaying = usePlayerStore((s) => s.isPlaying && s.currentAlbum?.id === album.id);
 
   const minutes = Math.floor(album.tracks.reduce((sum, t) => sum + t.durationSeconds, 0) / 60);
   const next = albums[(albums.findIndex(({ id }) => id === album.id) + 1) % albums.length];
@@ -28,6 +30,7 @@ export default function AlbumPage({ album }: { album: Album }) {
     <div className="has-player">
       <PageHero
         title={album.title}
+        isPlaying={isPlaying}
         above={
           <>
             <div className="mb-auto pb-8 short:pb-2">

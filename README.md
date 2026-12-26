@@ -39,6 +39,8 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Radi
 - **A world for every album:** one cloud of particles lives behind the whole site and flies into a new shape for each album: a flower, a rib cage that breathes, a motorway junction, mountains, a labyrinth, a city, a rainbow, a tree and a moon over water. Its colours come from the album's cover, and it moves with the music.
 - **The player in the mood of its album:** the sound bends into a ring around the play button, and when you leave the player alone the line being sung takes the whole screen. On a phone, slide the bar at the bottom sideways to change the song, or up to open the player.
 - **The opening screen is a radio:** tap to come in, or slide a thumb across the static, find an album and let go to land in its world.
+- **A wall of covers:** slide over the nine covers to light them one by one, each with its world, and let go to open one.
+- **Titles that dance:** the letters of what is playing stand on their line like an equalizer.
 - **An album under your thumb:** slide along the skyline of its songs to read their names, and let go to play one.
 - **The way out is four doors:** at the end of the home page every archive is a word as wide as the screen, with its world behind it.
 - **Albums without an end:** scroll past the last line of an album and the next one comes out of the static. Tap, and you are already in its world.

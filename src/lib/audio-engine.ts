@@ -45,6 +45,7 @@ interface Deck {
 
 class AudioEngine {
   analyser: AnalyserNode | null = null;
+  private spectrum: { at: number; samples: Uint8Array<ArrayBuffer> } | null = null;
   private wave: { at: number; samples: Uint8Array<ArrayBuffer> } | null = null;
 
   private decks: Deck[] = [];
@@ -104,6 +105,19 @@ class AudioEngine {
     });
 
     setInterval(() => this.tick(), TICK_MS);
+  }
+
+  /** How loud each pitch is, 0 to 255. Shared like the wave. */
+  readSpectrum(): Uint8Array | null {
+    const { analyser } = this;
+    if (!analyser) return null;
+    this.spectrum ??= { at: -Infinity, samples: new Uint8Array(analyser.frequencyBinCount) };
+    const now = performance.now();
+    if (now - this.spectrum.at > 25) {
+      this.spectrum.at = now;
+      analyser.getByteFrequencyData(this.spectrum.samples);
+    }
+    return this.spectrum.samples;
   }
 
   /** The sound of this moment, as bytes around 128. Everything drawn in one frame shares one reading. */
