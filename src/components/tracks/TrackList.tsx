@@ -5,6 +5,7 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown, ListPlus, Play } from "lucide-react";
 import { FOCUS_RING, IconButton, PlayingBars } from "@/components/player/controls";
+import { SaveTrackButton } from "@/components/phone/SaveButtons";
 import LiveWave from "@/components/tracks/LiveWave";
 import { getCoverUrl, trackKey } from "@/lib/player-media";
 import { usePlayerStore } from "@/store/player-store";
@@ -108,6 +109,7 @@ export default function TrackList({ album, tracks = album.tracks, covers = false
                 <span className="hidden shrink-0 px-1 text-sm text-white/70 tabular-nums md:block">{track.duration}</span>
               </button>
               {hasQueue && <QueueButton album={album} track={track} />}
+              <SaveTrackButton album={album} track={track} />
               {hasNotes && (
                 <IconButton
                   label={`Story of ${track.title}`}

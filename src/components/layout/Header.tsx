@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { DisappearButton } from "@/components/world/Vanish";
+import PhoneLink from "@/components/phone/PhoneLink";
 import TunedText from "@/components/text/TunedText";
 import { useBackButton } from "@/hooks/useBackButton";
 import { useGuestWorld } from "@/hooks/useGuestWorld";
@@ -176,7 +177,10 @@ export default function Header() {
                 </Link>
               ))}
             </div>
-            <DisappearButton className="mt-6 w-fit" />
+            <div className="mt-6 flex flex-wrap gap-x-7">
+              <DisappearButton className="w-fit" />
+              <PhoneLink onClick={closeMenu} />
+            </div>
           </motion.nav>
         )}
       </AnimatePresence>

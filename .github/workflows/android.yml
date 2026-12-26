@@ -1,0 +1,81 @@
+name: Android app
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - "android/**"
+      - "src/app/api/offline/**"
+      - "src/components/phone/**"
+      - "src/store/phone-store.ts"
+      - "tests/app.browser.mjs"
+      - "tests/android.mjs"
+      - ".github/workflows/android.yml"
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  JSON_JAR: /tmp/json.jar
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The music is large and no check needs it
+          lfs: false
+          sparse-checkout: |
+            /*
+            !/songs/
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: 8.14.3
+      - run: curl -fsSLo "$JSON_JAR" https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:app
+      - name: Build the app
+        working-directory: android
+        run: gradle --no-daemon lintRelease assembleDebug assembleRelease
+      - uses: actions/upload-artifact@v5
+        with:
+          name: radiohead-unsigned
+          path: android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+      - name: Let the emulator use the processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Try the app on Android 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          script: node --test tests/android.mjs
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: screenshots
+          path: /tmp/shots

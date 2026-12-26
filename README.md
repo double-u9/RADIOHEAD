@@ -64,6 +64,7 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Radi
   - a 10-band equalizer with presets and a live spectrum
   - keyboard shortcuts and system media controls
   - your queue, position and settings kept in the browser between visits
+- **Android app:** the same site as an app. It plays with the screen off, and saves songs and whole albums for when the computer is off. See [Android app](#android-app).
 - **Look and feel:** dark theme, custom cursor, film grain and Framer Motion animations. Slow devices get fewer particles, and people who prefer less motion get still pictures.
 
 ### Keyboard shortcuts
@@ -132,6 +133,15 @@ After changing files:
 - **B-sides:** restart the server.
 - **MiniDiscs:** delete `songs/MINI DISKS/minidiscs-cache.json`, then restart.
 - **Towering:** delete `cd-cache.json` in that CD's folder, then restart.
+
+### Android app
+
+[Download the APK](https://github.com/double-u9/radiohead/releases/latest/download/radiohead.apk), open it on the phone, and type the address of the computer that runs the site. `scripts/windows/setup.ps1` sets the site up at a private [Tailscale](https://tailscale.com) address and prints it. The APK holds no songs and no address.
+
+The app is a small server on the phone with the site in front of it. It passes requests on to the computer, keeps the site itself on the phone, and answers from the phone what was saved there. The code is in `android/`:
+
+- `core/` has no Android in it. `npm run build`, then `JSON_JAR=<path to the org.json jar> npm run test:app`, tests it in a browser.
+- `gradle assembleRelease` in `android/` builds an unsigned APK. It needs the Android SDK and Gradle 8.14. The release key is kept outside this repository.
 
 ### Configuration
 

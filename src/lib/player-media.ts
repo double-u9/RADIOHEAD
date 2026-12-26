@@ -10,6 +10,13 @@ export function getTrackUrl(album: Album, track: Track): string {
   return `/api/music/${folder}/${encodeURIComponent(track.fileName)}`;
 }
 
+/** The file with a track's lyrics. Not every track has one. */
+export function getLyricsUrl(album: Album, track: Track): string {
+  return album.id === "b-sides"
+    ? `/lyrics/b-sides/${encodeURIComponent(track.fileName.replace(".mp3", ".txt"))}`
+    : `/api/music/${encodeURIComponent(album.folderName)}/${encodeURIComponent(track.fileName.replace(".flac", ".lrc"))}`;
+}
+
 export function getCoverUrl(album: Album, track: Track): string {
   if (album.id === "b-sides") {
     return `/api/bsides/artwork?file=${encodeURIComponent(track.fileName)}`;
