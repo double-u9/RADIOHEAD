@@ -12,12 +12,12 @@ interface PageHeroProps {
 /** The top of a page: the world has the screen to itself, with the title at its foot. */
 export default function PageHero({ title, intro, children, above }: PageHeroProps) {
   return (
-    <header className="relative flex min-h-[86svh] flex-col justify-end px-6 pt-28 pb-12 md:px-12 short:min-h-0">
+    <header className="relative flex min-h-[86svh] flex-col justify-end px-6 pt-28 pb-12 md:px-12 short:min-h-svh short:pt-14 short:pb-20">
       <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-gradient-to-t from-black/75 to-transparent" />
       {above}
       <h1
         className="max-w-[12ch] leading-[0.88] font-black tracking-[-0.045em] text-balance text-white"
-        style={{ fontSize: `clamp(3rem, ${title.length > 14 ? 11.5 : 15}vw, 11rem)` }}
+        style={{ fontSize: `clamp(3rem, min(${title.length > 14 ? 11.5 : 15}vw, 26svh), 11rem)` }}
       >
         {title}
       </h1>

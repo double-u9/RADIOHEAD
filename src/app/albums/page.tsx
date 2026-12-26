@@ -40,10 +40,10 @@ export default function AlbumsPage() {
     <div className="relative has-player">
       <div
         className={`z-20 flex items-center justify-between gap-4 px-6 md:px-12 ${
-          view === "worlds" ? "absolute inset-x-0 top-20 md:top-24" : "pt-28 pb-10"
+          view === "worlds" ? "absolute inset-x-0 top-20 md:top-24 short:top-14!" : "pt-28 pb-10"
         }`}
       >
-        <h1 className="text-2xl font-black tracking-[-0.03em] text-white md:text-4xl">Nine albums</h1>
+        <h1 className="text-2xl font-black tracking-[-0.03em] text-white md:text-4xl short:text-lg!">Nine albums</h1>
         <ViewSwitch view={view} onChange={setView} />
       </div>
 

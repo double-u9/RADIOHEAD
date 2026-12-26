@@ -164,26 +164,26 @@ export default function RadioDial() {
     <section
       ref={sectionRef}
       aria-labelledby="dial-title"
-      className="relative flex min-h-svh flex-col justify-between gap-6 pt-24 pb-28 short:pt-16"
+      className="relative flex min-h-svh flex-col justify-between gap-6 pt-24 pb-28 short:gap-2 short:pt-15 short:pb-22"
     >
       <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(0_0_0/0.7),transparent_30%,transparent_50%,rgb(0_0_0/0.7))]" />
       <div className="px-6 md:px-12">
-        <h2 id="dial-title" className="text-2xl font-black tracking-[-0.03em] text-white md:text-4xl">
+        <h2 id="dial-title" className="text-2xl font-black tracking-[-0.03em] text-white md:text-4xl short:text-xl!">
           Turn the dial
         </h2>
-        <p className="mt-2 max-w-[42ch] text-sm leading-relaxed text-white/75 md:text-base">
+        <p className="mt-2 max-w-[42ch] text-sm leading-relaxed text-white/75 md:text-base short:hidden">
           Every album broadcasts on its year. FM ends at 108, so the last two are past the end of the band.
         </p>
       </div>
 
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-5 short:gap-4">
         <div className="flex flex-col gap-4 px-6 md:flex-row md:items-end md:justify-between md:px-12">
-          <div className="min-w-0">
-            <p className="text-[clamp(4.5rem,23vw,12rem)] leading-[0.8] font-black tracking-[-0.06em] text-white tabular-nums short:text-7xl">
+          <div className="min-w-0 short:flex short:items-end short:gap-6">
+            <p className="text-[clamp(4.5rem,23vw,12rem)] leading-[0.8] font-black tracking-[-0.06em] text-white tabular-nums short:text-6xl">
               <span ref={numberRef}>{STATIONS[START_STATION].mhz.toFixed(1)}</span>
               <span className="ml-2 text-base font-medium tracking-normal text-white/75">MHz</span>
             </p>
-            <div ref={nameRef} className="mt-4 h-9">
+            <div ref={nameRef} className="mt-4 h-9 short:mt-0 short:h-8">
               <p className="truncate text-2xl font-bold tracking-[-0.02em] text-white md:text-3xl">{album.title}</p>
             </div>
           </div>
@@ -290,7 +290,7 @@ export default function RadioDial() {
           <span aria-hidden className="pointer-events-none absolute -top-3 left-1/2 h-14 w-0.5 -translate-x-1/2 bg-red-600" />
         </div>
 
-        <div className="mx-auto grid w-full max-w-3xl grid-cols-9 gap-1.5 px-6 md:gap-3">
+        <div className="mx-auto grid w-full max-w-3xl grid-cols-9 gap-1.5 px-6 md:gap-3 short:hidden">
           {STATIONS.map((s, i) => (
             <button
               key={s.album.id}

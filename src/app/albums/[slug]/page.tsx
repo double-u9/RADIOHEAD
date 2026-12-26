@@ -35,7 +35,7 @@ export default function AlbumDetailPage({ params }: { params: Promise<{ slug: st
         title={album.title}
         above={
           <>
-            <div className="mb-auto pb-8">
+            <div className="mb-auto pb-8 short:pb-2">
               <BackLink href="/albums">Albums</BackLink>
             </div>
             <Image
@@ -44,7 +44,7 @@ export default function AlbumDetailPage({ params }: { params: Promise<{ slug: st
               width={176}
               height={176}
               priority
-              className="mb-6 h-24 w-24 object-cover md:h-40 md:w-40"
+              className="mb-6 h-24 w-24 object-cover md:h-40 md:w-40 short:hidden"
             />
           </>
         }
