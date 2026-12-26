@@ -11,6 +11,8 @@ import { albums } from "@/data/albums";
 
 const VIEWS = ["worlds", "covers", "songs"] as const;
 type View = (typeof VIEWS)[number];
+/** The way back from an album leads to the view it was opened from */
+let lastView: View = "worlds";
 
 function ViewSwitch({ view, onChange }: { view: View; onChange: (view: View) => void }) {
   return (
@@ -49,7 +51,11 @@ function Worlds() {
 }
 
 export default function AlbumsPage() {
-  const [view, setView] = useState<View>("worlds");
+  const [view, setView] = useState<View>(lastView);
+  const change = (next: View) => {
+    lastView = next;
+    setView(next);
+  };
 
   return (
     <div className="relative has-player">
@@ -59,7 +65,7 @@ export default function AlbumsPage() {
         }`}
       >
         <h1 className="text-[min(1.5rem,6vw)] font-black tracking-[-0.03em] whitespace-nowrap text-white max-sm:sr-only md:text-4xl short:text-lg!">Nine albums</h1>
-        <ViewSwitch view={view} onChange={setView} />
+        <ViewSwitch view={view} onChange={change} />
       </div>
 
       {view === "worlds" && <Worlds />}

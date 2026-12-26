@@ -462,6 +462,13 @@ test("a slide over the sky of songs plays the star it lets go of, and the keyboa
 
   await page.getByRole("button", { name: "Play Nude, In Rainbows", exact: true }).press("Enter");
   await page.locator(PLAYER).getByText("Nude").first().waitFor();
+
+  // The way back from an album leads to the sky again
+  await page.locator(PLAYER).getByLabel("Open player").press("Enter");
+  await page.getByRole("dialog", { name: "Now playing" }).getByRole("link", { name: /In Rainbows/ }).press("Enter");
+  await page.waitForURL("**/albums/in-rainbows");
+  await page.goBack();
+  await page.getByRole("button", { name: "songs", exact: true, pressed: true }).waitFor();
 });
 
 test("the vanished world is played by sliding over it, and only a tap leaves it", async () => {

@@ -13,6 +13,8 @@ import type { Album } from "@/types";
 
 /** The section is a whole screen, and its world is clear once its top is this close to the top of the screen */
 const CLEAR_AT = 0.12;
+/** The last lines of the album are still on the screen when the static begins */
+const STATIC_LIGHT = 0.3;
 
 /**
  * The end of an album is already the next one: its world comes out of the static as the page
@@ -27,7 +29,7 @@ export default function NextStation({ album, next }: { album: Album; next: Album
     if (!isHere.current || !ref.current) return;
     const top = ref.current.getBoundingClientRect().top / window.innerHeight;
     const signal = Math.min(1, Math.max(0, (0.5 - top) / (0.5 - CLEAR_AT)));
-    useWorldStore.getState().setSignal(signal);
+    useWorldStore.setState({ signal, light: STATIC_LIGHT + (1 - STATIC_LIGHT) * signal });
     setIsClear(signal > 0.5);
   }, []);
 
@@ -38,7 +40,7 @@ export default function NextStation({ album, next }: { album: Album; next: Album
         const { show } = useWorldStore.getState();
         if (inside) {
           isHere.current = true;
-          show(getAlbumWorld(next), { signal: 0, aside: true });
+          show(getAlbumWorld(next), { signal: 0, light: STATIC_LIGHT, aside: true });
           receive();
         } else if (isHere.current) {
           isHere.current = false;
