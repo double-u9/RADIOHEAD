@@ -99,6 +99,8 @@ before(async () => {
   } catch {
     // It was not there
   }
+  // A new emulator starts without its network
+  await until(() => shell("ping -c 1 -W 1 10.0.2.2"), "the emulator reaches this computer", 120);
   adb("install", "android/app/build/outputs/apk/debug/app-debug.apk");
 });
 after(() => {
@@ -113,7 +115,7 @@ test("it connects to the computer", async () => {
   shot("1-connect");
   // 10.0.2.2 is this computer, seen from the emulator
   await run(`document.querySelector("#address").value = "10.0.2.2:${PORT}"; document.querySelector("form").requestSubmit()`);
-  await until(() => run('!!document.querySelector("canvas")'), "the site opens");
+  await until(() => run('!!document.querySelector("canvas")'), "the site opens", 120);
   await wait(4000);
   shot("2-home");
 });
