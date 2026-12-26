@@ -140,12 +140,36 @@ test("the 3D world survives losing the graphics card", async () => {
   await disappear.waitFor();
 });
 
+test("a wrong address and a broken page both lead back to the radio", async () => {
+  await tuneIn();
+  await open("/albums/nothing");
+  await page.getByRole("heading", { name: "No station here" }).waitFor();
+  await page.getByRole("link", { name: "Back to the dial" }).click();
+  await page.waitForURL("**/#dial");
+  await page.getByRole("heading", { name: "Turn the dial" }).waitFor();
+
+  await page.route("**/api/bsides", (route) => route.fulfill({ json: [null] }));
+  await open("/b-sides");
+  await page.getByRole("heading", { name: "The signal dropped" }).waitFor();
+  await page.route("**/api/bsides", (route) => route.fulfill({ json: [] }));
+  await page.getByRole("button", { name: "Tune in again" }).click();
+  await page.getByRole("heading", { name: "B-Sides" }).waitFor();
+  errors = []; // both are reported in the console, as they should be
+});
+
+test("the site can be installed, with icons that exist", async () => {
+  const manifest = await (await fetch(`${URL}/manifest.webmanifest`)).json();
+  for (const { src } of manifest.icons) assert.ok((await fetch(URL + src)).ok, src);
+  for (const { url } of manifest.shortcuts) assert.ok((await fetch(URL + url)).ok, url);
+});
+
 test("no page is wider than a phone", async () => {
   await tuneIn();
   await page.setViewportSize({ width: 360, height: 740 });
-  for (const path of ["/", "/albums", "/albums/hail-to-the-thief"]) {
+  for (const path of ["/", "/albums", "/nothing", "/albums/hail-to-the-thief"]) {
     await open(path);
     const extra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     assert.ok(extra <= 0, `${path} is ${extra}px too wide`);
   }
+  errors = []; // the wrong address answers 404
 });

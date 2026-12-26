@@ -8,7 +8,9 @@ import World from "@/components/world/World";
 import Vanish from "@/components/world/Vanish";
 
 export const metadata: Metadata = {
-  title: "Radiohead — A Complete Discography Experience",
+  // Share images need a full address. Set SITE_URL when the site has one of its own.
+  metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
+  title: { default: "Radiohead: nine albums, nine worlds", template: "%s | Radiohead" },
   description:
     "Explore the complete Radiohead discography. Stream all 9 studio albums, discover track stories, and immerse yourself in the world of Radiohead.",
   keywords: [
