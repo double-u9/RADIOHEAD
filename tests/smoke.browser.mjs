@@ -334,6 +334,20 @@ test("the end of an album is the world of the next one", async () => {
   await page.waitForFunction((next) => document.documentElement.style.getPropertyValue("--mood") === next, next);
 });
 
+test("a slide along an album plays the song it lets go of", async () => {
+  await tuneIn();
+  await open("/albums/kid-a");
+  const song = page.getByRole("button", { name: /^Play Idioteque, / });
+  await song.evaluate((button) => button.scrollIntoView({ block: "center", behavior: "instant" }));
+  const { x, y, width, height } = await song.boundingBox();
+  await page.mouse.move(x - 120, y + height - 5);
+  await page.mouse.down();
+  await page.mouse.move(x + width / 2, y + height - 5, { steps: 8 });
+  assert.equal(await page.locator(PLAYER).count(), 0, "nothing plays before the finger lifts");
+  await page.mouse.up();
+  await page.locator(PLAYER).getByText("Idioteque").first().waitFor();
+});
+
 test("the radio tunes from the keyboard, and pausing turns it off", async () => {
   await tuneIn();
   await open("/");
