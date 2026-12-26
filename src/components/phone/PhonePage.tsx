@@ -28,8 +28,8 @@ const LOOK_MS = 5000;
 
 const STEPS = [
   ["Download it", "Open the file when it is here. Android asks once whether your browser may install apps."],
-  ["Turn on Tailscale", "The songs stay on your computer, and the app plays them from there."],
-  ["Type your computer's address", "It is the one the site's setup shows at the end. The app remembers it, and you can change it later."],
+  ["Add your own songs", "Choose the folder on your phone that has them, and the app finds the place of each one."],
+  ["Or connect your computer", "If it runs this site, turn on Tailscale and type the address its setup shows at the end. The songs stay there."],
 ];
 
 function GetTheApp() {
@@ -37,7 +37,7 @@ function GetTheApp() {
     <>
       <PageHero
         title="On your phone"
-        intro="The whole site as an Android app. It plays with the screen off, and it saves songs for when your computer is off."
+        intro="The whole site as an Android app. It plays your own songs, from this phone or from your computer, also with the screen off."
       >
         <a href={APP_PATH} download className={PRIMARY}>
           <ArrowDownToLine size={17} strokeWidth={2.25} /> Download the app
