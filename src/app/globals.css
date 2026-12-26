@@ -293,6 +293,11 @@ input[type="range"]:hover::-moz-range-thumb {
   inset: -12px -10px;
 }
 
+.nav-link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 6px;
+}
+
 .nav-link::after {
   content: "";
   position: absolute;

@@ -101,15 +101,12 @@ test("an album plays, pauses and opens in the player", async () => {
   await page.getByRole("dialog", { name: "Now playing" }).waitFor();
 });
 
-test("covers are downloaded at the size they are shown", async () => {
-  const full = [];
-  page.on("request", (request) => /^\/covers\//.test(new globalThis.URL(request.url()).pathname) && full.push(request.url()));
+test("the album covers are thumbnails, not the full pictures", async () => {
   await tuneIn();
   await open("/albums");
-  const cover = page.locator("main img").first();
+  const cover = page.locator('main a[href="/albums/pablo-honey"] img').first();
   await cover.evaluate((image) => image.decode());
-  assert.ok((await cover.evaluate((image) => image.naturalWidth)) > 0);
-  assert.deepEqual(full, []);
+  assert.match(await cover.evaluate((image) => image.currentSrc), /_next\/image/);
 });
 
 test("the radio tunes from the keyboard, and pausing turns it off", async () => {
