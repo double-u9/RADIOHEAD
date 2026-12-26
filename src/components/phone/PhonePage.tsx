@@ -2,12 +2,15 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { ArrowDownToLine, X } from "lucide-react";
+import { ArrowDownToLine, FolderOpen, X } from "lucide-react";
 import { FOCUS_RING, IconButton } from "@/components/player/controls";
 import PageHero from "@/components/tracks/PageHero";
 import {
   APP_PATH,
   APP_VERSION,
+  OWN_FILES_VERSION,
+  chooseFiles,
+  forgetFiles,
   formatBytes,
   refreshPhone,
   removeSongs,
@@ -60,8 +63,45 @@ function status({ state, problem, size, have }: SavedSong) {
   return have ? `${formatBytes(have)} of ${formatBytes(size)}` : "Waiting";
 }
 
+/** Song files of the phone itself, for who has no computer with them or wants them here too. */
+function OwnSongs() {
+  const { own, reading } = usePhoneStore();
+  if ((window.RadioheadApp?.version ?? 0) < OWN_FILES_VERSION) return null;
+  const isMatching = own.version !== own.matched;
+  const found = own.songs.length;
+  return (
+    <section aria-label="Your own files" className="px-6 pt-6 pb-12 md:px-12">
+      <h2 className="text-3xl leading-none font-black tracking-[-0.045em] text-white md:text-5xl">Your own files</h2>
+      <p className="mt-3 max-w-[56ch] text-base text-white/80" role="status">
+        {reading
+          ? `Reading your files, ${reading.done} of ${reading.of}.`
+          : isMatching
+            ? "Finding out which song is which."
+            : own.files && !found
+              ? "None of these files looks like a song on the site. The title has to be in the file's name or its tags."
+              : own.files
+                ? `${own.files} ${own.files === 1 ? "file" : "files"}, and ${found} ${found === 1 ? "song" : "songs"} on the site play from them.`
+                : "Choose the folder with your Radiohead songs, and the app finds the place of each one. The files stay where they are and never leave the phone."}
+      </p>
+      <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+        <button type="button" disabled={!!reading} onClick={() => chooseFiles(true)} className={`${PRIMARY} disabled:opacity-40`}>
+          <FolderOpen size={17} strokeWidth={2.25} /> {own.files ? "Add a folder" : "Choose a folder"}
+        </button>
+        <button type="button" disabled={!!reading} onClick={() => chooseFiles(false)} className={`${QUIET} disabled:opacity-40`}>
+          Choose single files
+        </button>
+        {own.files > 0 && !reading && (
+          <button type="button" onClick={forgetFiles} className={QUIET}>
+            Forget them
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function Saved() {
-  const { address, isHere, isReady, free, songs } = usePhoneStore();
+  const { address, isHere, isReady, free, songs, isAlone, own } = usePhoneStore();
   useEffect(() => {
     void refreshPhone();
     const timer = setInterval(() => document.visibilityState === "visible" && refreshPhone(), LOOK_MS);
@@ -78,14 +118,18 @@ function Saved() {
   return (
     <>
       <PageHero
-        title="Saved"
+        title={isAlone ? "Your songs" : "Saved"}
         intro={
-          list.length
+          isAlone && !list.length
+            ? own.songs.length
+              ? "They play right from this phone. Every other song opens where the band has it."
+              : "The app has no songs in it. Add your own files, or connect a computer that has them."
+            : list.length
             ? `${saved} ${saved === 1 ? "song" : "songs"}, ${formatBytes(bytes)}. ${formatBytes(free)} left on the phone.`
             : "Nothing yet. Every album and every song has a Save button, and what you save plays with your computer off."
         }
       >
-        {isOld && address && (
+        {isOld && !isAlone && address && (
           // From the computer itself, so it opens in the phone's browser, which can install it
           <a href={`${address}${APP_PATH}`} className={PRIMARY}>
             <ArrowDownToLine size={17} strokeWidth={2.25} /> Update the app
@@ -93,15 +137,19 @@ function Saved() {
         )}
       </PageHero>
 
+      <OwnSongs />
+
       <section aria-label="Your computer" className="flex flex-col gap-1 px-6 pt-6 pb-12 md:px-12">
         <p className="text-lg font-bold text-white" role="status">
-          {isHere ? "Your computer is on the air" : "No signal from your computer"}
+          {isAlone ? "No computer is connected" : isHere ? "Your computer is on the air" : "No signal from your computer"}
         </p>
-        <p className="text-sm break-all text-white/75">{address}</p>
+        <p className="text-sm break-all text-white/75">
+          {isAlone ? "A computer that runs this site can play its songs here too." : address}
+        </p>
         {isHere && !isReady && <p className="text-sm text-white/75">The site itself is still being saved on the phone.</p>}
-        {!isHere && isWaiting && <p className="text-sm text-white/75">The songs on their way carry on when it is back.</p>}
+        {!isHere && !isAlone && isWaiting && <p className="text-sm text-white/75">The songs on their way carry on when it is back.</p>}
         <div className="flex gap-6">
-          {!isHere && (
+          {!isHere && !isAlone && (
             <button type="button" onClick={retrySongs} className={QUIET}>
               Try now
             </button>
@@ -109,7 +157,7 @@ function Saved() {
           {/* A page of the app itself, not of the site */}
           {/* eslint-disable-next-line @next/next/no-location-assign-relative-destination */}
           <button type="button" onClick={() => window.location.assign("/__app/connect")} className={QUIET}>
-            Change the address
+            {isAlone ? "Connect a computer" : "Change the address"}
           </button>
         </div>
       </section>

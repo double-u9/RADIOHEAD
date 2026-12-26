@@ -8,6 +8,7 @@ import TunedText from "@/components/text/TunedText";
 import { DisappearButton } from "@/components/world/Vanish";
 import type { CollectionInfo } from "@/data/collections";
 import { useCollection } from "@/hooks/useCollection";
+import { playable } from "@/store/phone-store";
 import { usePlayerStore } from "@/store/player-store";
 import { usePageWorld } from "@/store/world-store";
 import type { Track } from "@/types";
@@ -57,9 +58,10 @@ export default function CollectionPage({ url, album: info, world, title, intro, 
         <button
           type="button"
           disabled={!items.length}
-          onClick={() =>
-            usePlayerStore.getState().playTrack(album, items[Math.floor(Math.random() * items.length)])
-          }
+          onClick={() => {
+            const songs = playable(album);
+            usePlayerStore.getState().playTrack(album, songs[Math.floor(Math.random() * songs.length)]);
+          }}
           className={`flex h-12 items-center gap-2 text-sm font-semibold text-white hover:text-white/75 disabled:opacity-40 ${FOCUS_RING}`}
         >
           <Shuffle size={16} strokeWidth={2} /> Surprise me

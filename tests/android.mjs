@@ -1,5 +1,5 @@
 // The Android app on an emulator or a phone that adb can see. It replaces the app there.
-// Run `npm run build` first, and `gradle assembleDebug` in android/.
+// Run `npm run build` and `node android/bundle.mjs` first, and `gradle assembleDebug` in android/.
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
@@ -104,6 +104,8 @@ before(async () => {
   adb("install", "android/app/build/outputs/apk/debug/app-debug.apk");
 });
 after(() => {
+  // What went wrong inside the pages, also when every test passed
+  console.log(shell('logcat -d | grep -E "CONSOLE.*Error|AndroidRuntime" | cut -c1-400 || true'));
   socket?.close();
   site?.kill();
 });
@@ -177,4 +179,55 @@ test("a saved song plays after a restart with the computer off", async () => {
   const from = await place();
   await until(async () => (await place()) > from + 2, "the saved song plays");
   shot("7-computer-off");
+});
+
+/** Taps what says this on Android's own screens. */
+async function tap(...words) {
+  const [x, y] = await until(() => {
+    shell("uiautomator dump /sdcard/ui.xml");
+    const nodes = shell("cat /sdcard/ui.xml").match(/<node [^>]*>/g) ?? [];
+    for (const word of words) {
+      const node = nodes.find((n) => n.includes(`text="${word}"`) || n.includes(`content-desc="${word}"`));
+      const at = node?.match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/)?.slice(1).map(Number);
+      if (at) return [(at[0] + at[2]) / 2, (at[1] + at[3]) / 2];
+    }
+    return false;
+  }, `Android shows ${words.join(" or ")}`, 20);
+  shell(`input tap ${x} ${y}`);
+  await wait(1200);
+}
+
+test("a new phone without a computer plays the files that are on it", async () => {
+  shell(`pm clear ${APP}`);
+  const file = join(songs, "song.flac");
+  writeFileSync(file, makeSong(309)); // as long as the real one
+  shell("mkdir -p /sdcard/Music/Radiohead");
+  adb("push", file, "/sdcard/Music/Radiohead/08_Idioteque.flac");
+  await open();
+  await click("#alone");
+  await until(() => run('(document.querySelector("canvas")?.width ?? 300) !== 300'), "the site opens from the app");
+  await go("/phone");
+  shot("8-alone");
+  await run(`[...document.querySelectorAll("button")].find((b) => b.textContent.includes("Choose a folder")).click()`);
+  // The window opens at the top of the phone's storage, or where it was last
+  await wait(2500);
+  shot("9-choose");
+  await tap("Music");
+  await tap("Radiohead");
+  await tap("USE THIS FOLDER", "Use this folder");
+  await tap("ALLOW", "Allow");
+  await until(async () => (await state()).own.songs.length === 1, "the file finds its song");
+  await wait(1000);
+  shot("10-found");
+
+  // The choice is still there after a restart
+  shell(`am force-stop ${APP}`);
+  await open();
+  await go("/albums/kid-a");
+  await click('[aria-label="Play Idioteque"]');
+  await until(async () => (await place()) >= 2, "the phone's own file plays");
+  await click('[aria-label="Play Treefingers"]');
+  await until(() => run('!!document.querySelector("#missing-song")'), "a missing song has other places");
+  await wait(500);
+  shot("11-missing");
 });

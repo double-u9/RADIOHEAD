@@ -10,9 +10,9 @@ android {
     applicationId 'com.doubleu9.radiohead'
     minSdk 29
     targetSdk 35
-    // Raise it together with APP_VERSION in src/store/phone-store.ts
-    versionCode 1
-    versionName '1.0'
+    // The site offers it once public/radiohead.apk and APP_VERSION in src/store/phone-store.ts are this version too
+    versionCode 2
+    versionName '1.1'
   }
 
   buildFeatures {

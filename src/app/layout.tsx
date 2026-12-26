@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/layout/Header";
 import GrainOverlay from "@/components/layout/GrainOverlay";
+import MissingSong from "@/components/phone/MissingSong";
 import FloatingPlayer from "@/components/player/FloatingPlayer";
 import CustomCursor from "@/components/layout/CustomCursor";
 import Search from "@/components/search/Search";
@@ -44,6 +45,7 @@ export default function RootLayout({
         <Header />
         <main className="relative">{children}</main>
         <FloatingPlayer />
+        <MissingSong />
         <Search />
         <Vanish />
       </body>

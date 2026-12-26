@@ -6,6 +6,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import com.doubleu9.radiohead.core.LocalSite;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import org.json.JSONObject;
@@ -16,6 +17,7 @@ public class App extends Application {
 
   final Handler main = new Handler(Looper.getMainLooper());
   LocalSite site;
+  Library library;
 
   // Only touched on the main thread
   JSONObject media = new JSONObject();
@@ -25,6 +27,7 @@ public class App extends Application {
 
   @Override public void onCreate() {
     super.onCreate();
+    library = new Library(this);
     site = new LocalSite(getFilesDir(), BuildConfig.VERSION_CODE, new LocalSite.Phone() {
       @Override public void onMedia(JSONObject next) {
         main.post(() -> {
@@ -44,6 +47,16 @@ public class App extends Application {
 
       @Override public InputStream asset(String name) throws IOException {
         return getAssets().open(name);
+      }
+
+      @Override public void choose(boolean folder) {
+        main.post(() -> {
+          if (screen != null) screen.choose(folder);
+        });
+      }
+
+      @Override public FileInputStream open(String id) throws IOException {
+        return library.open(id);
       }
     });
     try {

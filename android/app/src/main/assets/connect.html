@@ -28,6 +28,7 @@
       button:disabled { opacity: 0.5; }
       button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
       .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px; }
+      #alone { margin: 12px 0 0 -12px; }
       .quiet { background: none; color: #fff; padding: 0 12px; }
       #problem { min-height: 3em; margin-top: 16px; color: #ff9d8a; }
       [hidden] { display: none; }
@@ -35,7 +36,7 @@
   </head>
   <body>
     <h1 id="title">Find your computer</h1>
-    <p id="text">The songs stay on your computer, and this app plays them from there through Tailscale. Turn Tailscale on, then type the address the setup gave you.</p>
+    <p id="text">The songs stay on your computer, and this app plays them from there through Tailscale. Turn Tailscale on, then type the address the setup gave you. Without a computer, the app plays song files you have on this phone.</p>
     <form>
       <label for="address">Address of your computer</label>
       <input id="address" inputmode="url" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="computer.name.ts.net" />
@@ -44,11 +45,25 @@
         <button id="go">Connect</button>
         <button id="back" class="quiet" type="button" hidden>Go back</button>
       </div>
+      <button id="alone" class="quiet" type="button">Use it without a computer</button>
     </form>
     <script>
       const $ = (id) => document.getElementById(id);
       const isChange = location.pathname === "/__app/connect";
-      fetch("/__app/state").then((r) => r.json()).then(({ address }) => {
+      const send = (action, body) => fetch(`/__app/${action}`, {
+        method: "POST",
+        headers: { "X-Radiohead-App": "1" },
+        body: JSON.stringify(body),
+      }).catch(() => null);
+      $("alone").onclick = async () => {
+        if ((await send("alone", null))?.ok) location.replace(isChange ? "/phone" : location.href);
+      };
+      fetch("/__app/state").then((r) => r.json()).then(({ address, isAlone }) => {
+        if (isChange && isAlone) {
+          $("title").textContent = "Connect a computer";
+          $("back").hidden = false;
+          $("alone").hidden = true; // it is already so
+        }
         if (!address) return;
         $("address").value = address;
         if (isChange) {
@@ -66,11 +81,7 @@
         event.preventDefault();
         $("go").disabled = true;
         $("problem").textContent = "";
-        const answer = await fetch("/__app/connect", {
-          method: "POST",
-          headers: { "X-Radiohead-App": "1" },
-          body: JSON.stringify({ address: $("address").value }),
-        }).catch(() => null);
+        const answer = await send("connect", { address: $("address").value });
         if (answer?.ok) return location.replace(isChange ? "/" : location.href);
         $("problem").textContent = answer ? (await answer.json()).problem : "The app did not answer. Close it and open it again.";
         $("go").disabled = false;

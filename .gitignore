@@ -48,3 +48,6 @@ next-env.d.ts
 /songs/**/*.mp3
 /songs/BAND/
 songs/TOWERING ABOVE THE REST/**/cd-cache.json
+
+# Made by android/bundle.mjs from the built site
+/android/app/src/main/assets/site/
