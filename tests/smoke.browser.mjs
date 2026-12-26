@@ -466,6 +466,12 @@ test("the vanished world is played by sliding over it, and only a tap leaves it"
   assert.ok(after > plain * 0.5, `the song did not come back: ${after} after ${plain}`);
   await page.keyboard.press("Escape");
   await page.locator("main").waitFor({ state: "visible" });
+
+  await page.getByLabel("Open player").click();
+  await page.getByRole("button", { name: "Play with the song" }).click();
+  await page.getByText("Slide to bend the song").waitFor();
+  await page.keyboard.press("Escape");
+  await page.locator("main").waitFor({ state: "visible" });
 });
 
 test("reporting an issue opens the repository with the page filled in", async () => {

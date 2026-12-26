@@ -12,7 +12,7 @@
  * it after a click. If it cannot be created, the decks still play without it.
  */
 
-import { bendAt, type Place } from "@/lib/instrument";
+import { bendAt, ECHO_SECONDS, type Place } from "@/lib/instrument";
 
 export const EQ_FREQUENCIES = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
 
@@ -25,8 +25,6 @@ const OPEN_FILTER_HZ = 20000;
 const DIVE_FILTER_HZ = 320;
 /** Loudness of the static between two stations, next to music at 1 */
 const STATIC_LEVEL = 0.16;
-/** Time between two echoes under a finger */
-const ECHO_SECONDS = 0.36;
 /** Loudness of one played note next to music at 1 */
 const NOTE_LEVEL = 0.2;
 
@@ -257,7 +255,7 @@ class AudioEngine {
   }
 
   /** One note of the world, softer or brighter with the height of the finger. */
-  pluck(hz: number, height: number) {
+  pluck(hz: number, height: number, loudness = 1) {
     this.ensureGraph();
     this.pad ??= this.createPad();
     const { ctx, pad, reception } = this;
@@ -270,7 +268,7 @@ class AudioEngine {
     tone.frequency.exponentialRampToValueAtTime(hz * 1.2, now + 1.4);
     const level = ctx.createGain();
     level.gain.setValueAtTime(0, now);
-    level.gain.linearRampToValueAtTime(NOTE_LEVEL, now + 0.012);
+    level.gain.linearRampToValueAtTime(NOTE_LEVEL * loudness, now + 0.012);
     level.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
     tone.connect(level);
     level.connect(reception);
