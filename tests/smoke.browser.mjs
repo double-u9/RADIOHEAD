@@ -425,6 +425,27 @@ test("disappearing hides the page, and Escape brings it back", async () => {
   await page.locator("main").waitFor({ state: "visible" });
 });
 
+test("a slide over the sky of songs plays the star it lets go of, and the keyboard reaches every star", async () => {
+  await tuneIn();
+  await page.setViewportSize({ width: 400, height: 800 });
+  await open("/albums");
+  await page.getByRole("button", { name: "songs", exact: true }).click();
+  const star = async (name) => {
+    const box = await page.getByRole("button", { name, exact: true }).boundingBox();
+    return [box.x + box.width / 2, box.y + box.height / 2];
+  };
+  const [from, to] = [await star("Play Creep, Pablo Honey"), await star("Play Idioteque, Kid A")];
+  await page.mouse.move(...from);
+  await page.mouse.down();
+  await page.mouse.move(...to, { steps: 10 });
+  await page.getByText("Kid A, 5:09").waitFor();
+  await page.mouse.up();
+  await page.locator(PLAYER).getByText("Idioteque").first().waitFor();
+
+  await page.getByRole("button", { name: "Play Nude, In Rainbows", exact: true }).press("Enter");
+  await page.locator(PLAYER).getByText("Nude").first().waitFor();
+});
+
 test("the vanished world is played by sliding over it, and only a tap leaves it", async () => {
   await tuneIn();
   await page.addInitScript(() => {

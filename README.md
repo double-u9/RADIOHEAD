@@ -40,6 +40,7 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Radi
 - **The player in the mood of its album:** the sound bends into a ring around the play button, and when you leave the player alone the line being sung takes the whole screen. On a phone, slide the bar at the bottom sideways to change the song, or up to open the player.
 - **The opening screen is a radio:** tap to come in, or slide a thumb across the static, find an album and let go to land in its world.
 - **A wall of covers:** slide over the nine covers to light them one by one, each with its world, and let go to open one.
+- **A sky of songs:** every song is a star, every album a constellation, and longer songs stand higher. Slide over the sky to read the names, let go to play, and the album that is on moves with its sound.
 - **Titles that dance:** the letters of what is playing stand on their line like an equalizer.
 - **Stories:** the book next to a song opens its story in front of its world, one thought to a screen. Tap or swipe to go on, and the next song follows.
 - **Letters for long lists:** slide along the right edge of the B-sides to fly through them, with the letter as big as the screen.
@@ -54,7 +55,7 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Radi
 - **Home page:** an opening screen of static, the band's history, the band members and the radio.
 - **The story:** one swipe for each part of the band's history. The particles write its big words, and the words become type with the world they belong to moving through the letters.
 - **The band:** one short swipe, wheel push or arrow key brings the next member, who gathers from particles into a figure of light and then into their photo. Hold the picture to turn it back into light. A button opens a performance from the band's or From The Basement's own YouTube channel; nothing loads from YouTube before that.
-- **Studio albums:** all nine albums from *Pablo Honey* to *A Moon Shaped Pool*, as worlds, one swipe each, or as a grid of covers, with descriptions, fun facts and production notes for tracks.
+- **Studio albums:** all nine albums from *Pablo Honey* to *A Moon Shaped Pool*, as worlds, one swipe each, as a wall of covers or as a sky of songs, with descriptions, fun facts and production notes for tracks.
 - **B-sides and rarities:** built from the MP3 files in `songs/B-side`, with artwork read from the files and a search.
 - **MiniDiscs:** the 18 *OK Computer* era discs.
 - **Towering Above the Rest:** a browser for the 24-CD fan compilation, if you have your own copy.
