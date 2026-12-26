@@ -525,6 +525,13 @@ body.player-open > [data-world] {
   font-weight: 400;
   color: var(--mood);
 }
+/* Words that wait in the dark until they are read */
+.lit span {
+  transition: opacity 0.35s ease;
+}
+.lit [data-lit="false"] {
+  opacity: 0.22;
+}
 /* The foot of a wide photo on a phone, where it ends in the middle of the screen */
 .scan.fade-landscape {
   @media (max-width: 48rem) and (orientation: portrait) {

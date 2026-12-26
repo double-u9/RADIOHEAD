@@ -41,6 +41,7 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Radi
 - **The opening screen is a radio:** tap to come in, or slide a thumb across the static, find an album and let go to land in its world.
 - **A wall of covers:** slide over the nine covers to light them one by one, each with its world, and let go to open one.
 - **Titles that dance:** the letters of what is playing stand on their line like an equalizer.
+- **Stories:** the book next to a song opens its story in front of its world, one thought to a screen. Tap or swipe to go on, and the next song follows.
 - **An album under your thumb:** slide along the skyline of its songs to read their names, and let go to play one.
 - **The way out is four doors:** at the end of the home page every archive is a word as wide as the screen, with its world behind it.
 - **Albums without an end:** scroll past the last line of an album and the next one comes out of the static. Tap, and you are already in its world.

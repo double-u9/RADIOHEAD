@@ -366,6 +366,23 @@ test("a slide over the wall of covers opens the album it lets go of", async () =
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
 });
 
+test("a song tells its story one part at a time, and the next song follows", async () => {
+  await tuneIn();
+  await open("/albums/kid-a");
+  await page.getByRole("button", { name: "Story of Kid A" }).click();
+  const story = page.getByRole("dialog", { name: "Story of Kid A" });
+  await story.waitFor();
+  const parts = Number((await story.innerText()).match(/1 of (\d+)/)[1]);
+  for (let i = 0; i < parts; i++) await page.keyboard.press("ArrowRight");
+  await page.getByRole("dialog", { name: "Story of The National Anthem" }).waitFor();
+  await page.keyboard.press("ArrowLeft");
+  await story.getByText(`${parts} of ${parts}`).waitFor();
+  await page.keyboard.press("Escape");
+  await story.waitFor({ state: "detached" });
+  await visible("main");
+  assert.equal(await page.evaluate(() => document.activeElement.getAttribute("aria-label")), "Story of Kid A");
+});
+
 test("the radio tunes from the keyboard, and pausing turns it off", async () => {
   await tuneIn();
   await open("/");
