@@ -11,7 +11,7 @@ import { useWorldStore } from "@/store/world-store";
 
 const PARTICLES = { small: 18000, large: 42000 };
 /** Brightness left behind the text once a page is scrolled */
-const FADED = 0.24;
+const FADED = 0.14;
 
 /**
  * One cloud of particles behind every page. It lives in the layout, so moving

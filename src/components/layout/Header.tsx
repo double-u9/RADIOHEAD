@@ -58,7 +58,7 @@ export default function Header() {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 1, ease: "easeOut", delay: 0.5 }}
-        className={`fixed inset-x-0 top-0 ${isMenuOpen ? "z-[95]" : "z-50 bg-gradient-to-b from-black/80 to-transparent"}`}
+        className={`fixed inset-x-0 top-0 ${isMenuOpen ? "z-[95]" : "z-50 bg-gradient-to-b from-black via-black/75 to-transparent"}`}
       >
         <div className="flex items-center justify-between px-6 md:px-12 py-6">
           {/* Logo — just text */}
