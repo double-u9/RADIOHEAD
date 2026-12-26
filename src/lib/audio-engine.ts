@@ -1,0 +1,313 @@
+/**
+ * Two-deck audio engine.
+ *
+ * One deck plays while the other preloads the next track, so tracks can follow
+ * each other without a gap, or overlap when a crossfade is set.
+ *
+ *   deck A ─ gain ┐
+ *                 ├─ 10-band EQ ─ low-pass ─┬─ master volume ─ output
+ *   deck B ─ gain ┘                         └─ analyser (visuals)
+ *
+ * The Web Audio graph is created on the first play, because browsers only allow
+ * it after a click. If it cannot be created, the decks still play without it.
+ */
+
+export const EQ_FREQUENCIES = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+
+const TICK_MS = 40;
+/** How early the next track starts when there is no crossfade. */
+const GAPLESS_LEAD = 0.1;
+/** Start loading the next track this long before it is needed. */
+const PRELOAD_LEAD = 25;
+const OPEN_FILTER_HZ = 20000;
+const DIVE_FILTER_HZ = 320;
+
+export interface EngineHandlers {
+  onTime: (time: number) => void;
+  onDuration: (duration: number) => void;
+  onPlayingChange: (playing: boolean) => void;
+  /** URL that should follow the current track, or null when playback should stop. */
+  getNextUrl: () => string | null;
+  /** The engine already moved on to the next track. */
+  onAdvance: () => void;
+  /** The track finished and there was no next one. */
+  onFinished: () => void;
+  onError: () => void;
+}
+
+interface Deck {
+  el: HTMLAudioElement;
+  gain: GainNode | null;
+  url: string | null;
+}
+
+class AudioEngine {
+  analyser: AnalyserNode | null = null;
+
+  private decks: Deck[] = [];
+  private active = 0;
+  private handlers: EngineHandlers | null = null;
+
+  private ctx: AudioContext | null = null;
+  private master: GainNode | null = null;
+  private lowpass: BiquadFilterNode | null = null;
+  private eq: BiquadFilterNode[] = [];
+
+  private volume = 0.8;
+  private eqGains: number[] = EQ_FREQUENCIES.map(() => 0);
+  private crossfade = 0;
+  private fadeTimer: ReturnType<typeof setTimeout> | null = null;
+  private pendingSeek: number | null = null;
+
+  /** Call once, in the browser. */
+  init(handlers: EngineHandlers) {
+    this.handlers = handlers;
+    if (this.decks.length) return;
+
+    this.decks = [0, 1].map((index) => {
+      const el = new Audio();
+      el.preload = "auto";
+      const deck: Deck = { el, gain: null, url: null };
+      const isActive = () => this.active === index;
+
+      el.addEventListener("timeupdate", () => {
+        if (isActive() && this.pendingSeek === null) this.handlers?.onTime(el.currentTime);
+      });
+      el.addEventListener("durationchange", () => {
+        if (isActive() && Number.isFinite(el.duration)) this.handlers?.onDuration(el.duration);
+      });
+      el.addEventListener("loadedmetadata", () => {
+        if (isActive() && this.pendingSeek !== null) {
+          el.currentTime = this.pendingSeek;
+          this.pendingSeek = null;
+        }
+      });
+      // Keep the UI honest when the system pauses us (headset unplugged, a call…)
+      el.addEventListener("play", () => isActive() && this.handlers?.onPlayingChange(true));
+      el.addEventListener("pause", () => {
+        if (isActive() && !el.ended) this.handlers?.onPlayingChange(false);
+      });
+      el.addEventListener("ended", () => {
+        if (isActive() && !this.advance(0)) this.handlers?.onFinished();
+      });
+      el.addEventListener("error", () => {
+        if (isActive() && deck.url) this.handlers?.onError();
+        else deck.url = null;
+      });
+      return deck;
+    });
+
+    setInterval(() => this.tick(), TICK_MS);
+  }
+
+  get currentTime() {
+    return this.pendingSeek ?? this.decks[this.active]?.el.currentTime ?? 0;
+  }
+
+  /** Replace the current track. */
+  load(url: string, { autoplay = true, startAt = 0 } = {}) {
+    if (!this.decks.length) return;
+    this.finishFade();
+    const deck = this.decks[this.active];
+    deck.url = url;
+    deck.el.preload = autoplay ? "auto" : "metadata";
+    deck.el.src = url;
+    this.pendingSeek = startAt > 0 ? startAt : null;
+    this.setDeckGain(deck, 1);
+    if (autoplay) this.play();
+  }
+
+  play() {
+    const deck = this.decks[this.active];
+    if (!deck?.url) return;
+    this.ensureGraph();
+    if (this.ctx?.state === "suspended") this.ctx.resume().catch(() => {});
+    deck.el.play().catch((error: DOMException) => {
+      // AbortError only means another track was picked before this one started
+      if (error.name !== "AbortError") this.handlers?.onPlayingChange(false);
+    });
+  }
+
+  pause() {
+    this.finishFade();
+    this.decks[this.active]?.el.pause();
+  }
+
+  seek(time: number) {
+    const deck = this.decks[this.active];
+    if (!deck?.url) return;
+    this.finishFade();
+    if (deck.el.readyState === 0) this.pendingSeek = time;
+    else deck.el.currentTime = time;
+  }
+
+  setVolume(volume: number) {
+    this.volume = volume;
+    if (this.master && this.ctx) {
+      this.master.gain.setTargetAtTime(volume, this.ctx.currentTime, 0.04);
+    } else {
+      this.decks.forEach((d) => (d.el.volume = volume));
+    }
+  }
+
+  setEq(gains: number[]) {
+    this.eqGains = gains;
+    this.eq.forEach((filter, i) => {
+      filter.gain.setTargetAtTime(gains[i] ?? 0, this.ctx!.currentTime, 0.1);
+    });
+  }
+
+  setCrossfade(seconds: number) {
+    this.crossfade = seconds;
+  }
+
+  /** Sink the music under water, or bring it back up. */
+  setDive(diving: boolean) {
+    if (!this.lowpass || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const { frequency } = this.lowpass;
+    frequency.cancelScheduledValues(now);
+    frequency.setValueAtTime(frequency.value, now);
+    frequency.exponentialRampToValueAtTime(
+      diving ? DIVE_FILTER_HZ : OPEN_FILTER_HZ,
+      now + (diving ? 0.7 : 0.45)
+    );
+  }
+
+  // ─── Internals ─────────────────────────────────────────────
+
+  private ensureGraph() {
+    if (this.ctx) return;
+    try {
+      const ctx = new AudioContext();
+      const master = ctx.createGain();
+      const lowpass = ctx.createBiquadFilter();
+      lowpass.type = "lowpass";
+      lowpass.frequency.value = OPEN_FILTER_HZ;
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 2048;
+      analyser.smoothingTimeConstant = 0.6;
+
+      const eq = EQ_FREQUENCIES.map((hz, i) => {
+        const filter = ctx.createBiquadFilter();
+        filter.type = "peaking";
+        filter.frequency.value = hz;
+        filter.Q.value = 1;
+        filter.gain.value = this.eqGains[i] ?? 0;
+        return filter;
+      });
+      eq.forEach((filter, i) => filter.connect(eq[i + 1] ?? lowpass));
+      lowpass.connect(analyser);
+      lowpass.connect(master);
+      master.connect(ctx.destination);
+      master.gain.value = this.volume;
+
+      this.decks.forEach((deck) => {
+        const gain = ctx.createGain();
+        ctx.createMediaElementSource(deck.el).connect(gain);
+        gain.connect(eq[0]);
+        deck.gain = gain;
+        deck.el.volume = 1;
+      });
+
+      this.ctx = ctx;
+      this.master = master;
+      this.lowpass = lowpass;
+      this.eq = eq;
+      this.analyser = analyser;
+    } catch (error) {
+      console.error("Audio effects are not available:", error);
+    }
+  }
+
+  private setDeckGain(deck: Deck, value: number) {
+    if (!deck.gain || !this.ctx) return;
+    deck.gain.gain.cancelScheduledValues(this.ctx.currentTime);
+    deck.gain.gain.setValueAtTime(value, this.ctx.currentTime);
+  }
+
+  private tick() {
+    const deck = this.decks[this.active];
+    if (!deck?.url || deck.el.paused || !Number.isFinite(deck.el.duration)) return;
+
+    const { duration, currentTime } = deck.el;
+    const remaining = duration - currentTime;
+    const overlap = Math.min(this.crossfade, duration / 3);
+    if (remaining > overlap + PRELOAD_LEAD) return;
+
+    const idle = this.decks[1 - this.active];
+    if (this.fadeTimer) return; // the idle deck is still fading out
+
+    const nextUrl = this.handlers?.getNextUrl() ?? null;
+    if (idle.url !== nextUrl) {
+      idle.url = nextUrl;
+      if (nextUrl) {
+        idle.el.preload = "auto";
+        idle.el.src = nextUrl;
+      }
+    }
+    if (nextUrl && remaining <= Math.max(overlap, GAPLESS_LEAD)) this.advance(overlap);
+  }
+
+  /** Hand over to the preloaded deck. Returns false when there is nothing to play. */
+  private advance(overlap: number): boolean {
+    const nextUrl = this.handlers?.getNextUrl() ?? null;
+    if (!nextUrl) return false;
+
+    this.finishFade();
+    const from = this.decks[this.active];
+    const to = this.decks[1 - this.active];
+    if (to.url !== nextUrl) {
+      to.url = nextUrl;
+      to.el.src = nextUrl;
+    }
+
+    this.active = 1 - this.active;
+    this.pendingSeek = null;
+    this.handlers?.onAdvance();
+    if (Number.isFinite(to.el.duration)) this.handlers?.onDuration(to.el.duration);
+
+    if (overlap > 0 && from.gain && to.gain && this.ctx) {
+      this.fade(from.gain, to.gain, overlap);
+    } else {
+      this.setDeckGain(to, 1);
+    }
+
+    to.el.play().catch((error: DOMException) => {
+      if (error.name === "AbortError" || this.decks[this.active] !== to) return;
+      // Some mobile browsers only let the element that was tapped play. Go back to it.
+      this.active = 1 - this.active;
+      to.url = null;
+      this.load(nextUrl);
+    });
+
+    // Let the old track ring out, then free its deck
+    this.fadeTimer = setTimeout(() => this.finishFade(), Math.max(overlap, 0.3) * 1000);
+    return true;
+  }
+
+  /** Equal-power fade, so the loudness does not dip half way. */
+  private fade(from: GainNode, to: GainNode, seconds: number) {
+    const now = this.ctx!.currentTime;
+    const steps = 32;
+    const curve = (fn: (x: number) => number) =>
+      Float32Array.from({ length: steps }, (_, i) => fn(((i / (steps - 1)) * Math.PI) / 2));
+    from.gain.cancelScheduledValues(now);
+    to.gain.cancelScheduledValues(now);
+    from.gain.setValueCurveAtTime(curve(Math.cos), now, seconds);
+    to.gain.setValueCurveAtTime(curve(Math.sin), now, seconds);
+  }
+
+  private finishFade() {
+    if (!this.fadeTimer) return;
+    clearTimeout(this.fadeTimer);
+    this.fadeTimer = null;
+    const idle = this.decks[1 - this.active];
+    idle.el.pause();
+    idle.url = null;
+    this.setDeckGain(idle, 1);
+    this.setDeckGain(this.decks[this.active], 1);
+  }
+}
+
+export const audioEngine = new AudioEngine();

@@ -22,6 +22,10 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Radi
 |---|---|
 | ![In Rainbows track list with the notes for Nude open](docs/screenshots/album.jpg) | ![MiniDiscs archive page](docs/screenshots/minidiscs.jpg) |
 
+| Full-screen player | Lyrics |
+|---|---|
+| ![Full-screen player with the glass cover breaking around the pointer](docs/screenshots/player-cover.jpg) | ![Lyrics that follow the song](docs/screenshots/player-lyrics.jpg) |
+
 | B-sides with the mini player | Full-screen player and equalizer |
 |---|---|
 | ![B-sides list with a track playing](docs/screenshots/b-sides-player.jpg) | ![Full-screen player with the equalizer open](docs/screenshots/player-equalizer.jpg) |
@@ -34,10 +38,13 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Radi
 - **MiniDiscs:** the 18 *OK Computer* era discs.
 - **Towering Above the Rest:** a browser for the 24-CD fan compilation, if you have your own copy.
 - **Player:** keeps playing while you move between pages, with:
+  - a full-screen view where the cover is a sheet of 3D glass: it breaks around the pointer, moves with the beat, and holding it sinks the music under water
+  - gapless playback, or a crossfade of 3 to 12 seconds
+  - a queue you can reorder, shuffle, repeat, favourites and a sleep timer
+  - lyrics that follow the song when an `.lrc` file is available; click a line to jump to it
   - a 10-band equalizer with presets and a live spectrum
-  - lyrics that follow the song, timed when an `.lrc` file is available
-  - a queue, and repeat all or repeat one
   - keyboard shortcuts and system media controls
+  - your queue, position and settings kept in the browser between visits
 - **Look and feel:** dark theme, custom cursor, film grain and Framer Motion animations.
 
 ### Keyboard shortcuts
@@ -49,7 +56,11 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Radi
 | `↑` / `↓` | Volume |
 | `M` | Mute |
 | `N` / `P` | Next or previous track |
-| `L` | Open lyrics |
+| `L` / `Q` / `E` | Lyrics, queue, or sound and equalizer |
+| `S` / `R` | Shuffle, repeat |
+| `F` | Add to favourites |
+| Hold `D` | Sink the music under water |
+| `?` | Show all shortcuts |
 | `Esc` | Close the full-screen player |
 
 ## Getting started
@@ -113,7 +124,8 @@ No configuration is required. There is one optional setting, which you can put i
 |---|---|
 | Next.js 16 (App Router) and React 19 | Pages and API routes |
 | Zustand | Player state, in `src/store/player-store.ts` |
-| Web Audio API | Equalizer and spectrum |
+| Web Audio API | Gapless playback, crossfade, equalizer and spectrum |
+| WebGL 2 | The 3D cover, in `src/lib/cover-scene/`, without extra libraries |
 | Framer Motion | Animations |
 | music-metadata | Reading titles, durations and artwork from audio files |
 | Tailwind CSS 4 | Styling |
