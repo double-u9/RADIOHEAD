@@ -8,7 +8,6 @@ import { SaveTrackButton } from "@/components/phone/SaveButtons";
 import LiveWave from "@/components/tracks/LiveWave";
 import SongStory, { storyOf } from "@/components/tracks/SongStory";
 import { getCoverUrl, trackKey } from "@/lib/player-media";
-import { offerElsewhere } from "@/store/phone-store";
 import { usePlayerStore } from "@/store/player-store";
 import type { Album, Track } from "@/types";
 
@@ -58,10 +57,7 @@ export default function TrackList({ album, tracks = album.tracks, covers = false
                 <button
                   type="button"
                   aria-label={`${isActive && isPlaying ? "Pause" : "Play"} ${track.title}`}
-                  onClick={() => {
-                    if (isActive) togglePlay();
-                    else if (!offerElsewhere(album, track)) playTrack(album, track);
-                  }}
+                  onClick={() => (isActive ? togglePlay() : playTrack(album, track))}
                   className={`group relative flex min-h-18 min-w-0 flex-1 items-center gap-3 py-3 text-left ${FOCUS_RING}`}
                 >
                   <span className="relative flex h-11 w-10 shrink-0 items-center justify-center overflow-hidden text-sm font-semibold text-(--mood) tabular-nums md:w-12">

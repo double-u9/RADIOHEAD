@@ -1,6 +1,7 @@
 "use client";
 
 import { create } from "zustand";
+import { offerElsewhere, playable } from "@/store/phone-store";
 import type { Album, QueueItem, Track } from "@/types";
 import { audioEngine } from "@/lib/audio-engine";
 import { getTrackUrl, trackKey } from "@/lib/player-media";
@@ -254,7 +255,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
     playTrack: (album, track) => {
       const index = album.tracks.findIndex((t) => t.fileName === track.fileName);
       const queue = album.tracks.map((t, i) => makeItem(album, t, i));
-      if (index < 0) return;
+      if (index < 0 || offerElsewhere(album, track)) return;
       if (get().shuffle) {
         set({ queue: shuffleAround(queue, index) });
         start(0);
@@ -265,7 +266,8 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
     },
 
     playAlbum: (album, startIndex = 0) => {
-      const track = album.tracks[startIndex];
+      const asked = album.tracks[startIndex];
+      const track = playable(album).includes(asked) ? asked : playable(album)[0];
       if (track) get().playTrack(album, track);
     },
 

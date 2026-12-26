@@ -10,30 +10,46 @@ import org.json.JSONObject;
 
 /** Finds the words of a song on LRCLIB, as the site's /api/lyrics does, while there is no computer to ask. */
 final class Lyrics {
-  private static final String SOURCE = "https://lrclib.net/api/get?";
+  private static final String SOURCE = "https://lrclib.net/api/get?artist_name=Radiohead&track_name=";
 
-  JSONObject find(String query) throws JSONException {
-    return new JSONObject().put("lyrics", ask(query));
+  /** Timed words only fit a recording of the same length, so without a duration they are plain. */
+  JSONObject find(String query) throws IOException, JSONException {
+    String title = part(query, "title");
+    String duration = part(query, "duration");
+    String found = null;
+    if (duration.matches("[1-9]\\d{0,4}")) {
+      JSONObject same = ask(title + "&duration=" + duration);
+      found = text(same, "syncedLyrics");
+      if (found == null) found = text(same, "plainLyrics");
+    }
+    if (found == null) found = text(ask(title), "plainLyrics");
+    return new JSONObject().put("lyrics", found == null ? JSONObject.NULL : found);
   }
 
-  /** The query is already encoded: artist=Radiohead&title=Creep */
-  private static Object ask(String query) {
-    StringBuilder asked = new StringBuilder("artist_name=Radiohead");
-    for (String part : query.split("&")) if (part.startsWith("title=")) asked.append("&track_name=").append(part.substring(6));
-    HttpURLConnection connection = null;
+  /** A part of the query, still encoded */
+  private static String part(String query, String name) {
+    for (String part : query.split("&")) if (part.startsWith(name + "=")) return part.substring(name.length() + 1);
+    return "";
+  }
+
+  private static String text(JSONObject song, String name) {
+    String text = song == null || song.isNull(name) ? "" : song.optString(name).trim();
+    return text.isEmpty() ? null : text;
+  }
+
+  private static JSONObject ask(String song) throws IOException, JSONException {
+    HttpURLConnection connection = (HttpURLConnection) new URL(SOURCE + song).openConnection();
     try {
-      connection = (HttpURLConnection) new URL(SOURCE + asked).openConnection();
       connection.setConnectTimeout(6000);
       connection.setReadTimeout(8000);
-      if (connection.getResponseCode() != 200) return JSONObject.NULL;
+      int status = connection.getResponseCode();
+      if (status == 404) return null;
+      if (status != 200) throw new IOException("LRCLIB answered " + status);
       try (InputStream in = connection.getInputStream()) {
-        String text = new JSONObject(new String(Files.readAll(in), StandardCharsets.UTF_8)).optString("plainLyrics").trim();
-        return text.isEmpty() || text.equals("null") ? JSONObject.NULL : text;
+        return new JSONObject(new String(Files.readAll(in), StandardCharsets.UTF_8));
       }
-    } catch (IOException | JSONException error) {
-      return JSONObject.NULL; // no internet, no words
     } finally {
-      if (connection != null) connection.disconnect();
+      connection.disconnect();
     }
   }
 }

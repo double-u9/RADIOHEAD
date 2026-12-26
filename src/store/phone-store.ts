@@ -106,6 +106,12 @@ export function offerElsewhere(album: Album, track: Track): boolean {
   usePhoneStore.setState({ missing: { album, track } });
   return true;
 }
+/** The songs of an album that can play now. All of them when a computer has them, or when none can. */
+export function playable(album: Album): Track[] {
+  const state = usePhoneStore.getState();
+  const here = state.isAlone ? album.tracks.filter((track) => isOnPhone(state, album, track)) : [];
+  return here.length ? here : album.tracks;
+}
 export const closeMissing = () => usePhoneStore.setState({ missing: null });
 
 const POLL_MS = 1000;

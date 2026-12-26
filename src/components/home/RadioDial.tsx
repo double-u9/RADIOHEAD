@@ -11,6 +11,7 @@ import { audioEngine } from "@/lib/audio-engine";
 import { FM_END_MHZ, MAX_MHZ, MIN_MHZ, receive, STATIONS } from "@/lib/radio";
 import { getAlbumWorld } from "@/lib/player-media";
 import { tick } from "@/lib/tick";
+import { playable } from "@/store/phone-store";
 import { usePlayerStore } from "@/store/player-store";
 import { useMiddle, useWorldStore } from "@/store/world-store";
 
@@ -48,13 +49,16 @@ export default function RadioDial() {
   /** Join a station half way through a song, like a real broadcast. */
   const tuneTo = useCallback((index: number) => {
     const next = STATIONS[index].album;
-    const { currentAlbum, isPlaying, playTrack, seek, resume } = usePlayerStore.getState();
+    const { currentAlbum, isPlaying, playTrack, seek, resume, pause } = usePlayerStore.getState();
     if (currentAlbum?.id === next.id) {
       if (!isPlaying) resume();
       return;
     }
-    const track = next.tracks[Math.floor(Math.random() * next.tracks.length)];
+    const songs = playable(next);
+    const track = songs[Math.floor(Math.random() * songs.length)];
     playTrack(next, track);
+    // Nothing of this station is on the phone, so the last one stops
+    if (usePlayerStore.getState().currentTrack !== track) return pause();
     seek(track.durationSeconds * (0.1 + Math.random() * 0.4));
   }, []);
 

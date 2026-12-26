@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test, { beforeEach } from "node:test";
 import { audioEngine, type EngineHandlers } from "@/lib/audio-engine";
+import { usePhoneStore } from "@/store/phone-store";
 import { usePlayerStore } from "@/store/player-store";
 import type { Album, Track } from "@/types";
 
@@ -149,4 +150,22 @@ test("the player is saved with each album stored once", async () => {
   const saved = loadPlayer()!;
   assert.equal(saved.queue.length, 7);
   assert.equal(saved.queue[saved.queueIndex].track.number, 2);
+});
+
+test("without a computer, only what is on the phone plays", () => {
+  const { playTrack, playAlbum } = usePlayerStore.getState();
+  playTrack(other, other.tracks[0]);
+  usePhoneStore.setState({
+    isAlone: true,
+    own: { version: 1, matched: 1, files: 1, songs: [`/api/music/album/${album.tracks[3].fileName}`] },
+  });
+  try {
+    playTrack(album, album.tracks[1]);
+    assert.equal(usePlayerStore.getState().currentAlbum?.id, "other");
+    assert.equal(usePhoneStore.getState().missing?.track, album.tracks[1]);
+    playAlbum(album);
+    assert.equal(usePlayerStore.getState().currentTrack, album.tracks[3]);
+  } finally {
+    usePhoneStore.setState({ isAlone: false, missing: null });
+  }
 });
