@@ -8,6 +8,7 @@ on:
       - "src/app/api/offline/**"
       - "src/components/phone/**"
       - "src/store/phone-store.ts"
+      - "public/radiohead.apk"
       - "tests/app.browser.mjs"
       - "tests/android.mjs"
       - ".github/workflows/android.yml"

@@ -7,7 +7,8 @@ import type { Album, Track } from "@/types";
 
 /** The newest Android app. Raise it together with versionCode in android/app/build.gradle. */
 export const APP_VERSION = 1;
-export const APP_URL = "https://github.com/double-u9/radiohead/releases/latest/download/radiohead.apk";
+/** The signed app, in public/ */
+export const APP_PATH = "/radiohead.apk";
 
 /** What the Android app puts in the page. See android/app/src/main/assets/app.js. */
 interface PhoneApp {

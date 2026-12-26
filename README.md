@@ -138,12 +138,12 @@ After changing files:
 
 ### Android app
 
-[Download the APK](https://github.com/double-u9/radiohead/releases/latest/download/radiohead.apk), open it on the phone, and type the address of the computer that runs the site. `scripts/windows/setup.ps1` sets the site up at a private [Tailscale](https://tailscale.com) address and prints it. The APK holds no songs and no address.
+[Download the APK](https://github.com/double-u9/radiohead/raw/main/public/radiohead.apk), open it on the phone, and type the address of the computer that runs the site. `scripts/windows/setup.ps1` sets the site up at a private [Tailscale](https://tailscale.com) address and prints it. The APK holds no songs and no address.
 
 The app is a small server on the phone with the site in front of it. It passes requests on to the computer, keeps the site itself on the phone, and answers from the phone what was saved there. The code is in `android/`:
 
 - `core/` has no Android in it. `npm run build`, then `JSON_JAR=<path to the org.json jar> npm run test:app`, tests it in a browser.
-- `gradle assembleRelease` in `android/` builds an unsigned APK. It needs the Android SDK and Gradle 8.14. The release key is kept outside this repository.
+- `gradle assembleRelease` in `android/` builds an unsigned APK. It needs the Android SDK and Gradle 8.14. The release key is kept outside this repository. The signed app goes to `public/radiohead.apk`, where the site offers it.
 
 ### Configuration
 
