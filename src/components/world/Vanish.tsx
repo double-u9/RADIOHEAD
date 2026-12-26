@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useBackButton } from "@/hooks/useBackButton";
+import { useInstrument } from "@/hooks/useInstrument";
 import { useLyrics } from "@/hooks/useLyrics";
 import { activeLineIndex, type Lyrics } from "@/lib/lyrics";
 import { getAlbumWorld } from "@/lib/player-media";
@@ -13,7 +14,7 @@ import TunedText from "../text/TunedText";
 import { FOCUS_RING } from "../player/controls";
 import { LYRIC_LEAD } from "../player/LyricsPanel";
 
-const HINT_MS = 4000;
+const HINT_MS = 6000;
 
 function Line({ lyrics, world }: { lyrics: Lyrics; world: SceneId }) {
   const index = usePlayerStore((s) => activeLineIndex(lyrics, s.progress + LYRIC_LEAD));
@@ -34,7 +35,7 @@ function Line({ lyrics, world }: { lyrics: Lyrics; world: SceneId }) {
   );
 }
 
-/** Everything is gone except the world and the words. A tap brings the page back. */
+/** Everything is gone except the world and the words. A slide plays the world, and a tap brings the page back. */
 function Vanished() {
   const ref = useRef<HTMLButtonElement>(null);
   const track = usePlayerStore((s) => s.currentTrack);
@@ -43,6 +44,9 @@ function Vanished() {
   const setVanished = useWorldStore((s) => s.setVanished);
   const { lyrics } = useLyrics(album, track);
   const [hint, setHint] = useState(true);
+  const world = album ? getAlbumWorld(album) : null;
+  const pageWorld = useWorldStore((s) => s.id);
+  const { isPlayed, wasPlayed, handlers } = useInstrument(world ?? pageWorld, isPlaying);
   useBackButton(true, () => setVanished(false));
 
   useEffect(() => {
@@ -85,20 +89,25 @@ function Vanished() {
       ref={ref}
       type="button"
       aria-label="Bring the page back"
-      onClick={() => setVanished(false)}
+      {...handlers}
+      onClick={(e) => {
+        // A key press has no pointer before it
+        if (e.detail === 0 || !wasPlayed()) setVanished(false);
+      }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.6 }}
-      className="fixed inset-0 z-[70] flex flex-col items-center justify-end px-6 pb-[14vh] text-center mix-blend-difference outline-none"
+      className="fixed inset-0 z-[70] flex touch-none select-none flex-col items-center justify-end px-6 pb-[14vh] text-center mix-blend-difference outline-none"
     >
-      {isPlaying && lyrics?.synced && track && <Line key={track.fileName} lyrics={lyrics} world={album ? getAlbumWorld(album) : "static"} />}
+      {isPlaying && lyrics?.synced && track && <Line key={track.fileName} lyrics={lyrics} world={world ?? "static"} />}
       <span
         className={`absolute inset-x-0 bottom-8 text-sm text-white/70 transition-opacity duration-1000 ${
-          hint ? "opacity-100" : "opacity-0"
+          hint && !isPlayed ? "opacity-100" : "opacity-0"
         }`}
       >
-        Tap anywhere to come back
+        {isPlaying ? "Slide to bend the song" : "Slide to play the world"}
+        <span className="mt-1 block">Tap to come back</span>
       </span>
     </motion.button>
   );

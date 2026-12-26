@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { DisappearButton } from "@/components/world/Vanish";
+import ReportIssue from "@/components/layout/ReportIssue";
 import PhoneLink from "@/components/phone/PhoneLink";
 import TunedText from "@/components/text/TunedText";
 import { useBackButton } from "@/hooks/useBackButton";
@@ -121,18 +122,22 @@ export default function Header() {
             >
               Search
             </button>
+            <ReportIssue isIcon className="-my-3 -mr-3" />
           </nav>
 
-          <button
-            ref={toggleRef}
-            type="button"
-            onClick={() => setIsMenuOpen((open) => !open)}
-            aria-expanded={isMenuOpen}
-            aria-controls="mobile-menu"
-            className="lg:hidden -my-4 -mr-3 min-h-11 px-3 text-sm text-white font-medium"
-          >
-            {isMenuOpen ? "Close" : "Menu"}
-          </button>
+          <div className="flex items-center lg:hidden">
+            <ReportIssue isIcon className="-my-4" />
+            <button
+              ref={toggleRef}
+              type="button"
+              onClick={() => setIsMenuOpen((open) => !open)}
+              aria-expanded={isMenuOpen}
+              aria-controls="mobile-menu"
+              className="-my-4 -mr-3 min-h-11 px-3 text-sm text-white font-medium"
+            >
+              {isMenuOpen ? "Close" : "Menu"}
+            </button>
+          </div>
         </div>
       </motion.header>
 

@@ -211,7 +211,7 @@ export default function BandMembersShowcase() {
 
         {isLit && (
           <p
-            className={`pointer-events-none absolute left-6 text-sm text-white/80 transition-opacity duration-700 md:top-20 md:left-16 md:max-w-36 lg:left-24 short:hidden small:hidden ${
+            className={`pointer-events-none absolute left-6 text-sm text-white/80 transition-opacity duration-700 md:top-20 md:left-16 md:max-w-none lg:left-24 short:hidden small:hidden ${
               member.isLandscape ? "top-16" : "top-20 max-w-36"
             } ${
               isHere && isPhoto && !hasHeld ? "opacity-100 delay-1000" : "opacity-0"

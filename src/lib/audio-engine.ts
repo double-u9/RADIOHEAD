@@ -4,13 +4,15 @@
  * One deck plays while the other preloads the next track, so tracks can follow
  * each other without a gap, or overlap when a crossfade is set.
  *
- *   deck A ─ gain ┐
- *                 ├─ 10-band EQ ─ low-pass ─ reception ─┬─ master volume ─ output
- *   deck B ─ gain ┘                             static ───┴─ analyser (visuals)
+ *   deck A ─ gain ┐                         ┌ bend ┐
+ *                 ├─ 10-band EQ ─ low-pass ─┴──────┴ reception ─┬─ master volume ─ output
+ *   deck B ─ gain ┘                                   static ─┴─ analyser (visuals)
  *
  * The Web Audio graph is created on the first play, because browsers only allow
  * it after a click. If it cannot be created, the decks still play without it.
  */
+
+import { bendAt, type Place } from "@/lib/instrument";
 
 export const EQ_FREQUENCIES = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
 
@@ -23,6 +25,10 @@ const OPEN_FILTER_HZ = 20000;
 const DIVE_FILTER_HZ = 320;
 /** Loudness of the static between two stations, next to music at 1 */
 const STATIC_LEVEL = 0.16;
+/** Time between two echoes under a finger */
+const ECHO_SECONDS = 0.36;
+/** Loudness of one played note next to music at 1 */
+const NOTE_LEVEL = 0.2;
 
 export interface EngineHandlers {
   onTime: (time: number) => void;
@@ -59,6 +65,8 @@ class AudioEngine {
   /** How clearly the radio receives the music. Null until the radio is used. */
   private radio: { music: GainNode; hiss: GainNode; whistle: GainNode; pitch: AudioParam } | null = null;
   private reception: GainNode | null = null;
+  /** What a finger on the world does to the song. Null until the first one. See instrument.ts. */
+  private pad: { dry: GainNode; band: BiquadFilterNode; direct: GainNode; send: GainNode; feedback: GainNode } | null = null;
 
   private volume = 0.8;
   private eqGains: number[] = EQ_FREQUENCIES.map(() => 0);
@@ -225,6 +233,66 @@ class AudioEngine {
     this.radio.pitch.setTargetAtTime(180 + lost * 2100, now, 0.03);
   }
 
+  /** Bend the song under a finger, or let it go. Its echo rings out by itself. */
+  bend(place: Place | null) {
+    if (!this.pad && !place) return;
+    this.ensureGraph();
+    this.pad ??= this.createPad();
+    if (!this.pad || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const { dry, band, direct, send, feedback } = this.pad;
+    const set = (param: AudioParam, value: number) => param.setTargetAtTime(value, now, 0.03);
+    set(dry.gain, place ? 0 : 1);
+    if (!place) {
+      set(direct.gain, 0);
+      set(send.gain, 0);
+      set(feedback.gain, 0.45);
+      return;
+    }
+    const bend = bendAt(place);
+    set(band.frequency, bend.hz);
+    set(direct.gain, bend.direct);
+    set(send.gain, bend.send);
+    set(feedback.gain, bend.feedback);
+  }
+
+  /** One note of the world, softer or brighter with the height of the finger. */
+  pluck(hz: number, height: number) {
+    this.ensureGraph();
+    this.pad ??= this.createPad();
+    const { ctx, pad, reception } = this;
+    if (!ctx || !pad || !reception) return;
+    if (ctx.state !== "running") ctx.resume().catch(() => {});
+    const now = ctx.currentTime;
+    const tone = ctx.createBiquadFilter();
+    tone.type = "lowpass";
+    tone.frequency.setValueAtTime(hz * (2 + height * 8), now);
+    tone.frequency.exponentialRampToValueAtTime(hz * 1.2, now + 1.4);
+    const level = ctx.createGain();
+    level.gain.setValueAtTime(0, now);
+    level.gain.linearRampToValueAtTime(NOTE_LEVEL, now + 0.012);
+    level.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+    tone.connect(level);
+    level.connect(reception);
+    level.connect(pad.feedback);
+    // Two strings that are not quite in tune, over one an octave below
+    const strings = [
+      { type: "triangle", hz, cents: -5 },
+      { type: "triangle", hz, cents: 6 },
+      { type: "sine", hz: hz / 2, cents: 0 },
+    ] as const;
+    strings.forEach(({ type, hz, cents }, i) => {
+      const string = ctx.createOscillator();
+      string.type = type;
+      string.frequency.value = hz;
+      string.detune.value = cents;
+      string.connect(tone);
+      string.start(now);
+      string.stop(now + 2.5);
+      if (i === 0) string.onended = () => level.disconnect();
+    });
+  }
+
   // ─── Internals ─────────────────────────────────────────────
 
   private ensureGraph() {
@@ -304,6 +372,40 @@ class AudioEngine {
     noise.start();
     oscillator.start();
     return { music: reception, hiss, whistle, pitch: oscillator.frequency };
+  }
+
+  /**
+   *   low-pass ─┬─ dry ───────────────────────────┬─ reception
+   *             └─ band ─┬─ direct ───────────────┤
+   *                      └─ send ─ delay ─ worn ──┤
+   *                                  └─ feedback ─┘ (back into the delay)
+   */
+  private createPad() {
+    const { ctx, lowpass, reception } = this;
+    if (!ctx || !lowpass || !reception) return null;
+    const [dry, direct, send, feedback] = [ctx.createGain(), ctx.createGain(), ctx.createGain(), ctx.createGain()];
+    direct.gain.value = send.gain.value = 0;
+    feedback.gain.value = 0.45;
+    const band = ctx.createBiquadFilter();
+    band.type = "bandpass";
+    band.frequency.value = 1000;
+    band.Q.value = 0.8;
+    const delay = ctx.createDelay(1);
+    delay.delayTime.value = ECHO_SECONDS;
+    // Every repeat is a little darker than the one before, like tape
+    const worn = ctx.createBiquadFilter();
+    worn.type = "lowpass";
+    worn.frequency.value = 4200;
+
+    // The new way in stands before the old one goes, so the song has no gap
+    lowpass.connect(dry).connect(reception);
+    lowpass.disconnect(reception);
+    lowpass.connect(band);
+    band.connect(direct).connect(reception);
+    band.connect(send).connect(delay);
+    delay.connect(worn).connect(reception);
+    worn.connect(feedback).connect(delay);
+    return { dry, band, direct, send, feedback };
   }
 
   private setDeckGain(deck: Deck, value: number) {
