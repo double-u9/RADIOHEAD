@@ -19,6 +19,8 @@ interface Beat {
   before?: string;
   after?: string;
   world: WorldId;
+  /** Brightness of the world behind the words */
+  light?: number;
   /** These stay light. The others become type, and the light becomes their world. */
   stays?: boolean;
 }
@@ -36,7 +38,7 @@ const STORY: Beat[] = [
   { word: ["Creep"], ems: 2.95, before: "From the explosive angst of", world: "pablo-honey" },
   { word: ["OK", "Computer"], ems: 4.75, before: "to the dystopian dread of", world: "ok-computer" },
   { word: ["Kid A"], ems: 2.6, before: "and the electronic reinvention of", world: "kid-a" },
-  { word: ["avant-", "garde"], ems: 3, before: "A relentless pursuit of the", world: "moon-shaped-pool" },
+  { word: ["avant-", "garde"], ems: 3, before: "A relentless pursuit of the", world: "moon-shaped-pool", light: 0.38 },
 ];
 
 const idOf = (beat: Beat) => (beat.world === "signal" ? "signal" : `word ${beat.word.join(" ")}`);
@@ -55,7 +57,7 @@ export default function BandHistory() {
   const isType = useLight({
     id: idOf(beat),
     world: beat.world,
-    light: 0.6,
+    light: beat.light ?? 0.6,
     // White type on white light is black, so it has to go at once
     lingers: 80,
     isHere,

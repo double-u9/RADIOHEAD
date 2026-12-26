@@ -155,7 +155,7 @@ test("the story is written part by part, and hands over to the band", async () =
     page.locator(`section[aria-label="${section}"] nav [aria-current="true"][aria-label="${name}"]`).waitFor();
   const story = page.getByRole("region", { name: "The story" });
   const settled = () => page.waitForTimeout(900);
-  await story.evaluate((section) => window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY));
+  await story.evaluate((section) => section.scrollIntoView({ behavior: "instant" }));
   await page.waitForFunction(() => document.querySelector('[aria-label="The story"]').style.touchAction === "pinch-zoom");
   await settled();
   for (const name of ["1991", "RADIOHEAD", "Creep"]) {
@@ -181,7 +181,7 @@ test("the band arrives one member at a time, by wheel, by key and by finger", as
   const band = page.getByRole("region", { name: "The band" });
   const at = (name) => band.locator(`nav button[aria-current="true"][aria-label="${name}"]`).waitFor();
   const settled = () => page.waitForTimeout(900);
-  await band.evaluate((section) => window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY));
+  await band.evaluate((section) => section.scrollIntoView({ behavior: "instant" }));
   await page.waitForFunction(() => document.querySelector('[aria-label="The band"]').style.touchAction === "pinch-zoom");
   await at("Thom Yorke");
   await settled();
@@ -213,7 +213,7 @@ test("the band's own films open on request, and give the page back", async () =>
   await page.route("https://www.youtube-nocookie.com/**", (route) => route.fulfill({ contentType: "text/html", body: "film" }));
   await open("/");
   const band = page.getByRole("region", { name: "The band" });
-  await band.evaluate((section) => window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY));
+  await band.evaluate((section) => section.scrollIntoView({ behavior: "instant" }));
   const watch = page.getByRole("button", { name: /^Watch them play Lotus Flower/ }).last();
   assert.equal(await page.locator("iframe").count(), 0);
   await watch.click();
