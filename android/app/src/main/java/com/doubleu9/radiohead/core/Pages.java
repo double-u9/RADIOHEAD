@@ -113,11 +113,15 @@ final class Pages {
           && withoutRsc(moved).equals(withoutRsc(asked))) {
         connection.disconnect();
         connection = computer.open(moved, sent);
+        moved = connection.getHeaderField("Location");
       }
       int status = connection.getResponseCode();
-      JSONObject kept = new JSONObject();
-      for (String name : KEPT_HEADERS) kept.putOpt(name, connection.getHeaderField(name));
-      if (status >= 300 && status < 400) kept.putOpt("Location", connection.getHeaderField("Location"));
+      Map<String, String> named = new HashMap<>();
+      for (String name : KEPT_HEADERS) {
+        if (connection.getHeaderField(name) != null) named.put(name, connection.getHeaderField(name));
+      }
+      if (status >= 300 && status < 400 && moved != null) named.put("Location", moved);
+      JSONObject kept = new JSONObject(named);
 
       InputStream in = status >= 400 ? connection.getErrorStream() : connection.getInputStream();
       byte[] body = new byte[0];
