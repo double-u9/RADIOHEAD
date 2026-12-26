@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useReducedMotion } from "framer-motion";
-import { Power } from "lucide-react";
+import { Power, Radar } from "lucide-react";
 import { FOCUS_RING } from "@/components/player/controls";
 import TunedText from "@/components/text/TunedText";
 import { audioEngine } from "@/lib/audio-engine";
@@ -19,6 +19,10 @@ const SPAN = MAX_MHZ - MIN_MHZ;
 const TUNE_MS = 140;
 /** Keys pressed closer together than this count on from the station they were heading for */
 const STEP_MS = 700;
+/** How long the radio stays on a station when it drifts, and how long it takes to the next one */
+const STAY_MS = 45_000;
+const SWEEP_MS = 3200;
+const LOOK_MS = 800;
 const START_STATION = STATIONS.findIndex(({ album }) => album.id === "ok-computer");
 
 const toPercent = (mhz: number) => `${((mhz - MIN_MHZ) / SPAN) * 100}%`;
@@ -42,6 +46,9 @@ export default function RadioDial() {
   const [station, setStation] = useState(START_STATION);
   const [isOn, setIsOn] = useState(false);
   const isOnRef = useRef(false);
+  const [isDrifting, setIsDrifting] = useState(false);
+  /** Stations it has not been to yet */
+  const ahead = useRef<number[]>([]);
   const reducedMotion = useReducedMotion();
   const { album } = STATIONS[station];
 
@@ -136,19 +143,71 @@ export default function RadioDial() {
     setIsOn(on);
     isOnRef.current = on;
     if (on) return;
+    setIsDrifting(false);
     clearTimeout(tuneTimer.current);
     audioEngine.setReception(1);
   };
 
-  const togglePower = () => {
-    setPower(!isOn);
-    if (isOn) {
-      usePlayerStore.getState().pause();
-    } else {
-      tuneTo(station);
-      update();
-    }
+  const turnOn = () => {
+    setPower(true);
+    tuneTo(station);
+    update();
   };
+  const togglePower = () => {
+    if (!isOn) return turnOn();
+    setPower(false);
+    usePlayerStore.getState().pause();
+  };
+
+  // Left alone, the needle leaves for another station now and then. A hand on the dial makes it wait.
+  useEffect(() => {
+    const dial = dialRef.current;
+    if (!isDrifting || !dial) return;
+    let timer: ReturnType<typeof setTimeout>;
+    let frame = 0;
+    const wait = (ms: number) => {
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      dial.classList.remove("dragging");
+      timer = setTimeout(sweep, ms);
+    };
+    const sweep = () => {
+      // While the page is somewhere else, its music stays. The needle leaves once the dial is back.
+      if (!inView.current) return wait(LOOK_MS);
+      if (!ahead.current.length) ahead.current = STATIONS.map((_, i) => i).sort(() => Math.random() - 0.5);
+      const here = receive(mhz.current).index;
+      const next = ahead.current.pop()!;
+      if (next === here) return sweep();
+      if (reducedMotion) {
+        scrollToStation(next, false);
+        return wait(STAY_MS);
+      }
+      const from = dial.scrollLeft;
+      const to = ((STATIONS[next].mhz - MIN_MHZ) / SPAN) * (dial.scrollWidth - dial.clientWidth);
+      const start = performance.now();
+      dial.classList.add("dragging"); // no snapping on the way
+      const step = (now: number) => {
+        const t = Math.min(1, Math.max(0, (now - start) / SWEEP_MS));
+        dial.scrollLeft = from + (to - from) * t * t * (3 - 2 * t);
+        if (t < 1) frame = requestAnimationFrame(step);
+        else wait(STAY_MS);
+      };
+      frame = requestAnimationFrame(step);
+    };
+    const hold = () => wait(STAY_MS);
+    dial.addEventListener("pointerdown", hold);
+    dial.addEventListener("wheel", hold, { passive: true });
+    dial.addEventListener("keydown", hold);
+    wait(0);
+    return () => {
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      dial.classList.remove("dragging");
+      dial.removeEventListener("pointerdown", hold);
+      dial.removeEventListener("wheel", hold);
+      dial.removeEventListener("keydown", hold);
+    };
+  }, [isDrifting, reducedMotion, scrollToStation]);
 
   // Pausing anywhere else, or the sleep timer, also turns the radio off. Its static would play on.
   useEffect(
@@ -158,6 +217,11 @@ export default function RadioDial() {
       }),
     []
   );
+
+  const toggleDrift = () => {
+    if (!isDrifting && !isOn) turnOn();
+    setIsDrifting(!isDrifting);
+  };
 
   const goTo = (index: number) => {
     const to = Math.min(STATIONS.length - 1, Math.max(0, index));
@@ -172,14 +236,25 @@ export default function RadioDial() {
       aria-labelledby="dial-title"
       className="relative isolate flex min-h-svh flex-col justify-between gap-6 pt-24 pb-28 short:gap-2 short:pt-15 short:pb-22"
     >
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(0_0_0/0.7),transparent_30%,transparent_50%,rgb(0_0_0/0.7))]" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(0_0_0/0.85),rgb(0_0_0/0.7)_26%,transparent_40%,transparent_50%,rgb(0_0_0/0.7))]" />
       <div className="px-6 md:px-12">
         <h2 id="dial-title" className="text-2xl font-black tracking-[-0.03em] text-white md:text-4xl short:text-xl!">
           Turn the dial
         </h2>
-        <p className="mt-2 max-w-[42ch] text-sm leading-relaxed text-white/75 md:text-base short:hidden">
+        <p className="mt-2 max-w-[42ch] text-sm leading-relaxed text-white/85 md:text-base short:hidden small:hidden">
           <TunedText text="Every album broadcasts on its year. FM ends at 108, so the last two are past the end of the band." />
         </p>
+        <button
+          type="button"
+          aria-pressed={isDrifting}
+          onClick={toggleDrift}
+          className={`mt-3 -ml-2 flex h-11 small:mt-1 items-center gap-2.5 rounded-full px-2 text-sm font-semibold transition-colors short:mt-0 ${FOCUS_RING} ${
+            isDrifting ? "text-(--mood)" : "text-white hover:text-white/75"
+          }`}
+        >
+          <Radar aria-hidden size={18} className={isDrifting ? "motion-safe:animate-[spin_4s_linear_infinite]" : ""} />
+          {isDrifting ? "Drifting from station to station" : "Let it drift"}
+        </button>
       </div>
 
       <div className="flex flex-col gap-5 short:gap-4">
