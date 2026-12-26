@@ -103,7 +103,7 @@ export default function CoverWall() {
       </ul>
 
       <div className="mt-auto w-full px-6 wide:px-0">
-        <div className="flex items-center justify-between gap-4 wide:flex-col-reverse wide:items-start short:flex-row!">
+        <div className="flex items-center justify-between gap-4 small:justify-start small:gap-6 wide:flex-col-reverse wide:items-start short:flex-row!">
           <p className="text-base text-white/85 tabular-nums">
             {album.year}, {album.trackCount} songs
           </p>

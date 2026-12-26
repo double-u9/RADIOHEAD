@@ -201,6 +201,11 @@ export class WorldScene {
     this.buffers.forEach((buffer) => this.gl.deleteBuffer(buffer));
   }
 
+  /** Send a beat through the world, as the music does. */
+  strike() {
+    this.beat = { strength: 0.8, at: -0.1 };
+  }
+
   /** Turn into another world. The last one asked for wins. */
   async show(id: SceneId) {
     this.aspect = this.canvas.clientWidth / Math.max(1, this.canvas.clientHeight);

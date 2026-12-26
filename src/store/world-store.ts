@@ -17,6 +17,10 @@ interface WorldState {
   aside: boolean;
   /** The page is hidden and only the world is left */
   vanished: boolean;
+  /** How far a finger has pulled the vanished page's world apart, 0..1 */
+  pulled: number;
+  /** Goes up with every note that is played on the world */
+  strikes: number;
   /** The visitor passed the opening screen */
   entered: boolean;
   /** A film is on, and everything else is silent */
@@ -37,6 +41,8 @@ export const useWorldStore = create<WorldState>((set) => ({
   fades: false,
   aside: false,
   vanished: false,
+  pulled: 0,
+  strikes: 0,
   entered: false,
   watching: false,
   guest: null,

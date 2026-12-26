@@ -71,18 +71,22 @@ export default function World() {
 
     let running = false;
     let isLost = false;
+    let { strikes } = useWorldStore.getState();
     const apply = () => {
       if (isLost) return;
       const world = useWorldStore.getState();
       const player = usePlayerStore.getState();
       const { input } = scene;
       input.scroll = window.scrollY;
-      input.signal = world.vanished || world.guest ? 1 : world.signal;
+      input.signal = world.vanished ? 1 - world.pulled * 0.5 : world.guest ? 1 : world.signal;
       const read = Math.min(1, window.scrollY / (window.innerHeight * 0.75));
       const guest = world.vanished ? null : world.guest;
       input.light = world.vanished ? 1 : guest ? guest.light : world.light * (world.fades ? 1 - read * (1 - FADED) : 1);
       input.roaming = world.vanished;
       input.aside = (world.aside || !!guest) && !world.vanished;
+
+      if (world.strikes !== strikes) scene.strike();
+      strikes = world.strikes;
 
       const id = world.vanished && player.currentAlbum ? getAlbumWorld(player.currentAlbum) : (guest?.id ?? world.id);
       const shown = scene.show(id);

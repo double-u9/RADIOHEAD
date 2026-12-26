@@ -413,6 +413,72 @@ test("disappearing hides the page, and Escape brings it back", async () => {
   await page.locator("main").waitFor({ state: "visible" });
 });
 
+test("the vanished world is played by sliding over it, and only a tap leaves it", async () => {
+  await tuneIn();
+  await page.addInitScript(() => {
+    const create = AudioContext.prototype.createAnalyser;
+    AudioContext.prototype.createAnalyser = function () {
+      return (window.ears = create.call(this));
+    };
+  });
+  /** The loudest moment of the next seconds, 0 to 1 */
+  const loudest = (seconds) =>
+    page.evaluate(async (ms) => {
+      const until = performance.now() + ms;
+      const wave = new Float32Array(window.ears.fftSize);
+      let peak = 0;
+      while (performance.now() < until) {
+        window.ears.getFloatTimeDomainData(wave);
+        for (const sample of wave) peak = Math.max(peak, Math.abs(sample));
+        await new Promise((resolve) => setTimeout(resolve, 30));
+      }
+      return peak;
+    }, seconds * 1000);
+  const vanish = async () => {
+    await page.getByRole("button", { name: "Disappear completely", exact: true }).click();
+    await page.locator("main").waitFor({ state: "hidden" });
+  };
+  const slide = async (to) => {
+    await page.mouse.move(200, 600);
+    await page.mouse.down();
+    await page.mouse.move(...to, { steps: 12 });
+  };
+
+  await open("/albums/kid-a");
+  await vanish();
+  await slide([1000, 400]);
+  assert.ok((await loudest(0.6)) > 0.02, "no note was heard");
+  await page.mouse.up();
+  await page.locator("main").waitFor({ state: "hidden" });
+  await page.mouse.click(600, 300);
+  await page.locator("main").waitFor({ state: "visible" });
+
+  await page.locator('main li button[aria-label^="Play "]').first().click();
+  await page.waitForTimeout(3500);
+  const plain = await loudest(1);
+  assert.ok(plain > 0.02, "the song is not heard");
+  await vanish();
+  await slide([500, 5]);
+  assert.ok((await loudest(4)) < Math.max(1, plain * 2), "the echo grows");
+  await page.mouse.up();
+  await page.waitForTimeout(600);
+  const after = await loudest(1);
+  assert.ok(after > plain * 0.5, `the song did not come back: ${after} after ${plain}`);
+  await page.keyboard.press("Escape");
+  await page.locator("main").waitFor({ state: "visible" });
+});
+
+test("reporting an issue opens the repository with the page filled in", async () => {
+  await tuneIn();
+  await open("/albums/kid-a");
+  await page.context().route("https://github.com/**", (route) => route.fulfill({ contentType: "text/html", body: "issues" }));
+  const popup = page.waitForEvent("popup");
+  await page.getByRole("banner").getByRole("link", { name: "Report an issue" }).click();
+  const url = new globalThis.URL((await popup).url());
+  assert.equal(url.pathname, "/double-u9/radiohead/issues/new");
+  assert.match(url.searchParams.get("body"), /Page: `\/albums\/kid-a`/);
+});
+
 test("the 3D world survives losing the graphics card", async () => {
   await tuneIn();
   await open("/albums/amnesiac");

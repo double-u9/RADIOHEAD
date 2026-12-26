@@ -50,7 +50,7 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Radi
 - **The radio:** every album broadcasts on its year, so *OK Computer* (1997) is on 97.0 MHz. Turn the dial and the world and the music sink into static until the next station comes in.
 - **Worlds that follow the song:** a quiet verse gathers the world and a loud chorus opens it. The flower of *Pablo Honey* closes into a bud, the peaks of *Kid A* freeze and crack, and the tide of *A Moon Shaped Pool* rises to the moon.
 - **Search:** finds any song on the site by its title, album or a line of its lyrics, and a timed line starts the song right there. Press `/`, or the button by your thumb on a phone.
-- **Disappear completely:** hides the page and leaves only the world and the lyrics.
+- **Disappear completely:** hides the page and leaves only the world and the lyrics. Then the world is an instrument: slide a finger over it and it plays notes in the mood of its album. With a song on, the same finger bends the song: sideways goes from deep to high, and up catches the last moment in an echo while the world comes apart. A tap brings the page back.
 - **Home page:** an opening screen of static, the band's history, the band members and the radio.
 - **The story:** one swipe for each part of the band's history. The particles write its big words, and the words become type with the world they belong to moving through the letters.
 - **The band:** one short swipe, wheel push or arrow key brings the next member, who gathers from particles into a figure of light and then into their photo. Hold the picture to turn it back into light. A button opens a performance from the band's or From The Basement's own YouTube channel; nothing loads from YouTube before that.
@@ -241,6 +241,10 @@ It also needs a normal Node.js server with access to the `songs/` folder, so ser
 - **A track does not play:** check that its audio file exists and its name matches. A FLAC file of around 130 bytes is a Git LFS pointer, not real audio.
 - **New files do not appear:** see the cache notes in [Add your own music](#add-your-own-music).
 - **No sound or a still spectrum:** browsers block audio until you click. Click the enter screen or a play button.
+
+## Report an issue
+
+Press the bug at the top of any page, or [open an issue](https://github.com/double-u9/radiohead/issues/new). The button fills in the page and the browser for you.
 
 ## Music and copyright
 
