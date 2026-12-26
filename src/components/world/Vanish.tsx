@@ -5,14 +5,17 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useBackButton } from "@/hooks/useBackButton";
 import { useLyrics } from "@/hooks/useLyrics";
 import { activeLineIndex, type Lyrics } from "@/lib/lyrics";
+import { getAlbumWorld } from "@/lib/player-media";
+import type { SceneId } from "@/lib/world/scene";
 import { usePlayerStore } from "@/store/player-store";
 import { useWorldStore } from "@/store/world-store";
+import TunedText from "../text/TunedText";
 import { FOCUS_RING } from "../player/controls";
 import { LYRIC_LEAD } from "../player/LyricsPanel";
 
 const HINT_MS = 4000;
 
-function Line({ lyrics }: { lyrics: Lyrics }) {
+function Line({ lyrics, world }: { lyrics: Lyrics; world: SceneId }) {
   const index = usePlayerStore((s) => activeLineIndex(lyrics, s.progress + LYRIC_LEAD));
   const text = lyrics.lines[index]?.text;
   return (
@@ -20,13 +23,11 @@ function Line({ lyrics }: { lyrics: Lyrics }) {
       {text && (
         <motion.span
           key={index}
-          initial={{ opacity: 0, filter: "blur(8px)" }}
-          animate={{ opacity: 1, filter: "blur(0px)" }}
           exit={{ opacity: 0, transition: { duration: 0.25 } }}
-          transition={{ duration: 0.9 }}
-          className="block max-w-3xl text-2xl leading-snug font-medium text-balance text-white md:text-4xl"
+          className="block leading-[0.98] font-black tracking-[-0.04em] text-balance text-white"
+          style={{ fontSize: `clamp(2.2rem, min(${Math.max(7, 13 - text.length / 9)}vw, 14vh), 7rem)` }}
         >
-          {text}
+          <TunedText text={text} isOn duration={450} world={world} />
         </motion.span>
       )}
     </AnimatePresence>
@@ -89,9 +90,9 @@ function Vanished() {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.6 }}
-      className="fixed inset-0 z-[70] flex flex-col items-center justify-end px-6 pb-[14vh] text-center outline-none"
+      className="fixed inset-0 z-[70] flex flex-col items-center justify-end px-6 pb-[14vh] text-center mix-blend-difference outline-none"
     >
-      {isPlaying && lyrics?.synced && track && <Line key={track.fileName} lyrics={lyrics} />}
+      {isPlaying && lyrics?.synced && track && <Line key={track.fileName} lyrics={lyrics} world={album ? getAlbumWorld(album) : "static"} />}
       <span
         className={`absolute inset-x-0 bottom-8 text-sm text-white/70 transition-opacity duration-1000 ${
           hint ? "opacity-100" : "opacity-0"

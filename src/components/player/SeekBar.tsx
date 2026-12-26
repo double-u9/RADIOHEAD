@@ -91,7 +91,7 @@ export default function SeekBar({ lyrics, amplitude, className = "" }: SeekBarPr
       ctx.stroke();
 
       const gradient = ctx.createLinearGradient(0, 0, Math.max(head, 1), 0);
-      gradient.addColorStop(0, getComputedStyle(canvas).color);
+      gradient.addColorStop(0, getComputedStyle(canvas).color || "#fff"); // empty once the bar is off the page
       gradient.addColorStop(1, "#fff");
       ctx.strokeStyle = gradient;
       ctx.lineJoin = "round";
