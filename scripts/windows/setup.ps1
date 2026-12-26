@@ -16,6 +16,9 @@ param(
   [int]$Port = 3100,
   [string]$Branch = 'main',
   [switch]$Uninstall,
+  # Do everything but the heavy step, for a PC that is busy. Finish later in the install
+  # folder, without administrator rights: npm ci, then npm run build
+  [switch]$BuildLater,
   [switch]$Force
 )
 
@@ -83,11 +86,11 @@ if (-not (Test-Path -LiteralPath (Join-Path $SongsPath 'TOWERING ABOVE THE REST'
 if ([IO.Path]::GetPathRoot($InstallDir) -eq [IO.Path]::GetPathRoot($SongsPath)) {
   throw "The site would be installed on the same drive as the music. Pass -InstallDir with a folder on another drive."
 }
-if (-not $Force -and (Get-Command nvidia-smi -ErrorAction SilentlyContinue)) {
+if (-not $Force -and -not $BuildLater -and (Get-Command nvidia-smi -ErrorAction SilentlyContinue)) {
   $load = & nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits |
     ForEach-Object { [int]$_ } | Measure-Object -Maximum
   if ($load.Maximum -ge 30) {
-    throw "The graphics card is $($load.Maximum)% busy, so something heavy may be running, such as model training. Run this when it has finished, or add -Force."
+    throw "The graphics card is $($load.Maximum)% busy, so something heavy may be running, such as model training. Run this when it has finished, or add -BuildLater to do only the light steps now."
   }
 }
 
@@ -125,13 +128,15 @@ if (Test-Path -LiteralPath (Join-Path $InstallDir '.git')) {
 # Written without a byte order mark, which Windows PowerShell's own cmdlets would add
 [IO.File]::WriteAllText((Join-Path $InstallDir '.env.local'), (Get-EnvFileText $SongsPath), (New-Object Text.UTF8Encoding($false)))
 
-Step 'Building the site'
-Push-Location $InstallDir
-try {
-  Invoke-Checked 'npm.cmd' @('ci', '--no-audit', '--no-fund')
-  Invoke-Checked 'npm.cmd' @('run', 'build')
-} finally {
-  Pop-Location
+if (-not $BuildLater) {
+  Step 'Building the site'
+  Push-Location $InstallDir
+  try {
+    Invoke-Checked 'npm.cmd' @('ci', '--no-audit', '--no-fund')
+    Invoke-Checked 'npm.cmd' @('run', 'build')
+  } finally {
+    Pop-Location
+  }
 }
 
 # --- Start with Windows ---
@@ -152,20 +157,24 @@ $settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -StartWhen
 $runAs = New-ScheduledTaskPrincipal -UserId $identity.Name -LogonType S4U -RunLevel Limited
 Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $triggers -Settings $settings `
   -Principal $runAs -Description 'Serves the Radiohead site to this PC and to Tailscale.' -Force | Out-Null
-Start-ScheduledTask -TaskName $TaskName
+if ($BuildLater) {
+  Write-Host 'The site is not built yet. The task starts it within 5 minutes of the build finishing.'
+} else {
+  Start-ScheduledTask -TaskName $TaskName
 
-$discs = $null
-foreach ($attempt in 1..30) {
-  Start-Sleep -Seconds 1
-  try {
-    $discs = @(Invoke-RestMethod -Uri "http://127.0.0.1:$Port/api/towering" -UseBasicParsing | ForEach-Object { $_ })
-    break
-  } catch { }
+  $discs = $null
+  foreach ($attempt in 1..30) {
+    Start-Sleep -Seconds 1
+    try {
+      $discs = @(Invoke-RestMethod -Uri "http://127.0.0.1:$Port/api/towering" -UseBasicParsing | ForEach-Object { $_ })
+      break
+    } catch { }
+  }
+  if ($null -eq $discs) {
+    throw "The site did not start. To see why, run this in ${InstallDir}: node node_modules\next\dist\bin\next start -H 127.0.0.1 -p $Port"
+  }
+  Write-Host "The site is running and found $($discs.Count) Towering Above the Rest discs."
 }
-if ($null -eq $discs) {
-  throw "The site did not start. To see why, run this in ${InstallDir}: node node_modules\next\dist\bin\next start -H 127.0.0.1 -p $Port"
-}
-Write-Host "The site is running and found $($discs.Count) Towering Above the Rest discs."
 
 # --- Private access from your own devices ---
 
