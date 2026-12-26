@@ -1,3 +1,4 @@
+import { isWorldId, type WorldId } from "@/lib/world/formations";
 import type { Album, Track } from "@/types";
 
 const INSTRUMENTALS = ["Treefingers", "Hunting Bears", "Feral"];
@@ -25,6 +26,12 @@ export function getAlbumHref(album: Album): string {
     return `/towering/${encodeURIComponent(album.folderName.split("/").pop() ?? "")}`;
   }
   return `/albums/${album.id}`;
+}
+
+/** The world that belongs to an album or collection. */
+export function getAlbumWorld(album: Album): WorldId {
+  if (isTowering(album)) return "towering";
+  return isWorldId(album.id) ? album.id : "static";
 }
 
 /** Mini Discs, Towering Above the Rest and instrumentals have no lyrics. */

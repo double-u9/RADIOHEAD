@@ -1,0 +1,61 @@
+"use client";
+
+import { useEffect, type RefObject } from "react";
+import { create } from "zustand";
+import { isWorldId, type WorldId } from "@/lib/world/formations";
+
+interface WorldState {
+  id: WorldId;
+  /** 1 is a clear picture, 0 is static */
+  signal: number;
+  /** Brightness behind the page, 0..1 */
+  light: number;
+  /** Fade as the page scrolls, for pages with a lot to read */
+  fades: boolean;
+  /** Leave the foot of the screen to the text */
+  aside: boolean;
+  /** The page is hidden and only the world is left */
+  vanished: boolean;
+  /** The visitor passed the opening screen */
+  entered: boolean;
+  /** WebGL is missing, so nothing is drawn behind the page */
+  unavailable: boolean;
+  show: (id: WorldId, options?: Partial<Pick<WorldState, "light" | "fades" | "signal" | "aside">>) => void;
+  setSignal: (signal: number) => void;
+  setVanished: (vanished: boolean) => void;
+}
+
+export const useWorldStore = create<WorldState>((set) => ({
+  id: "static",
+  signal: 0,
+  light: 1,
+  fades: false,
+  aside: false,
+  vanished: false,
+  entered: false,
+  unavailable: false,
+  show: (id, { light = 1, fades = false, signal = 1, aside = false } = {}) =>
+    set({ id, light, fades, signal, aside }),
+  setSignal: (signal) => set({ signal }),
+  setVanished: (vanished) => set({ vanished }),
+}));
+
+/** The world of a whole page. */
+export function usePageWorld(id: string, light = 1) {
+  useEffect(() => {
+    useWorldStore.getState().show(isWorldId(id) ? id : "static", { light, fades: true, aside: true });
+  }, [id, light]);
+}
+
+/** Calls back when an element reaches, or leaves, the middle of the screen. */
+export function useMiddle(ref: RefObject<HTMLElement | null>, onChange: (inside: boolean) => void) {
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) => onChange(entry.isIntersecting), {
+      rootMargin: "-50% 0px -50% 0px",
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [ref, onChange]);
+}

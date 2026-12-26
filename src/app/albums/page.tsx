@@ -1,66 +1,61 @@
 "use client";
 
-import { albums } from "@/data/albums";
+import { useEffect, useState } from "react";
 import AlbumCard from "@/components/albums/AlbumCard";
-import { motion } from "framer-motion";
+import AlbumWorld from "@/components/albums/AlbumWorld";
+import { FOCUS_RING } from "@/components/player/controls";
+import { albums } from "@/data/albums";
+import { useWorldStore } from "@/store/world-store";
+
+type View = "worlds" | "covers";
+
+function ViewSwitch({ view, onChange }: { view: View; onChange: (view: View) => void }) {
+  return (
+    <div role="group" aria-label="View" className="flex rounded-full bg-black/60 p-1">
+      {(["worlds", "covers"] as const).map((option) => (
+        <button
+          key={option}
+          type="button"
+          aria-pressed={view === option}
+          onClick={() => onChange(option)}
+          className={`h-11 rounded-full px-5 text-sm font-semibold capitalize transition-colors ${FOCUS_RING} ${
+            view === option ? "bg-white text-black" : "text-white/80 hover:text-white"
+          }`}
+        >
+          {option}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export default function AlbumsPage() {
+  const [view, setView] = useState<View>("worlds");
+
+  useEffect(() => {
+    if (view === "covers") useWorldStore.getState().show("static", { light: 0.5 });
+  }, [view]);
+
   return (
-    <div className="min-h-screen has-player bg-black">
-      {/* Header */}
-      <div className="pt-32 md:pt-40 pb-16 px-8 md:px-12">
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1, delay: 0.2 }}
-          >
-            <p className="text-[10px] tracking-[0.4em] uppercase text-white/15 font-medium mb-4">
-              Complete Discography
-            </p>
-          </motion.div>
-          <div className="overflow-hidden">
-            <motion.h1
-              initial={{ y: 100, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              transition={{
-                duration: 0.8,
-                delay: 0.3,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="font-sans font-black text-6xl md:text-8xl lg:text-[10rem] tracking-[-0.04em] text-white leading-[0.85]"
-            >
-              Albums
-            </motion.h1>
-          </div>
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.8, duration: 1 }}
-            className="mt-8 text-sm text-white/25 max-w-lg leading-relaxed"
-          >
-            Nine studio albums. Twenty-three years of evolution — from
-            guitar-driven debut to orchestral masterpiece.
-          </motion.p>
-          <motion.div
-            initial={{ scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ delay: 1, duration: 1, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-10 h-[1px] bg-white/5 origin-left"
-          />
-        </div>
+    <div className="relative has-player">
+      <div
+        className={`z-20 flex items-center justify-between gap-4 px-6 md:px-12 ${
+          view === "worlds" ? "absolute inset-x-0 top-20 md:top-24" : "pt-28 pb-10"
+        }`}
+      >
+        <h1 className="text-2xl font-black tracking-[-0.03em] text-white md:text-4xl">Nine albums</h1>
+        <ViewSwitch view={view} onChange={setView} />
       </div>
 
-      {/* Album Grid */}
-      <div className="px-8 md:px-12 pb-32">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-12">
-            {albums.map((album, i) => (
-              <AlbumCard key={album.id} album={album} index={i} />
-            ))}
-          </div>
+      {view === "worlds" ? (
+        albums.map((album) => <AlbumWorld key={album.id} album={album} />)
+      ) : (
+        <div className="grid grid-cols-1 gap-x-6 gap-y-12 px-6 pb-32 sm:grid-cols-2 md:gap-x-10 md:px-12 lg:grid-cols-3">
+          {albums.map((album, i) => (
+            <AlbumCard key={album.id} album={album} index={i} />
+          ))}
         </div>
-      </div>
+      )}
     </div>
   );
 }

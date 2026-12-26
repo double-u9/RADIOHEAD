@@ -5,8 +5,8 @@
  * each other without a gap, or overlap when a crossfade is set.
  *
  *   deck A ─ gain ┐
- *                 ├─ 10-band EQ ─ low-pass ─┬─ master volume ─ output
- *   deck B ─ gain ┘                         └─ analyser (visuals)
+ *                 ├─ 10-band EQ ─ low-pass ─ reception ─┬─ master volume ─ output
+ *   deck B ─ gain ┘                             static ───┴─ analyser (visuals)
  *
  * The Web Audio graph is created on the first play, because browsers only allow
  * it after a click. If it cannot be created, the decks still play without it.
@@ -21,6 +21,8 @@ const GAPLESS_LEAD = 0.1;
 const PRELOAD_LEAD = 25;
 const OPEN_FILTER_HZ = 20000;
 const DIVE_FILTER_HZ = 320;
+/** Loudness of the static between two stations, next to music at 1 */
+const STATIC_LEVEL = 0.16;
 
 export interface EngineHandlers {
   onTime: (time: number) => void;
@@ -52,6 +54,9 @@ class AudioEngine {
   private master: GainNode | null = null;
   private lowpass: BiquadFilterNode | null = null;
   private eq: BiquadFilterNode[] = [];
+  /** How clearly the radio receives the music. Null until the radio is used. */
+  private radio: { music: GainNode; hiss: GainNode; whistle: GainNode; pitch: AudioParam } | null = null;
+  private reception: GainNode | null = null;
 
   private volume = 0.8;
   private eqGains: number[] = EQ_FREQUENCIES.map(() => 0);
@@ -174,6 +179,23 @@ class AudioEngine {
     );
   }
 
+  /**
+   * Tune the radio: 1 is a clear station, 0 is only static. In between, the music
+   * fades under the hiss and a faint whistle slides past, as on an old receiver.
+   */
+  setReception(signal: number) {
+    if (!this.radio && signal >= 1) return;
+    this.ensureGraph();
+    this.radio ??= this.createRadio();
+    if (!this.radio || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const lost = 1 - signal;
+    this.radio.music.gain.setTargetAtTime(signal * signal, now, 0.05);
+    this.radio.hiss.gain.setTargetAtTime(Math.pow(lost, 0.8) * STATIC_LEVEL, now, 0.05);
+    this.radio.whistle.gain.setTargetAtTime(signal * lost * 0.05, now, 0.05);
+    this.radio.pitch.setTargetAtTime(180 + lost * 2100, now, 0.03);
+  }
+
   // ─── Internals ─────────────────────────────────────────────
 
   private ensureGraph() {
@@ -197,8 +219,10 @@ class AudioEngine {
         return filter;
       });
       eq.forEach((filter, i) => filter.connect(eq[i + 1] ?? lowpass));
-      lowpass.connect(analyser);
-      lowpass.connect(master);
+      const reception = ctx.createGain();
+      lowpass.connect(reception);
+      reception.connect(analyser);
+      reception.connect(master);
       master.connect(ctx.destination);
       master.gain.value = this.volume;
 
@@ -213,11 +237,44 @@ class AudioEngine {
       this.ctx = ctx;
       this.master = master;
       this.lowpass = lowpass;
+      this.reception = reception;
       this.eq = eq;
       this.analyser = analyser;
     } catch (error) {
       console.error("Audio effects are not available:", error);
     }
+  }
+
+  private createRadio() {
+    const { ctx, master, analyser, reception } = this;
+    if (!ctx || !master || !analyser || !reception) return null;
+
+    const buffer = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
+    const samples = buffer.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) {
+      // White noise with a few crackles
+      samples[i] = (Math.random() * 2 - 1) * (Math.random() < 0.0004 ? 1 : 0.55);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    noise.loop = true;
+    const tone = ctx.createBiquadFilter();
+    tone.type = "bandpass";
+    tone.frequency.value = 2400;
+    tone.Q.value = 0.35;
+    const oscillator = ctx.createOscillator();
+
+    const [hiss, whistle] = [ctx.createGain(), ctx.createGain()];
+    hiss.gain.value = whistle.gain.value = 0;
+    noise.connect(tone).connect(hiss);
+    oscillator.connect(whistle);
+    for (const node of [hiss, whistle]) {
+      node.connect(master);
+      node.connect(analyser);
+    }
+    noise.start();
+    oscillator.start();
+    return { music: reception, hiss, whistle, pitch: oscillator.frequency };
   }
 
   private setDeckGain(deck: Deck, value: number) {

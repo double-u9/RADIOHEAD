@@ -18,6 +18,7 @@ const SHORTCUTS = [
   ["R", "Repeat"],
   ["F", "Favourite"],
   ["M", "Mute"],
+  ["H", "Hide everything but the world"],
   ["Esc", "Close"],
 ];
 
