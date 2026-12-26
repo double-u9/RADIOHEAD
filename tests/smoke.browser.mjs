@@ -397,6 +397,8 @@ test("a slide along the letters flies through a long list", async () => {
   await page.route("**/_next/image?*bsides*", (route) => route.fulfill({ path: "public/covers/kid-a.jpg" }));
   await open("/b-sides");
   await page.getByText("C song").evaluate((song) => song.scrollIntoView({ block: "center", behavior: "instant" }));
+  // The letters take a finger only once the list has reached the middle of the screen
+  await page.waitForFunction(() => getComputedStyle(document.querySelector("[data-letters]")).pointerEvents === "auto");
   const { x, y, width, height } = await page.locator("[data-letters]").boundingBox();
   await page.mouse.move(x + width / 2, y + 5);
   await page.mouse.down();
