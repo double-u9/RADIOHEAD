@@ -139,17 +139,19 @@ After changing files:
 
 ### Android app
 
-The same site as an app, for Android 10 and newer. It plays with the screen off, has controls on the lock screen, and saves songs and whole albums for when the computer is off.
+The same site as an app, for Android 10 and newer. It plays your own songs, from the phone or from a computer that runs this site, with the screen off and with controls on the lock screen. No songs come with it.
 
 **Install:** download `radiohead.apk` from [Releases](https://github.com/double-u9/radiohead/releases/latest), or from **Get the Android app** in the site's menu. Open it on the phone, and allow your browser to install apps when Android asks.
 
-**Connect:** the app needs a computer that runs this site and holds [your own copies of the songs](#add-your-own-music). The songs stay there.
+**Without a computer:** press **Use it without a computer** on the first page. The whole site opens, except the fan archive. *Saved on this phone* in the menu has **Choose a folder**: the app reads the song files in it and finds which song each one is, from its tags, name and length. The files stay where they are. A song you do not have opens on Radiohead's YouTube releases or in a Spotify search.
+
+**With a computer** that runs this site and holds [your own copies of the songs](#add-your-own-music): the app plays them from there.
 
 1. Set the site up on the computer. On Windows, `scripts/windows/setup.ps1` puts it at a private [Tailscale](https://tailscale.com) address and prints that address.
 2. Turn Tailscale on, on the phone, with the same account.
 3. Open the app, type the address and press **Connect**. To change it later: menu, *Saved on this phone*, **Change the address**.
 
-**Save:** press **Save** on an album, or the arrow next to a song. *Saved on this phone* in the menu lists what is there and removes it.
+**Save** songs from the computer for when it is off: press **Save** on an album, or the arrow next to a song. *Saved on this phone* in the menu lists what is there and removes it.
 
 **Update:** the app shows the site from the computer, so a new version of the site appears in it by itself. When the app itself has a new version, *Saved on this phone* shows **Update the app**. Install it over the old one: saved songs, favourites and the address stay.
 
@@ -159,7 +161,8 @@ The APK holds no songs and no address.
 
 The app is a small server on the phone with the site in front of it. It passes requests on to the computer, keeps the site itself on the phone, and answers from the phone what was saved there. The code is in `android/`:
 
-- `core/` has no Android in it. `npm run build`, then `JSON_JAR=<path to the org.json jar> npm run test:app`, tests it in a browser.
+- `node android/bundle.mjs`, after `npm run build`, puts a copy of the site in the app, without songs or lyrics. The B-sides and Mini Discs in it come from `android/lists/`.
+- `core/` has no Android in it. After both, `JSON_JAR=<path to the org.json jar> npm run test:app`, tests it in a browser.
 - `gradle assembleRelease` in `android/` builds an unsigned APK. It needs the Android SDK and Gradle 8.14.
 - The release key is kept outside this repository. The signed app goes to `public/radiohead.apk`, where the site offers it.
 - `.github/workflows/release.yml` publishes that file, for the version named in `APPROVED`.

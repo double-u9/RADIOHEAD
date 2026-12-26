@@ -9,7 +9,7 @@ import { getAlbumHref, getCoverUrl, getLyricsUrl, getTrackUrl, hasLyrics } from 
 import type { Album, Track } from "@/types";
 
 /** The newest Android app. Raise it to versionCode in android/app/build.gradle when that app is in public/. */
-export const APP_VERSION = 1;
+export const APP_VERSION = 2;
 /** The signed app, in public/ */
 export const APP_PATH = "/radiohead.apk";
 

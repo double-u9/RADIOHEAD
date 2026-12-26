@@ -17,7 +17,7 @@ concurrency: release
 env:
   APK: public/radiohead.apk
   # Raise this only after the owner's yes to that version
-  APPROVED: "1.0"
+  APPROVED: "1.1"
   SIGNER: 3353c3f1f93042e84f69a45e140d1bccd57edc4d94e4d7f3b33d2d8c55d1c2e2
 
 jobs:
