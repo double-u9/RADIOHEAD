@@ -162,6 +162,7 @@ There is no database. Studio album details are in `src/data/albums.ts`; the othe
 ├── docs/screenshots/     # Images used in this README
 ├── public/               # Covers, band photos, ambient audio, B-side lyrics
 ├── scripts/              # Lyrics scripts, and windows/ for running the site at startup
+├── tests/                # Unit and browser tests
 ├── songs/                # Audio collections (see "Add your own music")
 └── src/
     ├── app/              # Pages and API routes
@@ -180,6 +181,11 @@ There is no database. Studio album details are in `src/data/albums.ts`; the othe
 | `npm run build` | Create a production build |
 | `npm run start` | Serve the production build |
 | `npm run lint` | Run ESLint |
+| `npm run typecheck` | Check the types |
+| `npm test` | Run the unit tests (Node.js 22.18 or newer) |
+| `npm run test:browser` | Open the built site in Chrome and try the main features. Run `npm run build` first |
+
+The tests need none of the music. GitHub runs all of these on every pull request.
 
 ## Hosting
 

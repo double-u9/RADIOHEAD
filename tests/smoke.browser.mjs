@@ -76,8 +76,9 @@ const visible = (selector) => page.locator(selector).waitFor({ state: "visible" 
 
 test("the opening screen lets the visitor in", async () => {
   await page.goto(URL);
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
+  await visible("[role=dialog]:focus");
+  // Backwards from the start, the focus stays in the opening screen and lands on its last button
+  await page.keyboard.press("Shift+Tab");
   assert.equal(await page.evaluate(() => document.activeElement.textContent), "Enter without sound");
   await page.keyboard.press("Enter");
   await page.getByText("Tap to tune in").waitFor({ state: "detached" });
