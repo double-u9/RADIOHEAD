@@ -76,7 +76,7 @@ export default function AlbumPage({ album }: { album: Album }) {
         <div className="flex flex-col justify-between gap-10">
           <LitText
             text={album.description}
-            className="max-w-[30ch] text-[clamp(1.5rem,6.2vw,2.6rem)] leading-[1.18] font-bold tracking-[-0.025em] text-white"
+            className="max-w-[34ch] text-[clamp(1.2rem,5.1vw,2.6rem)] leading-[1.42] font-semibold tracking-[-0.015em] text-white md:max-w-[30ch] md:leading-[1.18] md:font-bold md:tracking-[-0.025em]"
           />
           <dl className="grid gap-5 sm:grid-cols-3">
             {facts.map(([name, value]) => (

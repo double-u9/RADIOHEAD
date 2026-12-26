@@ -20,7 +20,12 @@ const NAV_LINKS = [
   { href: "/b-sides", label: "B-Sides", world: "b-sides" },
   { href: "/minidiscs", label: "Mini Discs", world: "minidiscs" },
   { href: "/towering", label: "Towering Above the Rest", world: "towering" },
+  { href: "/tape", label: "Your Tape", world: "moon-shaped-pool" },
 ];
+
+/** A page this far down is being read, and a move smaller than this is a thumb at rest */
+const TUCK_FROM = 140;
+const TUCK_STEP = 12;
 
 export default function Header() {
   const pathname = usePathname();
@@ -29,6 +34,20 @@ export default function Header() {
 
   // The opening screen of the home page stands alone
   const isOpening = useWorldStore((s) => !s.entered) && pathname === "/";
+
+  // On a phone the page needs the whole screen while it is read. The header is back on the way up.
+  const [isTucked, setIsTucked] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const step = window.scrollY - last;
+      if (Math.abs(step) < TUCK_STEP && window.scrollY > TUCK_FROM) return;
+      last = window.scrollY;
+      setIsTucked(step > 0 && last > TUCK_FROM);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
@@ -92,9 +111,13 @@ export default function Header() {
         initial={{ opacity: 0, y: -20 }}
         animate={isOpening ? { opacity: 0, y: -20 } : { opacity: 1, y: 0 }}
         transition={{ duration: 1, ease: "easeOut", delay: 0.5 }}
-        className={`fixed inset-x-0 top-0 ${isMenuOpen ? "z-[95]" : "z-50 bg-gradient-to-b from-black via-black/75 to-transparent"}`}
+        className={`fixed inset-x-0 top-0 ${isMenuOpen ? "z-[95]" : `z-50 bg-gradient-to-b from-black via-black/75 to-transparent ${isTucked ? "max-lg:pointer-events-none max-lg:from-black/70 max-lg:via-black/40 max-lg:has-focus-visible:pointer-events-auto" : ""}`}`}
       >
-        <div className="flex items-center justify-between px-6 md:px-12 py-6">
+        <div
+          className={`flex items-center justify-between px-6 py-6 transition-transform duration-300 ease-out focus-within:translate-y-0! motion-reduce:transition-none md:px-12 ${
+            isTucked && !isMenuOpen ? "max-lg:-translate-y-full" : ""
+          }`}
+        >
           {/* Logo — just text */}
           <Link
             href="/"

@@ -28,6 +28,7 @@ export async function GET() {
       "/towering",
       ...names.map((name) => `/towering/${name}`),
       "/signal",
+      "/tape",
       "/phone",
     ],
     lists: [
