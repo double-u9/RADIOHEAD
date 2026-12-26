@@ -1,0 +1,145 @@
+// Opens the built site in a real browser. Run `npm run build` first.
+// Uses Google Chrome, or the browser in CHROME_PATH.
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import test, { after, before, beforeEach, afterEach } from "node:test";
+import { chromium } from "playwright-core";
+
+const PORT = 3199;
+const URL = `http://localhost:${PORT}`;
+const PLAYER = 'section[aria-label="Music player"]';
+
+let server, browser, page, errors;
+
+/** Twenty seconds of a quiet tone, so the test needs none of the real songs. */
+function makeSong() {
+  const rate = 8000;
+  const samples = Buffer.alloc(rate * 20 * 2);
+  for (let i = 0; i < samples.length / 2; i++) {
+    samples.writeInt16LE(Math.round(Math.sin((i / rate) * Math.PI * 2 * 110) * 6000), i * 2);
+  }
+  const header = Buffer.alloc(44);
+  header.write("RIFF", 0);
+  header.writeUInt32LE(36 + samples.length, 4);
+  header.write("WAVEfmt ", 8);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(1, 22);
+  header.writeUInt32LE(rate, 24);
+  header.writeUInt32LE(rate * 2, 28);
+  header.writeUInt16LE(2, 32);
+  header.writeUInt16LE(16, 34);
+  header.write("data", 36);
+  header.writeUInt32LE(samples.length, 40);
+  return Buffer.concat([header, samples]);
+}
+const song = makeSong();
+
+before(async () => {
+  server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", PORT], { stdio: "inherit" });
+  for (let tries = 0; ; tries++) {
+    if (await fetch(URL).then((r) => r.ok, () => false)) break;
+    assert.ok(tries < 60, "the site did not start");
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  const { CHROME_PATH } = process.env;
+  browser = await chromium.launch({
+    ...(CHROME_PATH ? { executablePath: CHROME_PATH } : { channel: "chrome" }),
+    args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+  });
+});
+after(async () => {
+  await browser?.close();
+  server?.kill();
+});
+
+beforeEach(async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  page = await context.newPage();
+  errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
+  await page.route("**/api/music/**", (route) =>
+    /\.lrc$/.test(route.request().url())
+      ? route.fulfill({ status: 200, contentType: "text/plain", body: "[00:01.00] la la" })
+      : route.fulfill({ status: 200, contentType: "audio/wav", body: song })
+  );
+  await page.route("**/api/lyrics**", (route) => route.fulfill({ json: { lyrics: null } }));
+});
+afterEach(async () => {
+  await page.context().close();
+  assert.deepEqual(errors, []);
+});
+
+const tuneIn = () => page.addInitScript(() => sessionStorage.setItem("hasEnteredSite", "true"));
+const visible = (selector) => page.locator(selector).waitFor({ state: "visible" });
+
+test("the opening screen lets the visitor in", async () => {
+  await page.goto(URL);
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), "Enter without sound");
+  await page.keyboard.press("Enter");
+  await page.getByText("Tap to tune in").waitFor({ state: "detached" });
+});
+
+test("an album plays, pauses and opens in the player", async () => {
+  await tuneIn();
+  await page.goto(`${URL}/albums/kid-a`);
+  await page.getByRole("button", { name: "Play Kid A", exact: true }).click();
+  await visible(`${PLAYER} [aria-label="Pause"]`);
+  assert.match(await page.locator(PLAYER).innerText(), /Kid A/);
+  await page.getByRole("button", { name: "Pause Kid A", exact: true }).click();
+  await visible(`${PLAYER} [aria-label="Play"]`);
+  await page.getByLabel("Open player").click();
+  await page.getByRole("dialog", { name: "Now playing" }).waitFor();
+});
+
+test("the radio tunes from the keyboard, and pausing turns it off", async () => {
+  await tuneIn();
+  await page.goto(URL);
+  await page.locator(".dial").scrollIntoViewIfNeeded();
+  await page.locator("[aria-labelledby=dial-title]").evaluate((e) => e.scrollIntoView({ behavior: "instant" }));
+  await page.getByRole("button", { name: "Turn on the radio" }).click();
+  await page.locator(PLAYER).getByText("OK Computer").first().waitFor();
+  await page.locator(".dial").focus();
+  await page.keyboard.press("Home");
+  await visible('.dial[aria-valuetext*="Pablo Honey"]');
+  await page.locator(PLAYER).getByText("Pablo Honey").first().waitFor();
+  await page.getByRole("button", { name: "Radio is on" }).waitFor();
+  await page.locator(PLAYER).getByLabel("Pause", { exact: true }).click();
+  await page.getByRole("button", { name: "Turn on the radio" }).waitFor();
+});
+
+test("disappearing hides the page, and Escape brings it back", async () => {
+  await tuneIn();
+  await page.goto(`${URL}/albums/in-rainbows`);
+  await page.getByRole("button", { name: "Disappear completely" }).click();
+  await page.locator("main").waitFor({ state: "hidden" });
+  await page.keyboard.press("Escape");
+  await page.locator("main").waitFor({ state: "visible" });
+});
+
+test("the 3D world survives losing the graphics card", async () => {
+  await tuneIn();
+  await page.goto(`${URL}/albums/amnesiac`);
+  const disappear = page.getByRole("button", { name: "Disappear completely" });
+  await disappear.waitFor();
+  await page.evaluate(() => {
+    window.graphics = document.querySelector("canvas").getContext("webgl2").getExtension("WEBGL_lose_context");
+    window.graphics.loseContext();
+  });
+  await disappear.waitFor({ state: "detached" });
+  await page.evaluate(() => window.graphics.restoreContext());
+  await disappear.waitFor();
+});
+
+test("no page is wider than a phone", async () => {
+  await tuneIn();
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const path of ["/", "/albums", "/albums/hail-to-the-thief"]) {
+    await page.goto(URL + path);
+    const extra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(extra <= 0, `${path} is ${extra}px too wide`);
+  }
+});
