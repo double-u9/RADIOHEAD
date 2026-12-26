@@ -416,6 +416,22 @@ test("the radio tunes from the keyboard, and pausing turns it off", async () => 
   await page.getByRole("button", { name: "Turn on the radio" }).waitFor();
 });
 
+test("the radio drifts to another station by itself, and a pause ends it", async () => {
+  await tuneIn();
+  await open("/");
+  await page.locator("[aria-labelledby=dial-title]").evaluate((e) => e.scrollIntoView({ behavior: "instant" }));
+  await visible('.dial[aria-valuetext*="OK Computer"]');
+  await page.getByRole("button", { name: "Let it drift" }).evaluate((button) => button.focus({ preventScroll: true }));
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Radio is on" }).waitFor();
+  await page.waitForTimeout(4500);
+  const station = await page.locator(".dial").getAttribute("aria-valuetext");
+  assert.doesNotMatch(station, /OK Computer/);
+  await page.locator(PLAYER).getByText(station.split(", ")[1]).first().waitFor();
+  await page.locator(PLAYER).getByLabel("Pause", { exact: true }).click();
+  await page.getByRole("button", { name: "Let it drift", pressed: false }).waitFor();
+});
+
 test("disappearing hides the page, and Escape brings it back", async () => {
   await tuneIn();
   await open("/albums/in-rainbows");
