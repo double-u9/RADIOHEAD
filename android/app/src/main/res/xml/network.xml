@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The computer's address is only known once it is typed, and inside Tailscale it is plain HTTP.
+     Address.java refuses plain HTTP for anything that is not private. -->
+<network-security-config>
+  <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

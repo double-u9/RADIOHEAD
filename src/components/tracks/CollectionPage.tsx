@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { Search, Shuffle, X } from "lucide-react";
 import { FOCUS_RING, IconButton } from "@/components/player/controls";
+import { SaveAlbumButton } from "@/components/phone/SaveButtons";
 import TunedText from "@/components/text/TunedText";
 import { DisappearButton } from "@/components/world/Vanish";
 import type { CollectionInfo } from "@/data/collections";
@@ -52,6 +53,7 @@ export default function CollectionPage({ url, album: info, world, title, intro, 
         }
       >
         <PlayButton album={album} />
+        <SaveAlbumButton album={album} />
         <button
           type="button"
           disabled={!items.length}

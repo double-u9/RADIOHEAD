@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { FOCUS_RING } from "@/components/player/controls";
+import PhoneLink from "@/components/phone/PhoneLink";
 import TunedText from "@/components/text/TunedText";
 import { DisappearButton } from "@/components/world/Vanish";
 import type { WorldId } from "@/lib/world/formations";
@@ -77,6 +78,7 @@ export default function ClosingSection() {
       </nav>
       <div className="flex flex-col gap-4 px-6 pt-[10svh] text-sm text-white/75 md:flex-row md:items-center md:justify-between md:px-12">
         <DisappearButton className="w-fit" />
+        <PhoneLink className="w-fit" />
         <p>A fan-made discography. All music by Radiohead, from Oxford, England.</p>
       </div>
     </footer>

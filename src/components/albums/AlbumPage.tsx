@@ -8,6 +8,7 @@ import BackLink from "@/components/tracks/BackLink";
 import PageHero from "@/components/tracks/PageHero";
 import PlayButton from "@/components/tracks/PlayButton";
 import TrackList from "@/components/tracks/TrackList";
+import { SaveAlbumButton } from "@/components/phone/SaveButtons";
 import { DisappearButton } from "@/components/world/Vanish";
 import { albums } from "@/data/albums";
 import { frequencyOf } from "@/lib/radio";
@@ -50,6 +51,7 @@ export default function AlbumPage({ album }: { album: Album }) {
         intro={`${album.year}, on ${frequencyOf(album)}.0 MHz. ${album.tracks.length} songs, ${minutes} minutes.`}
       >
         <PlayButton album={album} />
+        <SaveAlbumButton album={album} />
         <DisappearButton />
       </PageHero>
 

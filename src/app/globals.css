@@ -68,6 +68,13 @@ body {
   transition: opacity 0.15s ease-out;
 }
 
+/* It is on the page before the script knows that this is a touch screen */
+@media (hover: none) {
+  .cursor-dot {
+    display: none;
+  }
+}
+
 .cursor-dot.hovering {
   opacity: 0.5;
 }

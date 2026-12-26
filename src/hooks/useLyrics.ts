@@ -1,20 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { hasLyrics, trackKey } from "@/lib/player-media";
+import { getLyricsUrl, hasLyrics, trackKey } from "@/lib/player-media";
 import { parseLyrics, type Lyrics } from "@/lib/lyrics";
 import type { Album, Track } from "@/types";
 
 const cache = new Map<string, string | null>();
 
 async function fetchLyrics(album: Album, track: Track): Promise<string | null> {
-  const url =
-    album.id === "b-sides"
-      ? `/lyrics/b-sides/${encodeURIComponent(track.fileName.replace(".mp3", ".txt"))}`
-      : `/api/music/${encodeURIComponent(album.folderName)}/${encodeURIComponent(
-          track.fileName.replace(".flac", ".lrc")
-        )}`;
-  const file = await fetch(url);
+  const file = await fetch(getLyricsUrl(album, track));
   if (file.ok) return file.text();
 
   const title = track.title.replace(/\s*\((Remastered|Live|Again|.*version.*)\)/gi, "").trim();

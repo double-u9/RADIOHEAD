@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "node --import ./tests/alias.mjs --test \"tests/*.test.ts\"",
-    "test:browser": "node --test tests/smoke.browser.mjs"
+    "test:browser": "node --test tests/smoke.browser.mjs",
+    "test:app": "node --test tests/app.browser.mjs"
   },
   "dependencies": {
     "framer-motion": "^12.40.0",

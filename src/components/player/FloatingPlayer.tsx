@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
+import { useSavedSongs } from "@/hooks/useSavedSongs";
 import { useBackButton } from "@/hooks/useBackButton";
 import { useLyrics } from "@/hooks/useLyrics";
 import { getCoverUrl } from "@/lib/player-media";
@@ -89,6 +90,25 @@ function useMediaSession() {
     navigator.mediaSession.playbackState = isPlaying ? "playing" : "paused";
   }, [track, isPlaying]);
 
+  // Where the song is, for the bar on the lock screen. It moves by itself between two calls.
+  useEffect(() => {
+    if (!navigator.mediaSession?.setPositionState) return;
+    let told = { at: 0, position: 0 };
+    return usePlayerStore.subscribe((state, previous) => {
+      const { duration, progress } = state;
+      if (!duration) return;
+      const expected = told.position + (previous.isPlaying ? (Date.now() - told.at) / 1000 : 0);
+      const isExpected =
+        state.isPlaying === previous.isPlaying &&
+        duration === previous.duration &&
+        state.currentTrack === previous.currentTrack &&
+        Math.abs(progress - expected) < 2;
+      if (isExpected) return;
+      told = { at: Date.now(), position: progress };
+      navigator.mediaSession.setPositionState({ duration, position: Math.min(progress, duration) });
+    });
+  }, []);
+
   useEffect(() => {
     if (!("mediaSession" in navigator)) return;
     const { resume, pause, previous, next, seek } = usePlayerStore.getState();
@@ -134,6 +154,7 @@ export default function FloatingPlayer() {
   useEffect(() => usePlayerStore.getState().init(), []);
   useKeyboardShortcuts();
   useMediaSession();
+  useSavedSongs();
   useSleepTimer();
   useBackButton(isQueueOpen && !isExpanded, () => usePlayerStore.setState({ isQueueOpen: false }));
 

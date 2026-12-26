@@ -1,0 +1,32 @@
+plugins {
+  id 'com.android.application'
+}
+
+android {
+  namespace 'com.doubleu9.radiohead'
+  compileSdk 36
+
+  defaultConfig {
+    applicationId 'com.doubleu9.radiohead'
+    minSdk 29
+    targetSdk 35
+    // Raise it together with APP_VERSION in src/store/phone-store.ts
+    versionCode 1
+    versionName '1.0'
+  }
+
+  buildFeatures {
+    buildConfig true
+  }
+
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+  }
+
+  // The release is built unsigned. Its key is not in this repository.
+  lint {
+    abortOnError true
+    disable 'OldTargetApi', 'GradleDependency', 'AndroidGradlePluginVersion'
+  }
+}

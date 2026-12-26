@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import test, { after, before, beforeEach, afterEach } from "node:test";
 import { chromium } from "playwright-core";
+import { makeSong } from "./tone.mjs";
 
 const PORT = 3199;
 const URL = `http://localhost:${PORT}`;
@@ -12,28 +13,6 @@ const PLAYER = 'section[aria-label="Music player"]';
 
 let server, browser, page, errors;
 
-/** Twenty seconds of a quiet tone, so the test needs none of the real songs. */
-function makeSong() {
-  const rate = 8000;
-  const samples = Buffer.alloc(rate * 20 * 2);
-  for (let i = 0; i < samples.length / 2; i++) {
-    samples.writeInt16LE(Math.round(Math.sin((i / rate) * Math.PI * 2 * 110) * 6000), i * 2);
-  }
-  const header = Buffer.alloc(44);
-  header.write("RIFF", 0);
-  header.writeUInt32LE(36 + samples.length, 4);
-  header.write("WAVEfmt ", 8);
-  header.writeUInt32LE(16, 16);
-  header.writeUInt16LE(1, 20);
-  header.writeUInt16LE(1, 22);
-  header.writeUInt32LE(rate, 24);
-  header.writeUInt32LE(rate * 2, 28);
-  header.writeUInt16LE(2, 32);
-  header.writeUInt16LE(16, 34);
-  header.write("data", 36);
-  header.writeUInt32LE(samples.length, 40);
-  return Buffer.concat([header, samples]);
-}
 const song = makeSong();
 
 before(async () => {

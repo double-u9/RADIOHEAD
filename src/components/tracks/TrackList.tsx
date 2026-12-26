@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import Image from "next/image";
 import { BookOpen, Check, ListPlus, Play } from "lucide-react";
 import { FOCUS_RING, IconButton, PlayingBars } from "@/components/player/controls";
+import { SaveTrackButton } from "@/components/phone/SaveButtons";
 import LiveWave from "@/components/tracks/LiveWave";
 import SongStory, { storyOf } from "@/components/tracks/SongStory";
 import { getCoverUrl, trackKey } from "@/lib/player-media";
@@ -93,6 +94,7 @@ export default function TrackList({ album, tracks = album.tracks, covers = false
                   <span className="hidden shrink-0 px-1 text-sm text-white/70 tabular-nums md:block">{track.duration}</span>
                 </button>
                 {hasQueue && <QueueButton album={album} track={track} />}
+                <SaveTrackButton album={album} track={track} />
                 {hasStory && (
                   <IconButton label={`Story of ${track.title}`} aria-haspopup="dialog" onClick={() => setTold(track)}>
                     <BookOpen size={18} strokeWidth={1.75} />
