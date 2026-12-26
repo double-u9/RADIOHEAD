@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import AlbumCard from "@/components/albums/AlbumCard";
+import { useRef, useState } from "react";
 import AlbumWorld from "@/components/albums/AlbumWorld";
+import CoverWall from "@/components/albums/CoverWall";
 import { FOCUS_RING } from "@/components/player/controls";
 import StopRail from "@/components/layout/StopRail";
 import { useStops } from "@/hooks/useStops";
 import { albums } from "@/data/albums";
-import { useWorldStore } from "@/store/world-store";
 
 type View = "worlds" | "covers";
 
@@ -50,15 +49,11 @@ function Worlds() {
 export default function AlbumsPage() {
   const [view, setView] = useState<View>("worlds");
 
-  useEffect(() => {
-    if (view === "covers") useWorldStore.getState().show("static", { light: 0.5 });
-  }, [view]);
-
   return (
     <div className="relative has-player">
       <div
         className={`z-20 flex items-center justify-between gap-4 px-6 md:px-12 ${
-          view === "worlds" ? "absolute inset-x-0 top-20 md:top-24 short:top-14!" : "pt-28 pb-10"
+          view === "worlds" ? "absolute inset-x-0 top-20 md:top-24 short:top-14!" : "pt-24 pb-8"
         }`}
       >
         <h1 className="text-[min(1.5rem,6vw)] font-black tracking-[-0.03em] whitespace-nowrap text-white md:text-4xl short:text-lg!">Nine albums</h1>
@@ -68,11 +63,7 @@ export default function AlbumsPage() {
       {view === "worlds" ? (
         <Worlds />
       ) : (
-        <div className="grid grid-cols-1 gap-x-6 gap-y-12 px-6 pb-32 sm:grid-cols-2 md:gap-x-10 md:px-12 lg:grid-cols-3">
-          {albums.map((album, i) => (
-            <AlbumCard key={album.id} album={album} index={i} />
-          ))}
-        </div>
+        <CoverWall />
       )}
     </div>
   );

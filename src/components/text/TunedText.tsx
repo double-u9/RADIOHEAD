@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useInView, useReducedMotion } from "framer-motion";
+import { useDance } from "@/hooks/useDance";
 import { moodOf } from "@/lib/world/moods";
 import type { SceneId } from "@/lib/world/scene";
 import { useWorldStore } from "@/store/world-store";
@@ -17,6 +18,8 @@ interface TunedTextProps {
   duration?: number;
   /** The world whose static the letters come out of, if it is not the one on the screen */
   world?: SceneId;
+  /** The letters move with the music */
+  dances?: boolean;
 }
 
 /**
@@ -25,11 +28,12 @@ interface TunedTextProps {
  *
  * Without `isOn` they come in whenever they are on the screen.
  */
-export default function TunedText({ text, isOn, delay = 0, duration = TUNE_MS, world }: TunedTextProps) {
+export default function TunedText({ text, isOn, delay = 0, duration = TUNE_MS, world, dances }: TunedTextProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const reducedMotion = useReducedMotion();
   const isInView = useInView(ref, { amount: 0.4 });
   const isTuned = isOn ?? isInView;
+  useDance(ref, !!dances && isTuned, text);
 
   useEffect(() => {
     const letters = [...(ref.current?.querySelectorAll<HTMLElement>("[data-letter]") ?? [])];
@@ -56,7 +60,7 @@ export default function TunedText({ text, isOn, delay = 0, duration = TUNE_MS, w
   return (
     <>
       <span className="sr-only">{text}</span>
-      <span ref={ref} aria-hidden className="tuned">
+      <span ref={ref} aria-hidden className={`tuned ${dances === undefined ? "" : "dances"}`}>
         {text.split(" ").map((word, i) => (
           <span key={i}>
             {i > 0 && " "}

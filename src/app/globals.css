@@ -509,6 +509,10 @@ body.player-open > [data-world] {
 .tuned [data-letter] {
   position: relative;
 }
+.tuned.dances [data-letter] {
+  display: inline-block;
+  transform-origin: 50% 84%;
+}
 .tuned [data-letter="off"],
 .tuned [data-letter="noise"] {
   color: transparent;

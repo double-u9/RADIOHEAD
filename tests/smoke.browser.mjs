@@ -348,6 +348,24 @@ test("a slide along an album plays the song it lets go of", async () => {
   await page.locator(PLAYER).getByText("Idioteque").first().waitFor();
 });
 
+test("a slide over the wall of covers opens the album it lets go of", async () => {
+  await tuneIn();
+  await page.setViewportSize({ width: 400, height: 800 });
+  await open("/albums");
+  await page.getByRole("button", { name: "covers" }).click();
+  const middle = async (name) => {
+    const { x, y, width, height } = await page.getByRole("link", { name: `${name} cover` }).boundingBox();
+    return [x + width / 2, y + height / 2];
+  };
+  await page.mouse.move(...(await middle("Pablo Honey")));
+  await page.mouse.down();
+  await page.mouse.move(...(await middle("Kid A")), { steps: 6 });
+  await page.getByRole("heading", { name: "Kid A" }).waitFor();
+  await page.mouse.up();
+  await page.waitForURL("**/albums/kid-a");
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+});
+
 test("the radio tunes from the keyboard, and pausing turns it off", async () => {
   await tuneIn();
   await open("/");
