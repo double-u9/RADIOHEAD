@@ -23,11 +23,15 @@ import { useBackButton } from "@/hooks/useBackButton";
 import { useModal } from "@/hooks/useModal";
 import { activeLineIndex, type Lyrics } from "@/lib/lyrics";
 import { formatTime, getAlbumHref, getCoverUrl, trackKey } from "@/lib/player-media";
+import { moodOf } from "@/lib/world/moods";
+import type { SceneId } from "@/lib/world/scene";
 import { usePlayerStore, type PlayerPanel } from "@/store/player-store";
 import type { Album, Track } from "@/types";
+import TunedText from "@/components/text/TunedText";
 import { FOCUS_RING, IconButton, VolumeControl } from "./controls";
 import CoverStage from "./CoverStage";
 import LyricsPanel, { LYRIC_LEAD } from "./LyricsPanel";
+import PulseRing from "./PulseRing";
 import QueuePanel from "./QueuePanel";
 import SeekBar from "./SeekBar";
 import SoundPanel from "./SoundPanel";
@@ -63,7 +67,8 @@ function useIdle(enabled: boolean) {
   return enabled && isIdle;
 }
 
-function CurrentLyric({ lyrics }: { lyrics: Lyrics }) {
+/** The line that is sung. Once the controls have left, it has the screen to itself. */
+function CurrentLyric({ lyrics, world, isAlone }: { lyrics: Lyrics; world: SceneId; isAlone: boolean }) {
   const index = usePlayerStore((s) => activeLineIndex(lyrics, s.progress + LYRIC_LEAD));
   const text = lyrics.lines[index]?.text;
   return (
@@ -71,13 +76,15 @@ function CurrentLyric({ lyrics }: { lyrics: Lyrics }) {
       {text && (
         <motion.p
           key={index}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8, transition: { duration: 0.15 } }}
-          transition={{ duration: 0.45, ease: EASE }}
-          className="text-lg leading-snug font-medium text-balance text-white wide:text-right wide:text-2xl"
+          exit={{ opacity: 0, transition: { duration: 0.12 } }}
+          className={`text-balance text-white transition-[font-size] duration-700 ease-out motion-reduce:transition-none ${
+            isAlone
+              ? "leading-[0.98] font-black tracking-[-0.04em]"
+              : "text-xl leading-snug font-semibold tracking-tight wide:text-right wide:text-2xl"
+          }`}
+          style={isAlone ? { fontSize: `clamp(2.4rem, min(${Math.max(8, 15 - text.length / 9)}vw, 15vh), 8rem)` } : undefined}
         >
-          {text}
+          <TunedText text={text} isOn duration={450} world={world} />
         </motion.p>
       )}
     </AnimatePresence>
@@ -166,14 +173,14 @@ export default function FullscreenPlayer({
     isIdle ? "pointer-events-none opacity-0" : "opacity-100"
   }`;
 
+  const lyric = lyrics?.synced ? lyrics : null;
+  const lyricAlone = isIdle && lyric !== null;
+
   const title = (
     <AnimatePresence mode="wait" initial={false}>
       <motion.div
         key={`${trackKey(album, track)}-${panel ? "side" : "main"}`}
-        initial={{ y: reducedMotion ? 0 : "60%", clipPath: "inset(0 0 100% 0)" }}
-        animate={{ y: 0, clipPath: "inset(-10% -10% -10% -10%)" }}
         exit={{ opacity: 0, transition: { duration: 0.12 } }}
-        transition={{ duration: 0.75, ease: EASE }}
         className="flex min-w-0 flex-col gap-1.5"
       >
         <h2
@@ -183,10 +190,10 @@ export default function FullscreenPlayer({
           style={
             panel
               ? undefined
-              : { fontSize: `clamp(2rem, min(8.5vw, 15vh, ${Math.round(125 / track.title.length)}vw), 8rem)` }
+              : { fontSize: `clamp(2rem, min(13vw, 15vh, ${Math.round(150 / track.title.length)}vw), 8rem)` }
           }
         >
-          {track.title}
+          <TunedText text={track.title} isOn world={album.id as SceneId} />
         </h2>
         <Link
           href={getAlbumHref(album)}
@@ -217,6 +224,7 @@ export default function FullscreenPlayer({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: reducedMotion ? 0 : "8%", transition: { duration: 0.28 } }}
       transition={{ duration: 0.5, ease: EASE }}
+      style={{ "--mood": moodOf(album.id as SceneId).accent } as React.CSSProperties}
       className="fixed inset-0 z-[60] flex flex-col overflow-hidden bg-black outline-none"
     >
       <div
@@ -247,7 +255,12 @@ export default function FullscreenPlayer({
             className="relative min-h-0 min-w-0 flex-1"
           >
             {panel === "lyrics" && (
-              <LyricsPanel key={trackKey(album, track)} lyrics={lyrics} loading={lyricsLoading} />
+              <LyricsPanel
+                key={trackKey(album, track)}
+                lyrics={lyrics}
+                loading={lyricsLoading}
+                world={album.id as SceneId}
+              />
             )}
             {panel === "queue" && <QueuePanel />}
             {panel === "sound" && <SoundPanel />}
@@ -259,10 +272,21 @@ export default function FullscreenPlayer({
       {!panel && (
         <div className="pointer-events-none relative h-0 mix-blend-difference">
           <div className="absolute inset-x-5 bottom-3 flex flex-col gap-3 wide:inset-x-12 wide:flex-row wide:items-end wide:justify-between wide:gap-10 [&_a]:pointer-events-auto">
-            <div className="min-w-0">{title}</div>
-            {lyrics?.synced && (
-              <div className="flex min-h-7 shrink-0 items-end wide:w-[26vw] wide:justify-end">
-                <CurrentLyric key={trackKey(album, track)} lyrics={lyrics} />
+            <div
+              className={`min-w-0 transition-opacity duration-700 ${
+                lyricAlone ? "absolute bottom-0 opacity-0 focus-within:opacity-100 [&_a]:pointer-events-none!" : ""
+              }`}
+            >
+              {title}
+            </div>
+            {lyric && (
+              <div className={`flex min-h-7 shrink-0 items-end ${lyricAlone ? "w-full" : "wide:w-[26vw] wide:justify-end"}`}>
+                <CurrentLyric
+                  key={trackKey(album, track)}
+                  lyrics={lyric}
+                  world={album.id as SceneId}
+                  isAlone={lyricAlone}
+                />
               </div>
             )}
           </div>
@@ -305,7 +329,7 @@ export default function FullscreenPlayer({
                   title={`${label} (${shortcut})`}
                   onClick={() => togglePanel(id)}
                   className={`flex h-11 items-center gap-2 px-3 text-sm transition-colors wide:first:pl-0 ${FOCUS_RING} ${
-                    panel === id ? "text-white" : "text-white/65 hover:text-white"
+                    panel === id ? "text-(--mood)" : "text-white/65 hover:text-white"
                   }`}
                 >
                   <Icon size={17} strokeWidth={panel === id ? 2.5 : 1.75} />
@@ -325,9 +349,12 @@ export default function FullscreenPlayer({
                 aria-label={isPlaying ? "Pause" : "Play"}
                 title={`${isPlaying ? "Pause" : "Play"} (Space)`}
                 onClick={togglePlay}
-                className={`flex h-16 w-16 items-center justify-center rounded-full bg-white text-black transition-transform duration-200 hover:scale-105 active:scale-95 ${FOCUS_RING}`}
+                className={`relative flex h-16 w-16 items-center justify-center rounded-full transition-transform duration-200 hover:scale-105 active:scale-90 ${FOCUS_RING}`}
               >
-                {isPlaying ? <Pause size={26} fill="currentColor" /> : <Play size={26} fill="currentColor" />}
+                <PulseRing isPlaying={isPlaying} />
+                <span className="relative flex h-full w-full items-center justify-center rounded-full bg-white text-black">
+                  {isPlaying ? <Pause size={26} fill="currentColor" /> : <Play size={26} fill="currentColor" />}
+                </span>
               </button>
               <IconButton label="Next track" shortcut="N" onClick={next}>
                 <SkipForward size={24} fill="currentColor" />

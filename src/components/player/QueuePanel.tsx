@@ -32,7 +32,7 @@ function QueueRow({ item, index }: { item: QueueItem; index: number }) {
       dragControls={drag}
       data-current={isCurrent || undefined}
       whileDrag={{ backgroundColor: "rgba(255,255,255,0.14)", zIndex: 1 }}
-      className={`group relative flex items-center ${isCurrent ? "bg-white/10" : "hover:bg-white/5"}`}
+      className={`group relative flex items-center ${isCurrent ? "" : "hover:bg-white/5"}`}
     >
       <button
         type="button"
@@ -55,7 +55,7 @@ function QueueRow({ item, index }: { item: QueueItem; index: number }) {
         className={`flex h-14 min-w-0 flex-1 items-center gap-3 text-left ${FOCUS_RING}`}
       >
         <span className="min-w-0 flex-1">
-          <span className={`block truncate text-[15px] ${isCurrent ? "font-semibold text-white" : "text-white/80"}`}>
+          <span className={`block truncate text-lg leading-snug font-bold tracking-tight ${isCurrent ? "text-(--mood)" : "text-white/85"}`}>
             {item.track.title}
           </span>
           <span className="block truncate text-xs text-white/55">{item.album.title}</span>
@@ -107,7 +107,7 @@ function Favourites() {
               className={`flex h-14 min-w-0 flex-1 items-center gap-3 text-left ${FOCUS_RING}`}
             >
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15px] text-white/90">{track.title}</span>
+                <span className="block truncate text-lg leading-snug font-bold tracking-tight text-white/90">{track.title}</span>
                 <span className="block truncate text-xs text-white/55">{album.title}</span>
               </span>
               <span className="text-xs text-white/55 tabular-nums">{trackLength(track)}</span>
@@ -144,7 +144,7 @@ export default function QueuePanel() {
             type="button"
             aria-pressed={view === id}
             onClick={() => setView(id)}
-            className={`h-11 text-lg font-semibold tracking-tight transition-colors ${FOCUS_RING} ${
+            className={`h-11 text-2xl font-black tracking-[-0.03em] transition-colors ${FOCUS_RING} ${
               view === id ? "text-white" : "text-white/50 hover:text-white"
             }`}
           >

@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
 import { activeLineIndex, type Lyrics } from "@/lib/lyrics";
 import { usePlayerStore } from "@/store/player-store";
+import TunedText from "@/components/text/TunedText";
+import type { SceneId } from "@/lib/world/scene";
 import { FOCUS_RING } from "./controls";
 
 /** Lines light up slightly early, so they can be read as they are sung. */
@@ -14,9 +16,10 @@ const RESUME_FOLLOW_MS = 3500;
 interface LyricsPanelProps {
   lyrics: Lyrics | null;
   loading: boolean;
+  world: SceneId;
 }
 
-export default function LyricsPanel({ lyrics, loading }: LyricsPanelProps) {
+export default function LyricsPanel({ lyrics, loading, world }: LyricsPanelProps) {
   const active = usePlayerStore((s) =>
     lyrics ? activeLineIndex(lyrics, s.progress + LYRIC_LEAD) : -1
   );
@@ -76,13 +79,13 @@ export default function LyricsPanel({ lyrics, loading }: LyricsPanelProps) {
                   lastTouched.current = 0;
                   seek(time ?? 0);
                 }}
-                className={`origin-left px-2 py-2 text-left text-[clamp(1.5rem,3.1vw,2.9rem)] leading-[1.15] font-bold tracking-tight text-white transition-[opacity,transform] duration-500 hover:opacity-100! ${FOCUS_RING}`}
+                className={`origin-left px-2 py-2 text-left text-[clamp(2rem,4vw,3.6rem)] leading-[1.05] font-black tracking-[-0.035em] text-white transition-[opacity,transform] duration-500 hover:opacity-100! ${FOCUS_RING}`}
                 style={{
                   opacity: i === active ? 1 : Math.max(0.16, 0.5 - distance * 0.07),
-                  transform: i === active ? "none" : "scale(0.94)",
+                  transform: i === active ? "none" : "scale(0.72)",
                 }}
               >
-                {text || <span aria-hidden className="text-[0.6em] tracking-[0.3em]">•••</span>}
+                {text && i === active ? <TunedText text={text} isOn duration={350} world={world} /> : text || <span aria-hidden className="text-[0.6em] tracking-[0.3em]">•••</span>}
               </button>
             );
           })}

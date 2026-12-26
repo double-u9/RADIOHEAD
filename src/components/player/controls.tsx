@@ -57,7 +57,7 @@ export function IconButton({
       {pressed && (
         <span
           aria-hidden
-          className="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-current"
+          className="absolute bottom-1 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-(--mood)"
         />
       )}
     </button>
@@ -99,7 +99,7 @@ export function PlayingBars({ paused }: { paused: boolean }) {
       {[0, 1, 2].map((i) => (
         <span
           key={i}
-          className="player-bar h-full w-0.5 bg-white"
+          className="player-bar h-full w-0.5 bg-(--mood)"
           style={{ animationDelay: `${i * -0.27}s`, animationPlayState: paused ? "paused" : "running" }}
         />
       ))}

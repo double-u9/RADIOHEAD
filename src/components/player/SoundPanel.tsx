@@ -32,7 +32,7 @@ function Choice<T>({
 }) {
   return (
     <div role="group" aria-label={title} className="flex flex-col gap-1.5">
-      <p className="text-sm font-semibold text-white">{title}</p>
+      <p className="text-lg font-bold tracking-tight text-white">{title}</p>
       <div className="flex flex-wrap gap-x-4">
         {options.map((option) => (
           <button
@@ -41,7 +41,7 @@ function Choice<T>({
             aria-pressed={option.value === value}
             onClick={() => onChange(option.value)}
             className={`h-10 text-sm underline-offset-8 transition-colors ${FOCUS_RING} ${
-              option.value === value ? "text-white underline" : "text-white/55 hover:text-white"
+              option.value === value ? "text-(--mood) underline" : "text-white/55 hover:text-white"
             }`}
           >
             {option.label}

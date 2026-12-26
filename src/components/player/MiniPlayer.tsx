@@ -21,10 +21,15 @@ import type { Lyrics } from "@/lib/lyrics";
 import { formatTime, getAlbumHref, getCoverUrl, trackKey } from "@/lib/player-media";
 import { usePlayerStore } from "@/store/player-store";
 import type { Album, Track } from "@/types";
+import TunedText from "@/components/text/TunedText";
+import { moodOf } from "@/lib/world/moods";
+import type { SceneId } from "@/lib/world/scene";
 import { FOCUS_RING, IconButton, VolumeControl } from "./controls";
+import PulseRing from "./PulseRing";
 import SeekBar from "./SeekBar";
 
 const SWIPE_UP_PX = 40;
+const SWIPE_ASIDE_PX = 60;
 
 function Clock() {
   const progress = usePlayerStore((s) => Math.floor(s.progress));
@@ -64,7 +69,7 @@ export default function MiniPlayer({ album, track, lyrics, lyricsAvailable }: Mi
     openPanel,
   } = usePlayerStore.getState();
   const reducedMotion = useReducedMotion();
-  const swipeStart = useRef<number | null>(null);
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
 
   return (
     <motion.section
@@ -72,6 +77,7 @@ export default function MiniPlayer({ album, track, lyrics, lyricsAvailable }: Mi
       initial={{ y: reducedMotion ? 0 : 100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ type: "spring", damping: 28, stiffness: 260 }}
+      style={{ "--mood": moodOf(album.id as SceneId).accent } as React.CSSProperties}
       className="fixed inset-x-0 bottom-0 z-50 bg-black/90 pb-[env(safe-area-inset-bottom)] pointer-fine:backdrop-blur-xl pointer-coarse:bg-black/95"
     >
       {/* The seek line is the top edge of the bar, across the whole screen */}
@@ -81,11 +87,17 @@ export default function MiniPlayer({ album, track, lyrics, lyricsAvailable }: Mi
         <div
           className="flex min-w-0 flex-1 touch-none items-center gap-3 lg:touch-auto"
           onPointerDown={(e) => {
-            swipeStart.current = e.pointerType === "mouse" ? null : e.clientY;
+            swipeStart.current = e.pointerType === "mouse" ? null : { x: e.clientX, y: e.clientY };
           }}
           onPointerUp={(e) => {
-            if (swipeStart.current !== null && swipeStart.current - e.clientY > SWIPE_UP_PX) toggleExpanded();
+            const start = swipeStart.current;
             swipeStart.current = null;
+            if (!start) return;
+            const aside = e.clientX - start.x;
+            if (Math.abs(aside) > SWIPE_ASIDE_PX && Math.abs(aside) > Math.abs(e.clientY - start.y)) {
+              if (aside < 0) next();
+              else previous();
+            } else if (start.y - e.clientY > SWIPE_UP_PX) toggleExpanded();
           }}
         >
           <button
@@ -115,7 +127,7 @@ export default function MiniPlayer({ album, track, lyrics, lyricsAvailable }: Mi
               onClick={toggleExpanded}
               className={`max-w-full truncate text-left text-sm font-semibold text-white ${FOCUS_RING}`}
             >
-              {track.title}
+              <TunedText text={track.title} isOn duration={600} world={album.id as SceneId} />
             </button>
             {hasError ? (
               <p role="alert" className="max-w-full truncate text-xs text-white/75">
@@ -153,9 +165,12 @@ export default function MiniPlayer({ album, track, lyrics, lyricsAvailable }: Mi
             aria-label={isPlaying ? "Pause" : "Play"}
             title={`${isPlaying ? "Pause" : "Play"} (Space)`}
             onClick={togglePlay}
-            className={`flex h-11 w-11 items-center justify-center rounded-full bg-white text-black transition-transform duration-200 hover:scale-105 active:scale-95 ${FOCUS_RING}`}
+            className={`relative flex h-11 w-11 items-center justify-center rounded-full transition-transform duration-200 hover:scale-105 active:scale-90 ${FOCUS_RING}`}
           >
-            {isPlaying ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
+            <PulseRing isPlaying={isPlaying} />
+            <span className="relative flex h-full w-full items-center justify-center rounded-full bg-white text-black">
+              {isPlaying ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
+            </span>
           </button>
           <IconButton label="Next track" shortcut="N" onClick={next}>
             <SkipForward size={19} fill="currentColor" />

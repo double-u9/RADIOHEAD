@@ -156,7 +156,7 @@ export default function EqualizerPanel() {
             aria-pressed={activePreset === name}
             onClick={() => setEqPreset(bands)}
             className={`h-11 text-sm underline-offset-8 transition-colors ${FOCUS_RING} ${
-              activePreset === name ? "text-white underline" : "text-white/55 hover:text-white"
+              activePreset === name ? "text-(--mood) underline" : "text-white/55 hover:text-white"
             }`}
           >
             {name}

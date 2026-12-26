@@ -100,6 +100,21 @@ test("an album plays, pauses and opens in the player", async () => {
   assert.match(await page.locator(PLAYER).innerText(), /Kid A/);
   await page.getByRole("button", { name: "Pause Kid A", exact: true }).click();
   await visible(`${PLAYER} [aria-label="Play"]`);
+
+  // A finger that slides the bar aside changes the song
+  await page.evaluate(() => {
+    const cover = document.querySelector('[aria-label="Open player"]');
+    const finger = (type, clientX) =>
+      cover.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: "touch", clientX, clientY: 700 }));
+    finger("pointerdown", 200);
+    finger("pointerup", 100);
+  });
+  await page.locator(PLAYER).getByText("Kid A", { exact: true }).first().waitFor();
+  await page.waitForFunction(
+    (player) => !document.querySelector(player).innerText.includes("Everything in Its Right Place"),
+    PLAYER
+  );
+
   await page.getByLabel("Open player").click();
   await page.getByRole("dialog", { name: "Now playing" }).waitFor();
 });
@@ -122,7 +137,7 @@ test("the search plays a song, and starts a lyric where it is sung", async () =>
   const field = page.getByLabel("Search every song");
   await field.fill("idioteque");
   await field.press("Enter");
-  await page.locator(PLAYER).getByText("Idioteque").waitFor();
+  await page.locator(PLAYER).getByText("Idioteque").first().waitFor();
   await page.getByRole("dialog", { name: "Search" }).waitFor({ state: "detached" });
 
   await page.keyboard.press("/");

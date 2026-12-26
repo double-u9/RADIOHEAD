@@ -26,7 +26,6 @@ export default function SeekBar({ lyrics, amplitude, className = "" }: SeekBarPr
   const progress = usePlayerStore((s) => s.progress);
   const duration = usePlayerStore((s) => s.duration);
   const isPlaying = usePlayerStore((s) => s.isPlaying);
-  const accent = usePlayerStore((s) => s.currentAlbum?.accentColorRGB ?? "255, 255, 255");
   const seek = usePlayerStore((s) => s.seek);
   const reducedMotion = useReducedMotion();
 
@@ -92,7 +91,7 @@ export default function SeekBar({ lyrics, amplitude, className = "" }: SeekBarPr
       ctx.stroke();
 
       const gradient = ctx.createLinearGradient(0, 0, Math.max(head, 1), 0);
-      gradient.addColorStop(0, `rgba(${accent}, 0.9)`);
+      gradient.addColorStop(0, getComputedStyle(canvas).color);
       gradient.addColorStop(1, "#fff");
       ctx.strokeStyle = gradient;
       ctx.lineJoin = "round";
@@ -127,7 +126,7 @@ export default function SeekBar({ lyrics, amplitude, className = "" }: SeekBarPr
     };
     // While playing, the loop reads the time from the engine itself
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isPlaying, isPlaying ? 0 : progress, duration, dragTime, accent, amplitude, reducedMotion]);
+  }, [isPlaying, isPlaying ? 0 : progress, duration, dragTime, amplitude, reducedMotion]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!e.isPrimary || e.button !== 0 || !duration) return;
@@ -197,7 +196,7 @@ export default function SeekBar({ lyrics, amplitude, className = "" }: SeekBarPr
       data-cursor-hover
       className={`relative cursor-pointer touch-none select-none ${FOCUS_RING} ${className}`}
     >
-      <canvas ref={canvasRef} aria-hidden className="pointer-events-none block h-full w-full" />
+      <canvas ref={canvasRef} aria-hidden className="pointer-events-none block h-full w-full text-(--mood)" />
       {hoverTime !== null && duration > 0 && (
         <div
           aria-hidden
