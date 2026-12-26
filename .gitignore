@@ -53,3 +53,6 @@ next-env.d.ts
 songs/TOWERING ABOVE THE REST/**/*.flac
 songs/TOWERING ABOVE THE REST/**/*.mp3
 songs/TOWERING ABOVE THE REST/**/cd-cache.json
+
+# Made by android/bundle.mjs from the built site
+/android/app/src/main/assets/site/

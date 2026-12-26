@@ -5,14 +5,21 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.zip.GZIPInputStream;
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
-/** The site itself, kept on the phone so it opens without the computer. */
+/** The site itself, kept on the phone so it opens without the computer. The app brings a first copy of it. */
 final class Pages {
+  /** The copy that comes with the app, made by android/bundle.mjs. Its files have the same names and shape. */
+  interface Bundle {
+    InputStream open(String name) throws IOException;
+  }
+
   /** Headers that make Next.js answer with something else than the page */
   private static final String[] VARIANTS = {"rsc", "next-router-prefetch", "next-router-segment-prefetch"};
   private static final String[] KEPT_HEADERS = {"Content-Type", "Cache-Control", "Content-Security-Policy", "Vary"};
@@ -21,6 +28,7 @@ final class Pages {
 
   private final File folder;
   private final Computer computer;
+  private final Bundle bundle;
   private boolean isKeeping;
 
   static final class Page {
@@ -39,9 +47,10 @@ final class Pages {
     }
   }
 
-  Pages(File folder, Computer computer) {
+  Pages(File folder, Computer computer, Bundle bundle) {
     this.folder = folder;
     this.computer = computer;
+    this.bundle = bundle;
     folder.mkdirs();
   }
 
@@ -74,16 +83,24 @@ final class Pages {
   Page kept(String target, Map<String, String> headers) {
     File file = file(key(target, headers));
     try {
-      byte[] all = Files.read(file);
-      int line = 0;
-      while (all[line] != '\n') line++;
-      byte[] body = new byte[all.length - line - 1];
-      System.arraycopy(all, line + 1, body, 0, body.length);
-      file.setLastModified(System.currentTimeMillis());
-      return new Page(200, new JSONObject(new String(all, 0, line, StandardCharsets.UTF_8)), body);
+      if (file.exists()) {
+        byte[] all = Files.read(file);
+        file.setLastModified(System.currentTimeMillis());
+        return read(all);
+      }
+      try (InputStream in = bundle.open(file.getName())) {
+        return read(Files.readAll(in));
+      }
     } catch (Exception error) {
       return null; // not kept, or not readable
     }
+  }
+
+  private static Page read(byte[] all) throws JSONException {
+    int line = 0;
+    while (all[line] != '\n') line++;
+    byte[] body = Arrays.copyOfRange(all, line + 1, all.length);
+    return new Page(200, new JSONObject(new String(all, 0, line, StandardCharsets.UTF_8)), body);
   }
 
   private boolean isKept(String target) {

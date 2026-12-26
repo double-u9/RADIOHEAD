@@ -1,5 +1,5 @@
 // The Android app's own server, in front of the built site, in a real browser.
-// Run `npm run build` first. Needs Java 11 or newer, and the org.json jar in JSON_JAR.
+// Run `npm run build` and `node android/bundle.mjs` first. Needs Java 11 or newer, and the org.json jar in JSON_JAR.
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -143,7 +143,7 @@ test("an album is saved, and a song the computer lacks says so", async () => {
     "Everything in Its Right Place",
     "The National Anthem",
   ]);
-  await page.getByRole("button", { name: "Everything in Its Right Place is on the phone" }).waitFor();
+  await page.getByRole("img", { name: "Everything in Its Right Place is on the phone" }).waitFor();
   await page.getByRole("button", { name: /^Treefingers was not saved/ }).waitFor();
   await until(async () => (await state()).isReady, "the site is on the phone", 300);
 });
@@ -191,4 +191,69 @@ test("a removed song leaves the phone, and the computer is found again", async (
   assert.equal(readdirSync(join(temp, "phone/songs")).filter((file) => file.endsWith(".song")).length, 1);
   await turnOn();
   await page.getByText("Your computer is on the air").waitFor();
+});
+
+test("without a computer, the app opens the copy of the site that comes with it", async () => {
+  await turnOff();
+  rmSync(join(temp, "phone/site"), { recursive: true });
+  mkdirSync(join(temp, "phone/site"));
+  await page.goto(`${home}/__app/connect`);
+  await page.getByRole("button", { name: "Use it without a computer" }).click();
+  await page.waitForURL("**/phone");
+  await page.getByText("No computer is connected").waitFor();
+  const { isAlone, address } = await state();
+  assert.deepEqual({ isAlone, address }, { isAlone: true, address: "" });
+
+  const failed = [];
+  page.on("response", (response) => response.status() >= 400 && failed.push(response.url()));
+  await page.evaluate(() => (window.isSamePage = true));
+  for (const [name, path] of [["Albums", "/albums"], ["B-Sides", "/b-sides"], ["Mini Discs", "/minidiscs"], ["Towering Above the Rest", "/towering"]]) {
+    await page.getByRole("button", { name: "Menu" }).click();
+    await page.waitForTimeout(400);
+    await page.locator("#mobile-menu").getByRole("link", { name }).click();
+    await page.waitForURL(`**${path}`);
+    if (path === "/b-sides") await page.getByRole("button", { name: "Play Gagging Order", exact: true }).waitFor();
+    if (path === "/minidiscs") await page.getByRole("button", { name: "Play MD111", exact: true }).waitFor();
+  }
+  await page.getByText("show up once a computer that has them is connected").waitFor();
+  assert.equal(await page.evaluate(() => window.isSamePage), true);
+  await page.goto(`${home}/b-sides`);
+  await page.locator("main li img").first().evaluate((image) => image.decode());
+  // Next.js first asks for parts of pages, and takes the whole page when there are none
+  assert.deepEqual(failed.filter((url) => !/\/api\/music\/|icon\.|_rsc=|ambient/.test(url)), []);
+});
+
+test("chosen files find their songs and play", async () => {
+  await page.goto(`${home}/phone`);
+  await page.getByRole("button", { name: "Choose a folder" }).click();
+  await until(() => printed.includes("choose true"), "the phone asks for a folder");
+  const file = join(temp, "Radiohead - 08 Idioteque.flac");
+  writeFileSync(file, makeSong());
+  const chosen = [
+    { id: file, name: "Radiohead - 08 Idioteque.flac", folder: "Music", type: "audio/flac" },
+    { id: join(temp, "gone.mp3"), name: "Optimistic.mp3", folder: "Music", type: "audio/mpeg" },
+    { id: join(temp, "other.mp3"), name: "A song of somebody else.mp3", folder: "Music", type: "audio/mpeg" },
+  ];
+  app.stdin.write(`${JSON.stringify(chosen)}\n`);
+  await page.getByText("3 files, and 2 songs on the site play from them.").waitFor();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/files.png`, fullPage: true });
+
+  await page.goto(`${home}/albums/kid-a`);
+  await page.getByRole("link", { name: "4 of 10 on the phone" }).or(page.getByRole("link", { name: "3 of 10 on the phone" })).waitFor();
+  await page.getByRole("button", { name: "Play Idioteque", exact: true }).click();
+  await page.locator(PLAYER).getByText("Idioteque").first().waitFor();
+  await page.waitForFunction((p) => Number(document.querySelector(`${p} [role=slider]`)?.getAttribute("aria-valuenow")) >= 1, PLAYER);
+  await page.evaluate(() => window.RadioheadApp.control("pause"));
+});
+
+test("a song that is not on the phone opens where the band has it", async () => {
+  await page.getByRole("button", { name: "Play Treefingers", exact: true }).click();
+  const sheet = page.getByRole("dialog", { name: "Treefingers" });
+  await sheet.waitFor();
+  assert.match(await sheet.getByRole("link", { name: "Open on YouTube" }).getAttribute("href"), /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/);
+  assert.equal(await sheet.getByRole("link", { name: "Find on Spotify" }).getAttribute("href"), "https://open.spotify.com/search/Radiohead%20Treefingers");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/missing.png` });
+  assert.equal(await page.evaluate(() => window.RadioheadApp.back()), true);
+  await sheet.waitFor({ state: "detached" });
+  await page.locator(PLAYER).getByText("Idioteque").first().waitFor();
 });

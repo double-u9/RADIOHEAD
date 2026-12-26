@@ -2,11 +2,11 @@ package com.doubleu9.radiohead.core;
 
 import java.io.ByteArrayInputStream;
 import java.io.Closeable;
-import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.io.RandomAccessFile;
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -43,10 +43,19 @@ final class Response implements Closeable {
     return this;
   }
 
-  /** All of a file, or the part the player asks for with a Range header. */
-  static Response file(File file, long offset, String type, String range) throws IOException {
-    RandomAccessFile source = new RandomAccessFile(file, "r");
-    long size = source.length() - offset;
+  /** All of a file, or the part the player asks for with a Range header. Closes the file, also when it fails. */
+  static Response file(FileInputStream source, String type, String range) throws IOException {
+    try {
+      return part(source, type, range);
+    } catch (IOException error) {
+      source.close(); // such as a file from the internet, which has no parts
+      throw error;
+    }
+  }
+
+  private static Response part(FileInputStream source, String type, String range) throws IOException {
+    FileChannel place = source.getChannel();
+    long size = place.size();
     long start = 0;
     long end = size - 1;
     boolean partial = false;
@@ -64,21 +73,8 @@ final class Response implements Closeable {
       }
       partial = true;
     }
-    source.seek(offset + start);
-    InputStream body = new InputStream() {
-      @Override public int read() throws IOException {
-        return source.read();
-      }
-
-      @Override public int read(byte[] buffer, int at, int count) throws IOException {
-        return source.read(buffer, at, count);
-      }
-
-      @Override public void close() throws IOException {
-        source.close();
-      }
-    };
-    Response response = new Response(partial ? 206 : 200, type, body, end - start + 1).with("Accept-Ranges", "bytes");
+    place.position(start);
+    Response response = new Response(partial ? 206 : 200, type, source, end - start + 1).with("Accept-Ranges", "bytes");
     return partial ? response.with("Content-Range", "bytes " + start + "-" + end + "/" + size) : response;
   }
 
