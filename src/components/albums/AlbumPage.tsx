@@ -1,8 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { FOCUS_RING } from "@/components/player/controls";
+import NextStation from "@/components/albums/NextStation";
 import AlbumStrip from "@/components/tracks/AlbumStrip";
 import BackLink from "@/components/tracks/BackLink";
 import PageHero from "@/components/tracks/PageHero";
@@ -81,15 +80,7 @@ export default function AlbumPage({ album }: { album: Album }) {
         </div>
       </section>
 
-      <Link
-        href={`/albums/${next.id}`}
-        className={`group flex flex-col gap-2 border-t border-white/20 px-6 py-12 md:px-12 ${FOCUS_RING}`}
-      >
-        <span className="text-sm text-white/75">Next station, {frequencyOf(next)}.0</span>
-        <span className="text-4xl leading-none font-black tracking-[-0.04em] text-white transition-transform duration-500 ease-out group-hover:translate-x-3 md:text-7xl">
-          {next.title}
-        </span>
-      </Link>
+      <NextStation album={album} next={next} />
     </div>
   );
 }

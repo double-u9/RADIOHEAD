@@ -318,6 +318,22 @@ test("the menu shows the world of each place, and gives the page's own back", as
   await page.waitForURL("**/b-sides");
 });
 
+test("the end of an album is the world of the next one", async () => {
+  await tuneIn();
+  await open("/albums/ok-computer");
+  const mood = () => page.evaluate(() => document.documentElement.style.getPropertyValue("--mood"));
+  const own = await mood();
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  await page.waitForFunction((own) => document.documentElement.style.getPropertyValue("--mood") !== own, own);
+  const next = await mood();
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.waitForFunction((own) => document.documentElement.style.getPropertyValue("--mood") === own, own);
+  await page.getByRole("link", { name: /Next station.*Kid A/ }).focus();
+  await page.keyboard.press("Enter");
+  await page.waitForURL("**/albums/kid-a");
+  await page.waitForFunction((next) => document.documentElement.style.getPropertyValue("--mood") === next, next);
+});
+
 test("the radio tunes from the keyboard, and pausing turns it off", async () => {
   await tuneIn();
   await open("/");
