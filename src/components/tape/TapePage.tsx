@@ -198,7 +198,7 @@ export default function TapePage() {
 
         <p aria-hidden className="mx-auto mt-4 flex max-w-xl items-baseline justify-between gap-4 text-white short:max-w-sm">
           <span className="truncate text-base font-bold tracking-[-0.02em]">{head?.track.title ?? "Nothing recorded on this side"}</span>
-          <span className="text-sm text-white/75 tabular-nums">
+          <span className="shrink-0 text-sm text-white/75 tabular-nums">
             {formatTime(position)} / {formatTime(length)}
           </span>
         </p>
