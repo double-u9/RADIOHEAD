@@ -1,16 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { stat, createReadStream } from "fs";
-import { extname, join } from "path";
+import { extname } from "path";
 import { promisify } from "util";
 import { Readable } from "stream";
 import { parseByteRange } from "@/lib/byte-range";
 import { decodeSegment, resolveInside } from "@/lib/safe-path";
+import { songsDir } from "@/lib/songs";
 
 const statAsync = promisify(stat);
 
-// Collections stored in the project's songs folder; everything else is a main album
+// Collections with their own songs folder; everything else is a main album
 const LOCAL_COLLECTIONS = ["B-side", "MINI DISKS", "TOWERING ABOVE THE REST"];
-const MUSIC_BASE = process.env.MUSIC_BASE_PATH || join(process.cwd(), "songs", "MAIN ALBUMS");
+const MUSIC_BASE = process.env.MUSIC_BASE_PATH || songsDir("MAIN ALBUMS");
 
 // Only these files are served; caches and anything else in the folders stay private
 const CONTENT_TYPES: Record<string, string> = {
@@ -29,7 +30,7 @@ export async function GET(
 
   // Security: resolveInside rejects any path that leaves its own folder
   const filePath = LOCAL_COLLECTIONS.includes(collection)
-    ? resolveInside(join(process.cwd(), "songs", collection), ...rest)
+    ? resolveInside(songsDir(collection), ...rest)
     : resolveInside(MUSIC_BASE, ...decodedPath);
 
   if (!filePath) {

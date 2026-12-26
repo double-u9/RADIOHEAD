@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { readdir, stat } from "fs/promises";
 import { join } from "path";
+import { songsDir } from "@/lib/songs";
 
 export async function GET() {
-  const toweringDir = join(process.cwd(), "songs", "TOWERING ABOVE THE REST");
+  const toweringDir = songsDir("TOWERING ABOVE THE REST");
   
   try {
     const items = await readdir(toweringDir);

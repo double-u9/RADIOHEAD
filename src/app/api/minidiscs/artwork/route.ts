@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { join } from "path";
 import { readFile } from "fs/promises";
 import { existsSync } from "fs";
 import { resolveInside } from "@/lib/safe-path";
+import { songsDir } from "@/lib/songs";
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
 
   try {
     // Construct path: songs/MINI DISKS/covers/{id}.jpg
-    const coverPath = resolveInside(join(process.cwd(), "songs", "MINI DISKS", "covers"), `${id}.jpg`);
+    const coverPath = resolveInside(songsDir("MINI DISKS", "covers"), `${id}.jpg`);
     if (!coverPath) {
       return new NextResponse("Forbidden", { status: 403 });
     }

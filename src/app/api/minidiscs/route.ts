@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
-import { readdir, readFile, writeFile } from "fs/promises";
-import { join } from "path";
+import { mkdir, readdir, readFile, writeFile } from "fs/promises";
+import { dirname, join } from "path";
 import * as mm from "music-metadata";
 import { Track } from "@/types";
+import { cacheFileFor, songsDir } from "@/lib/songs";
 
 let memoryCache: Track[] | null = null;
 
@@ -11,8 +12,8 @@ export async function GET() {
     return NextResponse.json(memoryCache);
   }
 
-  const minidiscsDir = join(process.cwd(), "songs", "MINI DISKS");
-  const cacheFilePath = join(minidiscsDir, "minidiscs-cache.json");
+  const minidiscsDir = songsDir("MINI DISKS");
+  const cacheFilePath = cacheFileFor(join(minidiscsDir, "minidiscs-cache.json"));
 
   try {
     const cacheData = await readFile(cacheFilePath, "utf-8");
@@ -77,6 +78,7 @@ export async function GET() {
     memoryCache = tracks;
 
     try {
+      await mkdir(dirname(cacheFilePath), { recursive: true });
       await writeFile(cacheFilePath, JSON.stringify(tracks, null, 2), "utf-8");
     } catch (err) {
       console.error("Failed to write minidiscs cache file", err);

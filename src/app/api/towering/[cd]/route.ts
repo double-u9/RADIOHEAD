@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readdir, readFile, writeFile } from "fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "fs/promises";
 import { basename, dirname, join } from "path";
 import * as mm from "music-metadata";
 import { Track } from "@/types";
 import { decodeSegment, resolveInside } from "@/lib/safe-path";
+import { cacheFileFor, songsDir } from "@/lib/songs";
 
 const memoryCache = new Map<string, Track[]>();
 
@@ -14,7 +15,7 @@ export async function GET(
   const { cd } = await params;
 
   // Security: this route also writes a cache file, so it only accepts a direct subfolder of the collection
-  const collectionDir = join(process.cwd(), "songs", "TOWERING ABOVE THE REST");
+  const collectionDir = songsDir("TOWERING ABOVE THE REST");
   const cdDir = resolveInside(collectionDir, decodeSegment(cd));
   if (!cdDir || dirname(cdDir) !== collectionDir) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
@@ -27,7 +28,7 @@ export async function GET(
     return NextResponse.json(cached);
   }
 
-  const cacheFilePath = join(cdDir, "cd-cache.json");
+  const cacheFilePath = cacheFileFor(join(cdDir, "cd-cache.json"));
 
   try {
     const cacheData = await readFile(cacheFilePath, "utf-8");
@@ -96,6 +97,7 @@ export async function GET(
     memoryCache.set(decodedCd, tracks);
 
     try {
+      await mkdir(dirname(cacheFilePath), { recursive: true });
       await writeFile(cacheFilePath, JSON.stringify(tracks, null, 2), "utf-8");
     } catch (err) {
       console.error("Failed to write cache file for", decodedCd, err);
