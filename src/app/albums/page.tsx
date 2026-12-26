@@ -3,23 +3,25 @@
 import { useRef, useState } from "react";
 import AlbumWorld from "@/components/albums/AlbumWorld";
 import CoverWall from "@/components/albums/CoverWall";
+import SongSky from "@/components/albums/SongSky";
 import { FOCUS_RING } from "@/components/player/controls";
 import StopRail from "@/components/layout/StopRail";
 import { useStops } from "@/hooks/useStops";
 import { albums } from "@/data/albums";
 
-type View = "worlds" | "covers";
+const VIEWS = ["worlds", "covers", "songs"] as const;
+type View = (typeof VIEWS)[number];
 
 function ViewSwitch({ view, onChange }: { view: View; onChange: (view: View) => void }) {
   return (
     <div role="group" aria-label="View" className="flex rounded-full bg-black/60 p-1">
-      {(["worlds", "covers"] as const).map((option) => (
+      {VIEWS.map((option) => (
         <button
           key={option}
           type="button"
           aria-pressed={view === option}
           onClick={() => onChange(option)}
-          className={`h-11 rounded-full px-5 text-sm font-semibold capitalize transition-colors ${FOCUS_RING} ${
+          className={`h-11 rounded-full px-4 text-sm md:px-5 font-semibold capitalize transition-colors ${FOCUS_RING} ${
             view === option ? "bg-white text-black" : "text-white/80 hover:text-white"
           }`}
         >
@@ -56,15 +58,13 @@ export default function AlbumsPage() {
           view === "worlds" ? "absolute inset-x-0 top-20 md:top-24 short:top-14!" : "pt-24 pb-8 short:pt-14 short:pb-2"
         }`}
       >
-        <h1 className="text-[min(1.5rem,6vw)] font-black tracking-[-0.03em] whitespace-nowrap text-white md:text-4xl short:text-lg!">Nine albums</h1>
+        <h1 className="text-[min(1.5rem,6vw)] font-black tracking-[-0.03em] whitespace-nowrap text-white max-sm:sr-only md:text-4xl short:text-lg!">Nine albums</h1>
         <ViewSwitch view={view} onChange={setView} />
       </div>
 
-      {view === "worlds" ? (
-        <Worlds />
-      ) : (
-        <CoverWall />
-      )}
+      {view === "worlds" && <Worlds />}
+      {view === "covers" && <CoverWall />}
+      {view === "songs" && <SongSky />}
     </div>
   );
 }
