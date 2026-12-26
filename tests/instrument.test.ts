@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { bendAt, noteAt } from "@/lib/instrument";
+import { bendAt, ECHO_SECONDS, noteAt, returnsOf } from "@/lib/instrument";
 
 test("notes rise from left to right in every world, and stay on the screen", () => {
   for (const world of ["kid-a", "amnesiac", "pablo-honey", "b-sides"]) {
@@ -19,4 +19,17 @@ test("the top of the screen holds the last moment, and its echo never grows", ()
   assert.equal(top.send, 0);
   assert.ok(bendAt({ x: 0, y: 5 }).feedback < 1);
   assert.ok(bendAt({ x: 1, y: 0 }).hz < 8000);
+});
+
+test("a phrase comes back after it has ended, quieter each time, in step with the echo", () => {
+  const phrase = [0, 0.5, 3].map((at) => ({ at, hz: 220, height: 0.5 }));
+  const returns = returnsOf(phrase, 3.1);
+  assert.ok(returns.every(({ at }) => at >= 3.1));
+  const firsts = returns.filter((_, i) => i % phrase.length === 0);
+  for (let i = 0; i < firsts.length; i++) {
+    const steps = firsts[i].at / ECHO_SECONDS;
+    assert.ok(Math.abs(steps - Math.round(steps)) < 1e-6);
+    if (i) assert.ok(firsts[i].level < firsts[i - 1].level);
+  }
+  assert.deepEqual(returnsOf([], 1), []);
 });
