@@ -666,3 +666,31 @@ test("a tape is recorded, wound, turned over and given away", async () => {
   await page.reload();
   await page.getByRole("list", { name: "Side A" }).getByRole("button", { name: "Play Lucky" }).waitFor();
 });
+
+test("the foot of the home page leads to everything there is to play with", async () => {
+  await tuneIn();
+  await page.setViewportSize({ width: 412, height: 839 });
+  await open("/");
+  await page.getByRole("link", { name: /^Songs as stars/ }).press("Enter");
+  await page.waitForURL("**/albums#songs");
+  await page.getByRole("button", { name: "songs", pressed: true }).waitFor();
+  await page.goBack();
+  await page.getByRole("button", { name: /^Touch the world/ }).press("Enter");
+  await page.waitForFunction(() => document.body.classList.contains("vanished"));
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => !document.body.classList.contains("vanished"));
+});
+
+test("the song that plays goes on the tape from the player", async () => {
+  await tuneIn();
+  await open("/albums/kid-a");
+  await page.getByRole("button", { name: "Play Kid A", exact: true }).press("Enter");
+  await page.getByLabel("Open player").press("Enter");
+  const player = page.getByRole("dialog", { name: "Now playing" });
+  await player.getByRole("button", { name: "Record it on your tape" }).press("Enter");
+  await player.getByText("On side A").waitFor();
+  await player.getByRole("button", { name: "Take it off your tape" }).waitFor();
+  await page.keyboard.press("Escape");
+  await open("/tape");
+  await page.getByRole("list", { name: "Side A" }).getByRole("button", { name: "Play Kid A", exact: true }).waitFor();
+});

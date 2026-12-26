@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import AlbumWorld from "@/components/albums/AlbumWorld";
 import CoverWall from "@/components/albums/CoverWall";
 import SongSky from "@/components/albums/SongSky";
@@ -52,6 +52,14 @@ function Worlds() {
 
 export default function AlbumsPage() {
   const [view, setView] = useState<View>(lastView);
+  // A link can lead straight to one of them, such as /albums#songs
+  useEffect(() => {
+    const asked = VIEWS.find((option) => window.location.hash === `#${option}`);
+    if (!asked) return;
+    lastView = asked;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the server never sees this part of the address
+    setView(asked);
+  }, []);
   const change = (next: View) => {
     lastView = next;
     setView(next);

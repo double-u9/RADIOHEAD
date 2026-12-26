@@ -30,6 +30,7 @@ import type { SceneId } from "@/lib/world/scene";
 import { usePlayerStore, type PlayerPanel } from "@/store/player-store";
 import { useWorldStore } from "@/store/world-store";
 import type { Album, Track } from "@/types";
+import TapeButton from "@/components/tape/TapeButton";
 import TunedText from "@/components/text/TunedText";
 import { FOCUS_RING, IconButton, VolumeControl } from "./controls";
 import CoverStage from "./CoverStage";
@@ -332,6 +333,7 @@ export default function FullscreenPlayer({
               <Pointer size={20} strokeWidth={1.75} />
             </IconButton>
           )}
+          <TapeButton song={{ album, track }} />
           <IconButton
             label="Favourite"
             shortcut="F"
