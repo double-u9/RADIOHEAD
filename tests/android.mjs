@@ -23,7 +23,8 @@ async function until(check, what, tries = 60) {
     if (result) return result;
     if (tries <= 0) {
       shot("failed");
-      console.log(shell("logcat -d -t 300 *:W"));
+      console.log(await run("location.href + document.body.innerText").catch(String));
+      console.log(shell(`logcat -d -t 150 --pid=$(pidof ${APP})`));
       assert.fail(`never happened: ${what}`);
     }
     await wait(500);

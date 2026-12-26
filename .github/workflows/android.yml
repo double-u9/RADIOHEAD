@@ -60,6 +60,12 @@ jobs:
           name: radiohead-unsigned
           path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+      # Small enough for the log, from where it is signed. The key is not on GitHub.
+      - name: Print the unsigned app
+        run: |
+          sha256sum app/build/outputs/apk/release/*.apk
+          echo "APK $(base64 -w0 app/build/outputs/apk/release/*.apk)"
+        working-directory: android
       - name: Let the emulator use the processor
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -74,6 +80,11 @@ jobs:
           profile: pixel_7
           disable-animations: true
           script: node --test tests/android.mjs
+      - name: Print the screenshots
+        if: always()
+        run: |
+          sudo apt-get install -y -q imagemagick > /dev/null
+          echo "SHOTS $(montage /tmp/shots/*.png -geometry 360x+8+8 -tile x1 -quality 70 jpg:- | base64 -w0)"
       - uses: actions/upload-artifact@v5
         if: always()
         with:
