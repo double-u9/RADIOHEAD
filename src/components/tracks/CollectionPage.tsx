@@ -1,15 +1,20 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { Search, Shuffle, X } from "lucide-react";
 import { FOCUS_RING, IconButton } from "@/components/player/controls";
+<<<<<<< HEAD
 import { SaveAlbumButton } from "@/components/phone/SaveButtons";
+=======
+import TunedText from "@/components/text/TunedText";
+>>>>>>> origin/main
 import { DisappearButton } from "@/components/world/Vanish";
 import type { CollectionInfo } from "@/data/collections";
 import { useCollection } from "@/hooks/useCollection";
 import { usePlayerStore } from "@/store/player-store";
 import { usePageWorld } from "@/store/world-store";
 import type { Track } from "@/types";
+import LetterRail from "./LetterRail";
 import PageHero from "./PageHero";
 import PlayButton from "./PlayButton";
 import TrackList from "./TrackList";
@@ -33,6 +38,7 @@ export default function CollectionPage({ url, album: info, world, title, intro, 
   usePageWorld(world);
   const { items, loading, failed } = useCollection<Track>(url);
   const [search, setSearch] = useState("");
+  const listRef = useRef<HTMLDivElement>(null);
   const album = useMemo(() => ({ ...info, tracks: items, trackCount: items.length }), [info, items]);
 
   const words = search.trim().toLowerCase();
@@ -83,13 +89,16 @@ export default function CollectionPage({ url, album: info, world, title, intro, 
             )}
           </div>
         )}
-        {loading && <p className="py-16 text-white/75">Reading the tapes…</p>}
+        {loading && <p className="py-16 text-white/75"><TunedText text="Reading the tapes…" isOn /></p>}
         {failed && <p className="py-16 text-white/75">This list could not be loaded. Reload the page to try again.</p>}
         {!loading && !failed && !items.length && (
           <p className="py-16 text-white/75">There are no audio files in this folder yet.</p>
         )}
         {words && !found.length && <p className="py-10 text-white/75">No song is called “{search.trim()}”.</p>}
-        <TrackList album={album} tracks={found} covers={covers} />
+        <div ref={listRef}>
+          <TrackList album={album} tracks={found} covers={covers} />
+        </div>
+        {found.length >= SEARCH_FROM && <LetterRail tracks={found} listRef={listRef} />}
       </section>
     </div>
   );

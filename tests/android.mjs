@@ -71,6 +71,14 @@ function run(expression) {
 }
 const click = (selector) =>
   until(() => run(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); e?.click(); return !!e; })()`), selector);
+/** The buttons are on the page before they work. Once the world is drawn, they do. */
+async function go(path) {
+  await run(`sessionStorage.setItem("hasEnteredSite", "true"); window.isLeft = true; location.href = "${path}"`);
+  await until(
+    () => run('!window.isLeft && (document.querySelector("canvas")?.width ?? 300) !== 300'),
+    `${path} is drawn`
+  );
+}
 const state = () => run('fetch("/__app/state").then((r) => r.json())');
 const place = () => run(`Number(document.querySelector('section[aria-label="Music player"] [role=slider]')?.getAttribute("aria-valuenow"))`);
 const session = () => shell("dumpsys media_session").split(APP).slice(1).join(APP);
@@ -111,7 +119,7 @@ test("it connects to the computer", async () => {
 });
 
 test("a song plays on with the app out of sight, and the notification controls it", async () => {
-  await run('sessionStorage.setItem("hasEnteredSite", "true"); location.href = "/albums/kid-a"');
+  await go("/albums/kid-a");
   await click('[aria-label="Play Everything in Its Right Place"]');
   await until(async () => (await place()) >= 2, "the song plays");
   shot("3-playing");
@@ -162,8 +170,7 @@ test("a saved song plays after a restart with the computer off", async () => {
   await open();
   await until(() => run('!!document.querySelector("canvas")'), "the site opens from the phone");
   await until(async () => !(await state()).isHere, "it knows that the computer is off");
-  await run('sessionStorage.setItem("hasEnteredSite", "true"); location.href = "/albums/kid-a"');
-  await wait(3000);
+  await go("/albums/kid-a");
   await click('[aria-label="Play Everything in Its Right Place"]');
   const from = await place();
   await until(async () => (await place()) > from + 2, "the saved song plays");
