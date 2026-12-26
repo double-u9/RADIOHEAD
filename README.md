@@ -142,7 +142,7 @@ The same site as an app, for Android 10 and newer. It plays with the screen off,
 
 **Install:** download `radiohead.apk` from [Releases](https://github.com/double-u9/radiohead/releases/latest), or from **Get the Android app** in the site's menu. Open it on the phone, and allow your browser to install apps when Android asks.
 
-**Connect:** the songs stay on the computer that runs the site.
+**Connect:** the app needs a computer that runs this site and holds [your own copies of the songs](#add-your-own-music). The songs stay there.
 
 1. Set the site up on the computer. On Windows, `scripts/windows/setup.ps1` puts it at a private [Tailscale](https://tailscale.com) address and prints that address.
 2. Turn Tailscale on, on the phone, with the same account.
