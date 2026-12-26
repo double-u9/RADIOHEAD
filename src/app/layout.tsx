@@ -39,7 +39,7 @@ export default function RootLayout({
         <CustomCursor />
         <GrainOverlay />
         <Header />
-        <main className="relative z-10">{children}</main>
+        <main className="relative">{children}</main>
         <FloatingPlayer />
         <Search />
         <Vanish />

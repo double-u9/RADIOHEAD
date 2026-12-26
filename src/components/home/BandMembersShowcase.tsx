@@ -132,7 +132,7 @@ export default function BandMembersShowcase() {
   const member = members[index];
   // A finger that rests on someone turns them back into light
   const isHeld = useHold(ref, isHere && isLit);
-  const isPhoto = useLight({ id: member.id, world: member.world, light: 0.42, isHere, isLit, isHeld });
+  const isPhoto = useLight({ id: member.id, world: member.world, light: 0.42, lingers: 750, isHere, isLit, isHeld });
   if (isHeld && !hasHeld) setHasHeld(true);
   const entrance: Entrance = { direction, isLit };
 

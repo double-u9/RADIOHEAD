@@ -148,6 +148,33 @@ test("a phone has a search button on every page but the opening screen", async (
   await page.getByRole("dialog", { name: "Search" }).waitFor({ state: "detached" });
 });
 
+test("the story is written part by part, and hands over to the band", async () => {
+  await tuneIn();
+  await open("/");
+  const current = (section, name) =>
+    page.locator(`section[aria-label="${section}"] nav [aria-current="true"][aria-label="${name}"]`).waitFor();
+  const story = page.getByRole("region", { name: "The story" });
+  const settled = () => page.waitForTimeout(900);
+  await story.evaluate((section) => window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY));
+  await page.waitForFunction(() => document.querySelector('[aria-label="The story"]').style.touchAction === "pinch-zoom");
+  await settled();
+  for (const name of ["1991", "RADIOHEAD", "Creep"]) {
+    await page.keyboard.press("PageDown");
+    await current("The story", name);
+    await settled();
+  }
+  // The light has become type
+  await story.locator(".story-type", { hasText: "Creep" }).waitFor();
+  await story.getByRole("button", { name: "avant-garde" }).click();
+  await settled();
+  await page.keyboard.press("PageDown");
+  await page.waitForFunction(() => document.querySelector('[aria-label="The band"]').style.touchAction === "pinch-zoom");
+  await settled();
+  await page.keyboard.press("PageUp");
+  await page.waitForFunction(() => document.querySelector('[aria-label="The story"]').style.touchAction === "pinch-zoom");
+  await current("The story", "avant-garde");
+});
+
 test("the band arrives one member at a time, by wheel, by key and by finger", async () => {
   await tuneIn();
   await open("/");

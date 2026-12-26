@@ -30,7 +30,7 @@ export default function LostSignal({ frequency, title, children, action }: LostS
   }, [reducedMotion]);
 
   return (
-    <section className="has-player relative flex min-h-svh flex-col justify-end px-6 pt-28 pb-24 md:px-12 short:pt-16 short:pb-8">
+    <section className="has-player relative isolate flex min-h-svh flex-col justify-end px-6 pt-28 pb-24 md:px-12 short:pt-16 short:pb-8">
       <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-gradient-to-t from-black via-black/75 to-transparent" />
       <p aria-hidden className="text-[clamp(4.5rem,23vw,12rem)] leading-[0.8] font-black tracking-[-0.06em] text-white tabular-nums short:text-7xl">
         {frequency}

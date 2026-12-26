@@ -56,6 +56,8 @@ export default function BandHistory() {
     id: idOf(beat),
     world: beat.world,
     light: 0.6,
+    // White type on white light is black, so it has to go at once
+    lingers: 80,
     isHere,
     isLit,
     isHeld: isHeld && !beat.stays,
@@ -83,7 +85,8 @@ export default function BandHistory() {
       className="relative select-none"
       style={{ height: `${STORY.length * 100}svh` }}
     >
-      <div ref={stageRef} className="sticky top-0 h-dvh w-full overflow-hidden">
+      {/* The letters are the negative of the world that moves behind them */}
+      <div ref={stageRef} className="sticky top-0 h-dvh w-full overflow-hidden mix-blend-difference">
         {STORY.map((beat, i) => {
           const isOn = isHere && i === index;
           const { word, ems, before, after } = beat;
@@ -95,13 +98,13 @@ export default function BandHistory() {
               }`}
             >
               {before && (
-                <p className="max-w-[18ch] text-2xl leading-tight font-semibold tracking-[-0.02em] text-white md:max-w-none md:text-4xl short:max-w-none short:text-xl">
+                <p className="max-w-[18ch] text-2xl text-balance leading-tight font-semibold tracking-[-0.02em] text-white md:max-w-none md:text-4xl short:max-w-none short:text-xl">
                   <TunedText text={before} isOn={isOn} delay={150} />
                 </p>
               )}
               <p
                 data-word
-                className={`scan leading-[0.84] font-black tracking-[-0.055em] whitespace-nowrap text-white ${
+                className={`scan -mb-[0.2em] pb-[0.2em] leading-[0.84] font-black tracking-[-0.055em] whitespace-nowrap text-white ${
                   isOn && isType ? "story-type" : "opacity-0"
                 }`}
                 style={{ fontSize: `min(${(84 / ems).toFixed(1)}vw, ${word.length > 1 ? 34 : 52}svh)` }}
