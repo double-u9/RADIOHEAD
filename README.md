@@ -96,16 +96,14 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Radi
 
 ### Install and run
 
-The repository is large: expect a download of about 2 GB. This command skips a further 3.9 GB of Git LFS files:
+The repository comes without music. `--depth 1` leaves out its large history:
 
 ```bash
-GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/double-u9/radiohead.git
+git clone --depth 1 https://github.com/double-u9/radiohead.git
 cd radiohead
 npm install
 npm run dev
 ```
-
-On Windows PowerShell, run `$env:GIT_LFS_SKIP_SMUDGE=1` first, then the `git clone` command on its own.
 
 Open http://localhost:3000. The pages, artwork and album notes work without any album audio. A track plays only if its audio file is present.
 
@@ -118,7 +116,9 @@ npm run start
 
 ### Add your own music
 
-Use copies that you own, such as files you bought or ripped from your own CDs. This project does not provide download links.
+Use copies that you own, such as files you bought or ripped from your own CDs. This project does not provide them.
+
+Keep them in a folder outside the project, laid out like `songs/`, and put its path in `.env.local` as [`SONGS_PATH`](#configuration). They also work inside `songs/`, where Git ignores them.
 
 | Collection | Folder | Format | How files are found |
 |---|---|---|---|
@@ -257,7 +257,7 @@ It also needs a normal Node.js server with access to the `songs/` folder, so ser
 
 ## Troubleshooting
 
-- **A track does not play:** check that its audio file exists and its name matches. A FLAC file of around 130 bytes is a Git LFS pointer, not real audio.
+- **A track does not play:** check that its audio file exists and its name matches.
 - **New files do not appear:** see the cache notes in [Add your own music](#add-your-own-music).
 - **No sound or a still spectrum:** browsers block audio until you click. Click the enter screen or a play button.
 
