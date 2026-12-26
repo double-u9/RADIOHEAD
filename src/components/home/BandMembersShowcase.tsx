@@ -5,7 +5,7 @@ import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
 import { ChevronDown, Play } from "lucide-react";
 import { Rock_Salt } from "next/font/google";
-import TunedText from "@/components/home/TunedText";
+import TunedText from "@/components/text/TunedText";
 import LiveVideo from "@/components/home/LiveVideo";
 import StopRail from "@/components/layout/StopRail";
 import { FOCUS_RING } from "@/components/player/controls";

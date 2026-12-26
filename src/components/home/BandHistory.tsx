@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
 import StopRail from "@/components/layout/StopRail";
-import TunedText from "@/components/home/TunedText";
+import TunedText from "@/components/text/TunedText";
 import { useHold } from "@/hooks/useHold";
 import { useLight } from "@/hooks/useLight";
 import { useStops } from "@/hooks/useStops";

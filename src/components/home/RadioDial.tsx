@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useReducedMotion } from "framer-motion";
 import { Power } from "lucide-react";
 import { FOCUS_RING } from "@/components/player/controls";
+import TunedText from "@/components/text/TunedText";
 import { audioEngine } from "@/lib/audio-engine";
 import { FM_END_MHZ, MAX_MHZ, MIN_MHZ, receive, STATIONS } from "@/lib/radio";
 import { getAlbumWorld } from "@/lib/player-media";
@@ -173,7 +174,7 @@ export default function RadioDial() {
           Turn the dial
         </h2>
         <p className="mt-2 max-w-[42ch] text-sm leading-relaxed text-white/75 md:text-base short:hidden">
-          Every album broadcasts on its year. FM ends at 108, so the last two are past the end of the band.
+          <TunedText text="Every album broadcasts on its year. FM ends at 108, so the last two are past the end of the band." />
         </p>
       </div>
 

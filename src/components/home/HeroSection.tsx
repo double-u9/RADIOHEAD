@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
+import TunedText from "@/components/text/TunedText";
 import { useMiddle, useWorldStore } from "@/store/world-store";
 
 /** The name itself is written by the particles behind the page. */
@@ -37,7 +38,7 @@ export default function HeroSection() {
         className="flex flex-col items-center gap-6 px-6 pb-24 text-center short:pb-14!"
       >
         <p className="max-w-[24ch] text-lg leading-snug font-medium text-balance text-white md:max-w-none md:text-xl">
-          Nine albums, 1993 to 2016. Each one is a world, and a station.
+          <TunedText text="Nine albums, 1993 to 2016. Each one is a world, and a station." isOn={entered && inView} delay={1700} />
         </p>
         <span aria-hidden className="h-12 w-px animate-pulse short:hidden bg-gradient-to-b from-white to-transparent" />
       </motion.div>

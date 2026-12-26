@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { FOCUS_RING } from "@/components/player/controls";
+import TunedText from "@/components/text/TunedText";
 import PlayButton from "@/components/tracks/PlayButton";
 import { getAlbumWorld } from "@/lib/player-media";
 import { useMiddle, useWorldStore } from "@/store/world-store";
@@ -33,7 +34,7 @@ export default function AlbumWorld({ album }: { album: Album }) {
             className="max-w-[11ch] leading-[0.88] font-black tracking-[-0.045em] text-balance text-white transition-transform duration-700 ease-out group-hover:translate-x-2"
             style={{ fontSize: `clamp(3rem, min(${album.title.length > 14 ? 11.5 : 14}vw, 26svh), 10rem)` }}
           >
-            {album.title}
+            <TunedText text={album.title} />
           </h2>
         </Link>
         <div className="flex shrink-0 items-end gap-5">

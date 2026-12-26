@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import TunedText from "@/components/text/TunedText";
 import { FOCUS_RING } from "@/components/player/controls";
 import { usePlayerStore } from "@/store/player-store";
 import { useWorldStore } from "@/store/world-store";
@@ -91,7 +92,7 @@ export default function EnterOverlay() {
               className="absolute inset-0 flex flex-col items-center justify-center gap-5 text-white outline-none focus-visible:underline"
             >
               <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-red-600" />
-              <span className="text-3xl font-black tracking-[-0.03em] md:text-5xl">Tap to tune in</span>
+              <span className="text-3xl font-black tracking-[-0.03em] md:text-5xl"><TunedText text="Tap to tune in" isOn /></span>
             </button>
             <button
               type="button"

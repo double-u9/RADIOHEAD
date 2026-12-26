@@ -3,6 +3,7 @@
 import { useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { useReducedMotion } from "framer-motion";
+import TunedText from "@/components/text/TunedText";
 import { FOCUS_RING } from "@/components/player/controls";
 import { useWorldStore } from "@/store/world-store";
 
@@ -36,7 +37,7 @@ export default function LostSignal({ frequency, title, children, action }: LostS
         {frequency}
         <span className="ml-2 text-base font-medium tracking-normal text-white/75">MHz</span>
       </p>
-      <h1 className="mt-6 text-2xl font-bold tracking-[-0.02em] text-white md:text-3xl short:mt-4">{title}</h1>
+      <h1 className="mt-6 text-2xl font-bold tracking-[-0.02em] text-white md:text-3xl short:mt-4"><TunedText text={title} /></h1>
       <p className="mt-2 max-w-[44ch] text-base leading-relaxed text-white/80">{children}</p>
       <div className="mt-7 flex flex-wrap items-center gap-3 short:mt-4">
         {action}
