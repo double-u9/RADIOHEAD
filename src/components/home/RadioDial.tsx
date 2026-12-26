@@ -22,6 +22,7 @@ const STEP_MS = 700;
 /** How long the radio stays on a station when it drifts, and how long it takes to the next one */
 const STAY_MS = 45_000;
 const SWEEP_MS = 3200;
+const LOOK_MS = 800;
 const START_STATION = STATIONS.findIndex(({ album }) => album.id === "ok-computer");
 
 const toPercent = (mhz: number) => `${((mhz - MIN_MHZ) / SPAN) * 100}%`;
@@ -171,8 +172,8 @@ export default function RadioDial() {
       timer = setTimeout(sweep, ms);
     };
     const sweep = () => {
-      // The page is somewhere else, and its music should stay
-      if (!inView.current) return wait(STAY_MS);
+      // While the page is somewhere else, its music stays. The needle leaves once the dial is back.
+      if (!inView.current) return wait(LOOK_MS);
       if (!ahead.current.length) ahead.current = STATIONS.map((_, i) => i).sort(() => Math.random() - 0.5);
       const here = receive(mhz.current).index;
       const next = ahead.current.pop()!;

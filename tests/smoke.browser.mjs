@@ -424,7 +424,9 @@ test("the radio drifts to another station by itself, and a pause ends it", async
   await page.getByRole("button", { name: "Let it drift" }).evaluate((button) => button.focus({ preventScroll: true }));
   await page.keyboard.press("Enter");
   await page.getByRole("button", { name: "Radio is on" }).waitFor();
-  await page.waitForTimeout(4500);
+  // The needle has left, and stands on another station
+  await visible(".dial.dragging");
+  await visible(".dial:not(.dragging)");
   const station = await page.locator(".dial").getAttribute("aria-valuetext");
   assert.doesNotMatch(station, /OK Computer/);
   await page.locator(PLAYER).getByText(station.split(", ")[1]).first().waitFor();
