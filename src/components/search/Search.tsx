@@ -24,6 +24,7 @@ const PAGES = [
   { href: "/b-sides", world: "b-sides", title: "B-Sides", detail: "Collection" },
   { href: "/minidiscs", world: "minidiscs", title: "Mini Discs", detail: "Collection" },
   { href: "/towering", world: "towering", title: "Towering Above the Rest", detail: "Collection" },
+  { href: "/tape", world: "moon-shaped-pool", title: "Your Tape", detail: "Mixtape" },
   { href: "/signal", world: "signal", title: "Name the song", detail: "Game" },
 ];
 

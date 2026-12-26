@@ -619,3 +619,50 @@ test("a song comes out of the static and is named, and nothing tells it before",
   await page.getByRole("heading", { name: `${total} of 500 points` }).waitFor();
   assert.equal(await page.evaluate(() => Number(localStorage.getItem("radiohead-signal-best"))), total);
 });
+
+test("a tape is recorded, wound, turned over and given away", async () => {
+  await tuneIn();
+  await page.setViewportSize({ width: 412, height: 839 });
+  await open("/tape");
+  await page.getByLabel("Name of the tape").fill("For you");
+  const shelf = page.getByRole("list", { name: "OK Computer" });
+  await shelf.getByRole("button", { name: /^Airbag/ }).press("Enter");
+  await shelf.getByRole("button", { name: /^Lucky/ }).press("Enter");
+  await page.getByRole("button", { name: "Turn over" }).press("Enter");
+  await page.getByRole("heading", { name: "Record on side B" }).waitFor();
+  await shelf.getByRole("button", { name: /^Karma Police/ }).press("Enter");
+  await page.getByRole("button", { name: "Turn over" }).press("Enter");
+  assert.equal(await page.getByRole("list", { name: "Side A" }).getByRole("button", { name: /^Play/ }).count(), 2);
+
+  // Half a turn of the right reel, by hand
+  const reel = page.getByRole("slider", { name: "Wind the tape" });
+  await reel.scrollIntoViewIfNeeded();
+  const box = await reel.boundingBox();
+  const [x, y] = [box.x + box.width * 0.767, box.y + box.height / 2];
+  await page.mouse.move(x, y - 30);
+  await page.mouse.down();
+  await page.mouse.move(x + 30, y, { steps: 4 });
+  await page.mouse.move(x, y + 30, { steps: 4 });
+  await page.mouse.up();
+  const wound = Number(await reel.getAttribute("aria-valuenow"));
+  assert.ok(Math.abs(wound - 10) <= 1, `wound to ${wound}`);
+
+  await page.getByRole("button", { name: "Play side A" }).press("Enter");
+  await page.locator(PLAYER).getByText("Airbag", { exact: true }).first().waitFor();
+
+  // Without a safe address or a share sheet, the link stands there to be copied
+  await page.getByRole("button", { name: "Give it to somebody" }).press("Enter");
+  const link = await page.getByLabel(/All the songs are in it/).inputValue();
+  assert.match(link, /\/tape#For%20you\/.{4}\/..$/);
+
+  // Somebody else opens it, and it is theirs once they keep it
+  await page.evaluate(() => localStorage.clear());
+  await open("/");
+  await page.goto(link);
+  await page.getByRole("heading", { name: "A tape for you" }).waitFor();
+  await page.getByRole("button", { name: "Keep it", exact: true }).press("Enter");
+  await page.getByRole("heading", { name: "Your tape" }).waitFor();
+  assert.equal(await page.getByLabel("Name of the tape").inputValue(), "For you");
+  await page.reload();
+  await page.getByRole("list", { name: "Side A" }).getByRole("button", { name: "Play Lucky" }).waitFor();
+});
