@@ -42,7 +42,7 @@ function Door({ href, label, note, world }: Archive) {
     <li ref={ref}>
       <Link
         href={href}
-        className={`group flex min-h-[72svh] items-end justify-between gap-6 px-6 md:px-12 short:min-h-[80svh] ${FOCUS_RING}`}
+        className={`group flex min-h-[72svh] items-end justify-between gap-6 px-6 pb-12 short:pb-22 md:px-12 short:min-h-[80svh] ${FOCUS_RING}`}
       >
         <span
           className={`flex flex-col gap-3 transition-opacity duration-500 focus-within:opacity-100 ${isHere ? "" : "opacity-30"}`}

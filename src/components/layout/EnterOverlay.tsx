@@ -157,7 +157,7 @@ export default function EnterOverlay() {
             <button
               type="button"
               onClick={() => enter(true)}
-              className={`absolute inset-0 flex flex-col items-center justify-center gap-5 text-white outline-none transition-opacity focus-visible:underline ${
+              className={`absolute inset-0 flex flex-col items-center justify-center gap-5 text-white outline-none short:pb-28 transition-opacity focus-visible:underline ${
                 tuning ? "opacity-0" : ""
               }`}
             >

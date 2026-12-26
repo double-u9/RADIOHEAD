@@ -31,7 +31,7 @@ export default function AlbumWorld({ album, isFirst }: { album: Album; isFirst: 
         <Link href={`/albums/${album.id}`} className={`group flex min-w-0 flex-col gap-3 ${FOCUS_RING}`}>
           <span className="text-lg font-medium text-white/85 tabular-nums">{album.year}</span>
           <h2
-            className="max-w-[11ch] leading-[0.88] font-black tracking-[-0.045em] text-balance text-white transition-transform duration-700 ease-out group-hover:translate-x-2"
+            className="max-w-[11ch] short:max-w-none leading-[0.88] font-black tracking-[-0.045em] text-balance text-white transition-transform duration-700 ease-out group-hover:translate-x-2"
             style={{ fontSize: `clamp(3rem, min(${album.title.length > 14 ? 11.5 : 14}vw, 26svh), 10rem)` }}
           >
             <TunedText text={album.title} />
