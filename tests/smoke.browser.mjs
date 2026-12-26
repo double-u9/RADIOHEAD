@@ -270,7 +270,7 @@ test("the menu shows the world of each place, and gives the page's own back", as
   // A thumb that slides from one place to another goes where it lets go
   await page.getByRole("button", { name: "Menu" }).click();
   const middle = async (name) => {
-    const { x, y, width, height } = await page.getByRole("link", { name }).boundingBox();
+    const { x, y, width, height } = await page.locator("#mobile-menu").getByRole("link", { name }).boundingBox();
     return [x + width / 4, y + height / 2];
   };
   await page.waitForTimeout(500);
