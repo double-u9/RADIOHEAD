@@ -219,7 +219,7 @@ export default function EnterOverlay() {
           aria-pressed={isPlaying}
           onClick={() => (isPlaying ? audioRef.current?.pause() : playAmbience())}
           className={`fixed left-4 z-40 flex min-h-11 items-center gap-2 px-2 text-xs text-white/65 transition-colors hover:text-white md:left-10 ${
-            hasTrack ? "bottom-24" : "bottom-4"
+            hasTrack ? "bottom-24 md:right-10 md:left-auto short:right-20" : "bottom-4"
           } ${FOCUS_RING}`}
         >
           <span className={`h-1.5 w-1.5 rounded-full ${isPlaying ? "animate-pulse bg-red-600" : "bg-white/40"}`} />
