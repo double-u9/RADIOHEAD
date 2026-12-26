@@ -1,10 +1,20 @@
+import { members } from "@/data/members";
 import { FrameKeeper } from "@/lib/frame-keeper";
 import { buildFormation, type WorldId } from "./formations";
+import { loadFigure } from "./figure";
+import { buildPortrait, memberOf, PORTRAIT } from "./portraits";
 import { POINT_FRAG, POINT_VERT } from "./shaders";
 import { SongShape } from "./song-shape";
 import { actOf, loadPalette, WORLDS, type Motion } from "./worlds";
 
+/** A world of its own, or the id of a member of the band */
+export type SceneId = WorldId | (string & {});
+
+const lookOf = (id: SceneId | null) => (id && memberOf(id) ? PORTRAIT : WORLDS[(id ?? "static") as WorldId]);
+
 const MORPH_SECONDS = 1.9;
+/** A person arrives faster than a world */
+const PORTRAIT_SECONDS = 1.15;
 /** Tangent of half the field of view */
 const LENS = 0.55;
 const FULL_RATE = 60;
@@ -75,7 +85,7 @@ export class WorldScene {
 
   private from: Model;
   private to: Model;
-  private world: WorldId | null = null;
+  private world: SceneId | null = null;
   /** The shape on screen, and the last one asked for. See shapeOf. */
   private shape: string | null = null;
   private wanted: string | null = null;
@@ -87,6 +97,8 @@ export class WorldScene {
   private flowAt = 0;
   private turn = 0;
   private wander = 0;
+  /** 0 while the camera has to look straight ahead */
+  private free = 1;
   /** Starts as static, and tunes in once there is something to show */
   private scatter = 1;
   private light = 0;
@@ -188,7 +200,7 @@ export class WorldScene {
   }
 
   /** Turn into another world. The last one asked for wins. */
-  async show(id: WorldId) {
+  async show(id: SceneId) {
     this.aspect = this.canvas.clientWidth / Math.max(1, this.canvas.clientHeight);
     const shape = this.shapeOf(id);
     this.wanted = shape;
@@ -203,10 +215,13 @@ export class WorldScene {
     this.shape = shape;
     this.morph = first ? 1 : 0;
     this.bindModels();
+    // The next swipe should find the next person ready
+    const place = members.findIndex((member) => member.id === id);
+    if (place >= 0) [members[place].world, members[place + 1]?.id, members[place - 1]?.id].forEach((next) => next && this.preload(next));
   }
 
   /** Prepare a world ahead of time, so turning into it does not stutter. */
-  preload(id: WorldId) {
+  preload(id: SceneId) {
     void this.load(id);
   }
 
@@ -239,7 +254,7 @@ export class WorldScene {
   }
 
   private framing() {
-    const { camera } = WORLDS[this.world ?? "static"];
+    const { camera } = lookOf(this.world);
     const distance = Math.max(camera.distance, camera.fit / (LENS * Math.min(this.aspect, 1.6)));
     return { ...camera, distance };
   }
@@ -251,8 +266,10 @@ export class WorldScene {
 
   private update(dt: number) {
     const { input } = this;
+    const world = lookOf(this.world);
+    const isFront = world.front === true;
     this.time += dt;
-    this.morph = Math.min(1, this.morph + dt / MORPH_SECONDS);
+    this.morph = Math.min(1, this.morph + dt / (isFront ? PORTRAIT_SECONDS : MORPH_SECONDS));
 
     const lost = this.world ? 1 - input.signal : 1;
     this.scatter = ease(this.scatter, lost, lost > this.scatter ? 7 : 2.4, dt);
@@ -265,9 +282,9 @@ export class WorldScene {
 
     const target = this.framing();
     for (const key of ["yaw", "pitch", "distance", "y"] as const) {
-      this.camera[key] = ease(this.camera[key], target[key], 1.7, dt);
+      this.camera[key] = ease(this.camera[key], target[key], isFront ? 7 : 1.7, dt);
     }
-    const world = WORLDS[this.world ?? "static"];
+    this.free = ease(this.free, isFront ? 0 : 1, isFront ? 7 : 1.2, dt);
     this.brightness = ease(this.brightness, world.light, 2, dt);
     for (const key of ["wave", "breathe", "sway", "spin"] as const) {
       this.motion[key] = ease(this.motion[key], world.motion[key], 2, dt);
@@ -279,7 +296,7 @@ export class WorldScene {
     if (world.motion.spin) this.turn += this.motion.spin * dt;
     else this.turn = ease(this.turn, Math.round(this.turn / (Math.PI * 2)) * Math.PI * 2, 1.7, dt);
     // One world leaves the stage before the next one starts its own act
-    const act = actOf(this.world ?? "static");
+    const act = actOf((this.world ?? "static") as WorldId);
     this.act.weight = ease(this.act.weight, act === this.act.id ? 1 : 0, act === this.act.id ? 1.2 : 5, dt);
     if (act !== this.act.id && this.act.weight < 0.02) this.act = { id: act, weight: 0 };
     this.wander = ease(this.wander, input.roaming ? 1 : 0, 0.6, dt);
@@ -338,10 +355,11 @@ export class WorldScene {
 
     const lean = this.touch * 0.12;
     const yaw =
-      camera.yaw + this.turn + this.scroll * 0.00022 + this.pointer.x * lean +
-      Math.sin(this.time * 0.11) * 0.07 + Math.sin(this.time * 0.07) * this.wander * 0.7;
+      camera.yaw + this.pointer.x * lean +
+      this.free * (this.turn + this.scroll * 0.00022 + Math.sin(this.time * 0.11) * 0.07) +
+      Math.sin(this.time * 0.07) * this.wander * 0.7;
     const pitch =
-      camera.pitch + Math.sin(this.time * 0.09) * 0.03 - this.pointer.y * lean * 0.5 +
+      camera.pitch + this.free * Math.sin(this.time * 0.09) * 0.03 - this.pointer.y * lean * 0.5 +
       Math.sin(this.time * 0.05) * this.wander * 0.12;
     // Fewer particles have to shine brighter to give the same picture
     const density = Math.pow(42000 / count, 0.55);
@@ -391,12 +409,13 @@ export class WorldScene {
 
   // ─── GPU resources ─────────────────────────────────────────
 
-  /** The name is set in one line or two, so it has a shape for each way the screen turns. */
-  private shapeOf(id: WorldId) {
+  /** What is measured against the screen has a shape for each size of it. */
+  private shapeOf(id: SceneId) {
+    if (memberOf(id)) return `${id} ${this.canvas.clientWidth}x${this.canvas.clientHeight}`;
     return id === "signal" && this.aspect < 0.8 ? "signal-tall" : id;
   }
 
-  private load(id: WorldId): Promise<Model> {
+  private load(id: SceneId): Promise<Model> {
     const shape = this.shapeOf(id);
     let model = this.models.get(shape);
     if (!model) {
@@ -406,14 +425,19 @@ export class WorldScene {
     return model;
   }
 
-  private async build(id: WorldId, aspect: number): Promise<Model> {
-    const [palette] = await Promise.all([
-      loadPalette(id),
+  private async build(id: SceneId, aspect: number): Promise<Model> {
+    const member = memberOf(id);
+    const stage = { width: this.canvas.clientWidth, height: this.canvas.clientHeight };
+    const [palette, figure] = await Promise.all([
+      loadPalette(member?.world ?? (id as WorldId)),
+      member ? loadFigure(member.image).catch(() => null) : null,
       // The name is drawn with the site's own font
       id === "signal" ? document.fonts?.load("900 100px Inter", "RADIOHEAD").catch(() => null) : null,
     ]);
     if (this.disposed) return this.baked;
-    const { points, tones } = buildFormation(id, this.count, aspect);
+    const { points, tones } = figure
+      ? buildPortrait(figure, stage, this.count, LENS)
+      : buildFormation(member?.world ?? (id as WorldId), this.count, aspect);
     const tints = new Uint8Array(this.count * 4);
     for (let i = 0; i < this.count; i++) {
       const color = palette[Math.min(palette.length - 1, Math.max(0, Math.floor(tones[i] * palette.length)))];

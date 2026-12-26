@@ -2,10 +2,11 @@
 
 import { useEffect, type RefObject } from "react";
 import { create } from "zustand";
-import { isWorldId, type WorldId } from "@/lib/world/formations";
+import { isWorldId } from "@/lib/world/formations";
+import type { SceneId } from "@/lib/world/scene";
 
 interface WorldState {
-  id: WorldId;
+  id: SceneId;
   /** 1 is a clear picture, 0 is static */
   signal: number;
   /** Brightness behind the page, 0..1 */
@@ -18,9 +19,11 @@ interface WorldState {
   vanished: boolean;
   /** The visitor passed the opening screen */
   entered: boolean;
+  /** A film is on, and everything else is silent */
+  watching: boolean;
   /** WebGL is missing, so nothing is drawn behind the page */
   unavailable: boolean;
-  show: (id: WorldId, options?: Partial<Pick<WorldState, "light" | "fades" | "signal" | "aside">>) => void;
+  show: (id: SceneId, options?: Partial<Pick<WorldState, "light" | "fades" | "signal" | "aside">>) => void;
   setSignal: (signal: number) => void;
   setVanished: (vanished: boolean) => void;
 }
@@ -33,6 +36,7 @@ export const useWorldStore = create<WorldState>((set) => ({
   aside: false,
   vanished: false,
   entered: false,
+  watching: false,
   unavailable: false,
   show: (id, { light = 1, fades = false, signal = 1, aside = false } = {}) =>
     set({ id, light, fades, signal, aside }),

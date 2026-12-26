@@ -10,12 +10,14 @@ import { mainAlbumsDir, songsDir } from "@/lib/songs";
 const statAsync = promisify(stat);
 
 // Collections with their own songs folder; everything else is a main album
-const LOCAL_COLLECTIONS = ["B-side", "MINI DISKS", "TOWERING ABOVE THE REST"];
+const LOCAL_COLLECTIONS = ["B-side", "MINI DISKS", "TOWERING ABOVE THE REST", "BAND"];
 
 // Only these files are served; caches and anything else in the folders stay private
 const CONTENT_TYPES: Record<string, string> = {
   ".mp3": "audio/mpeg",
   ".flac": "audio/flac",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
   ".lrc": "text/plain; charset=utf-8",
 };
 

@@ -55,6 +55,8 @@ export interface World {
   vivid?: boolean;
   /** Order the cover's colours by hue, for shapes made of bands */
   byHue?: boolean;
+  /** Always seen from the front: the page and the time do not turn it */
+  front?: boolean;
 }
 
 const STILL: Motion = { wave: 0, breathe: 0, sway: 0, spin: 0.03, flow: [0, 1, 0] };

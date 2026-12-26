@@ -42,6 +42,7 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Radi
 - **Search:** finds any song on the site by its title, album or a line of its lyrics, and a timed line starts the song right there. Press `/`, or the button by your thumb on a phone.
 - **Disappear completely:** hides the page and leaves only the world and the lyrics.
 - **Home page:** an opening screen of static, the band's history told through the worlds, the band members and the radio.
+- **The band:** one short swipe, wheel push or arrow key brings the next member, who gathers from particles into a figure of light and then into their photo. Hold the picture to turn it back into light. A button opens a performance from the band's or From The Basement's own YouTube channel; nothing loads from YouTube before that.
 - **Studio albums:** all nine albums from *Pablo Honey* to *A Moon Shaped Pool*, as worlds or as a grid of covers, with descriptions, fun facts and production notes for tracks.
 - **B-sides and rarities:** built from the MP3 files in `songs/B-side`, with artwork read from the files and a search.
 - **MiniDiscs:** the 18 *OK Computer* era discs.
@@ -114,6 +115,7 @@ Use copies that you own, such as files you bought or ripped from your own CDs. T
 | B-sides | `songs/B-side/` | MP3 | Any `.mp3` file |
 | MiniDiscs | `songs/MINI DISKS/` | MP3 | Any `.mp3` file, with covers in `covers/<disc id>.jpg` |
 | Towering Above the Rest | `songs/TOWERING ABOVE THE REST/<CD folder>/` | FLAC or MP3 | One folder per CD, with an optional `cover.jpg` |
+| Clips of the band (optional) | `songs/BAND/` | MP4 or WebM | A short clip that plays once in place of a member's photo and stops on its last picture. Name it `thom-yorke`, `jonny-greenwood`, `ed-obrien`, `colin-greenwood` or `philip-selway` |
 
 After changing files:
 
