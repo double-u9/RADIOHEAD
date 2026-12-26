@@ -45,6 +45,7 @@ interface Deck {
 
 class AudioEngine {
   analyser: AnalyserNode | null = null;
+  private wave: { at: number; samples: Uint8Array<ArrayBuffer> } | null = null;
 
   private decks: Deck[] = [];
   private active = 0;
@@ -103,6 +104,19 @@ class AudioEngine {
     });
 
     setInterval(() => this.tick(), TICK_MS);
+  }
+
+  /** The sound of this moment, as bytes around 128. Everything drawn in one frame shares one reading. */
+  readWave(): Uint8Array | null {
+    const { analyser } = this;
+    if (!analyser) return null;
+    this.wave ??= { at: -Infinity, samples: new Uint8Array(analyser.fftSize) };
+    const now = performance.now();
+    if (now - this.wave.at > 8) {
+      this.wave.at = now;
+      analyser.getByteTimeDomainData(this.wave.samples);
+    }
+    return this.wave.samples;
   }
 
   get currentTime() {

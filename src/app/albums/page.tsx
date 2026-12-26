@@ -38,8 +38,8 @@ function Worlds() {
   return (
     <>
       <div ref={ref}>
-        {albums.map((album) => (
-          <AlbumWorld key={album.id} album={album} />
+        {albums.map((album, i) => (
+          <AlbumWorld key={album.id} album={album} isFirst={i === 0} />
         ))}
       </div>
       <StopRail label="Albums" names={albums.map((album) => album.title)} index={index} onPick={goTo} className="fixed" />

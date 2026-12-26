@@ -40,7 +40,7 @@ export default function HeroSection() {
         <p className="max-w-[24ch] text-lg leading-snug font-medium text-balance text-white md:max-w-none md:text-xl">
           <TunedText text="Nine albums, 1993 to 2016. Each one is a world, and a station." isOn={entered && inView} delay={1700} />
         </p>
-        <span aria-hidden className="h-12 w-px animate-pulse short:hidden bg-gradient-to-b from-white to-transparent" />
+        <span aria-hidden className="h-12 w-px animate-pulse [animation-iteration-count:6] short:hidden bg-gradient-to-b from-white to-transparent" />
       </motion.div>
     </section>
   );

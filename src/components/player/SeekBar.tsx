@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { audioEngine } from "@/lib/audio-engine";
+import { liveCanvas } from "@/lib/live-canvas";
 import { activeLineIndex, type Lyrics } from "@/lib/lyrics";
 import { formatTime } from "@/lib/player-media";
 import { usePlayerStore } from "@/store/player-store";
@@ -46,40 +47,17 @@ export default function SeekBar({ lyrics, amplitude, className = "" }: SeekBarPr
   );
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
-    const samples = new Uint8Array(2048);
-    let frame = 0;
-
-    let drawnAt = 0;
-
-    const loop = (now: number) => {
-      // Sixty times a second is enough on a faster screen too
-      if (now - drawnAt < 14) frame = requestAnimationFrame(loop);
-      else draw(now);
-    };
-    const draw = (time = performance.now()) => {
-      drawnAt = time;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const { clientWidth: width, clientHeight: height } = canvas;
-      if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
-        canvas.width = Math.round(width * dpr);
-        canvas.height = Math.round(height * dpr);
-      }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, width, height);
-
+    if (!canvasRef.current) return;
+    const live = liveCanvas(canvasRef.current, (ctx, { width, height, color }) => {
       const now = dragTime ?? (isPlaying ? audioEngine.currentTime : progress);
       const head = duration > 0 ? Math.min(1, now / duration) * width : 0;
       const middle = height / 2;
 
-      const live = isPlaying && !reducedMotion && audioEngine.analyser;
-      if (live) audioEngine.analyser!.getByteTimeDomainData(samples);
+      const samples = isPlaying && !reducedMotion ? audioEngine.readWave() : null;
       let moving = false;
       for (let i = 0; i < POINTS; i++) {
-        const target = live ? (samples[i * 11] - 128) / 128 : 0;
-        wave.current[i] += (target - wave.current[i]) * 0.28;
+        const target = samples ? (samples[i * 11] - 128) / 128 : 0;
+        wave.current[i] += (target - wave.current[i]) * 0.36;
         if (Math.abs(wave.current[i]) > 0.002) moving = true;
       }
 
@@ -91,7 +69,7 @@ export default function SeekBar({ lyrics, amplitude, className = "" }: SeekBarPr
       ctx.stroke();
 
       const gradient = ctx.createLinearGradient(0, 0, Math.max(head, 1), 0);
-      gradient.addColorStop(0, getComputedStyle(canvas).color || "#fff"); // empty once the bar is off the page
+      gradient.addColorStop(0, color);
       gradient.addColorStop(1, "#fff");
       ctx.strokeStyle = gradient;
       ctx.lineJoin = "round";
@@ -110,20 +88,9 @@ export default function SeekBar({ lyrics, amplitude, className = "" }: SeekBarPr
       ctx.fillStyle = "#fff";
       const needle = dragTime === null ? 12 : 20;
       ctx.fillRect(Math.min(Math.max(head - 1, 0), width - 2), middle - needle / 2, 2, needle);
-
-      if (isPlaying || moving) frame = requestAnimationFrame(loop);
-    };
-    draw();
-    // A paused bar stops drawing, so a new size has to wake it
-    const observer = new ResizeObserver(() => {
-      cancelAnimationFrame(frame);
-      draw();
+      return isPlaying || moving;
     });
-    observer.observe(canvas);
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-    };
+    return live.stop;
     // While playing, the loop reads the time from the engine itself
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isPlaying, isPlaying ? 0 : progress, duration, dragTime, amplitude, reducedMotion]);

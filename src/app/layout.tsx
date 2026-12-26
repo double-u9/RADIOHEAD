@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/layout/Header";
 import GrainOverlay from "@/components/layout/GrainOverlay";
@@ -7,6 +8,8 @@ import CustomCursor from "@/components/layout/CustomCursor";
 import Search from "@/components/search/Search";
 import World from "@/components/world/World";
 import Vanish from "@/components/world/Vanish";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
   // Share images need a full address. Set SITE_URL when the site has one of its own.
@@ -33,7 +36,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className={`dark ${inter.variable}`}>
       <body className="min-h-screen bg-black text-text-primary font-sans antialiased">
         <World />
         <CustomCursor />

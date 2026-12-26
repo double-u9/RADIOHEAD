@@ -1,4 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap");
 @import "tailwindcss";
 
 /* A phone on its side: too short to stack things, so it gets the desktop layout */
@@ -13,8 +12,8 @@
 @custom-variant short (@media (max-height: 500px) and (orientation: landscape));
 
 @theme {
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
-  --font-display: "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", "Inter Fallback", system-ui, -apple-system, sans-serif;
+  --font-display: "Inter", "Inter Fallback", system-ui, sans-serif;
 
   --color-bg: #000000;
   --color-bg-elevated: #0a0a0a;
@@ -422,6 +421,13 @@ body.page-away.header-away > header,
 body.page-away > section[aria-label="Music player"] {
   opacity: 0 !important;
   pointer-events: none;
+}
+
+/* Under the full-screen player the page costs nothing. It leaves once the player has come up. */
+body.player-open > main,
+body.player-open > header,
+body.player-open > [data-world] {
+  visibility: hidden;
 }
 
 /* ─── Songs ─────────────────────────────────────────── */

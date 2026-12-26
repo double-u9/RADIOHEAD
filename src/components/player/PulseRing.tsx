@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
 import { audioEngine } from "@/lib/audio-engine";
+import { liveCanvas } from "@/lib/live-canvas";
 
 const POINTS = 96;
 /** The ring starts just outside the button. The canvas is twice as wide as the button. */
@@ -15,25 +16,12 @@ export default function PulseRing({ isPlaying }: { isPlaying: boolean }) {
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
-    const canvas = ref.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx || reducedMotion) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const width = canvas.clientWidth;
-    canvas.width = canvas.height = Math.round(width * dpr);
-    let samples: Uint8Array<ArrayBuffer> | null = null;
-    let frame = 0;
-
-    const draw = () => {
-      const { analyser } = audioEngine;
-      if (analyser && isPlaying) {
-        if (samples?.length !== analyser.fftSize) samples = new Uint8Array(analyser.fftSize);
-        analyser.getByteTimeDomainData(samples);
-      }
-      size.current += ((isPlaying ? 1 : 0) - size.current) * 0.12;
-      ctx.setTransform(dpr, 0, 0, dpr, (width * dpr) / 2, (width * dpr) / 2);
-      ctx.clearRect(-width / 2, -width / 2, width, width);
-      ctx.strokeStyle = getComputedStyle(canvas).color;
+    if (!ref.current || reducedMotion) return;
+    const live = liveCanvas(ref.current, (ctx, { width, color }) => {
+      size.current += ((isPlaying ? 1 : 0) - size.current) * 0.18;
+      if (!isPlaying && size.current < 0.01) return false; // gone behind the button
+      const samples = isPlaying ? audioEngine.readWave() : null;
+      ctx.strokeStyle = color;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       for (let i = 0; i < POINTS; i++) {
@@ -43,15 +31,13 @@ export default function PulseRing({ isPlaying }: { isPlaying: boolean }) {
         const sample = samples ? samples[Math.floor(at * (samples.length - 1) * 0.5)] / 128 - 1 : 0;
         const radius = width * (RADIUS * (0.8 + 0.2 * size.current) + Math.tanh(sample * 2) * 0.17 * size.current);
         const angle = (share - 0.25) * Math.PI * 2;
-        ctx.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
+        ctx.lineTo(width / 2 + Math.cos(angle) * radius, width / 2 + Math.sin(angle) * radius);
       }
       ctx.closePath();
       ctx.stroke();
-      if (isPlaying || size.current > 0.01) frame = requestAnimationFrame(draw);
-      else ctx.clearRect(-width / 2, -width / 2, width, width);
-    };
-    draw();
-    return () => cancelAnimationFrame(frame);
+      return true;
+    });
+    return live.stop;
   }, [isPlaying, reducedMotion]);
 
   return (

@@ -223,8 +223,8 @@ export default function BandMembersShowcase() {
         <ChevronDown
           aria-hidden
           size={24}
-          className={`pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 text-white/70 transition-opacity duration-700 motion-safe:animate-bounce short:hidden ${
-            isHere && index === 0 ? "opacity-100 delay-[1.6s]" : "opacity-0"
+          className={`pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 text-white/70 transition-opacity duration-700 short:hidden ${
+            isHere && index === 0 ? "opacity-100 delay-[1.6s] motion-safe:animate-bounce" : "opacity-0"
           }`}
         />
       </div>

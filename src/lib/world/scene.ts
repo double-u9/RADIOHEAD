@@ -109,7 +109,9 @@ export class WorldScene {
   private motion: Motion = { ...WORLDS.signal.motion };
   private brightness = WORLDS.signal.light;
   private aspect = 1;
+  private size = { at: -Infinity, width: 0, height: 0 };
 
+  private heardAt = -Infinity;
   private spectrum: Uint8Array<ArrayBuffer> | null = null;
   private sound = { bass: 0, middle: 0, treble: 0 };
   private slowBass = 0;
@@ -186,6 +188,7 @@ export class WorldScene {
     this.light = this.input.light;
     this.camera = { ...this.framing() };
     this.shift = this.place();
+    this.size.at = -Infinity;
     this.draw();
   }
 
@@ -317,7 +320,11 @@ export class WorldScene {
       if (this.spectrum?.length !== analyser.frequencyBinCount) {
         this.spectrum = new Uint8Array(analyser.frequencyBinCount);
       }
-      analyser.getByteFrequencyData(this.spectrum);
+      // The browser works a new spectrum out for every reading, and 30 a second look the same
+      if (Math.abs(this.time - this.heardAt) > 0.03) {
+        this.heardAt = this.time;
+        analyser.getByteFrequencyData(this.spectrum);
+      }
       bass = average(this.spectrum, 1, 8); // about 20-170 Hz
       middle = average(this.spectrum, 8, 200);
       treble = average(this.spectrum, 200, 600);
@@ -340,8 +347,12 @@ export class WorldScene {
   private draw() {
     const { gl, canvas, camera, motion, sound } = this;
     const { dpr, count } = this.quality();
-    const width = Math.round(canvas.clientWidth * dpr);
-    const height = Math.round(canvas.clientHeight * dpr);
+    // Asking for the size makes the browser lay the page out, so not on every picture
+    if (Math.abs(this.time - this.size.at) > 0.2) {
+      this.size = { at: this.time, width: canvas.clientWidth, height: canvas.clientHeight };
+    }
+    const width = Math.round(this.size.width * dpr);
+    const height = Math.round(this.size.height * dpr);
     if (!width || !height) return;
     if (canvas.width !== width || canvas.height !== height) {
       canvas.width = width;
