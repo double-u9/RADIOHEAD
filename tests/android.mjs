@@ -104,6 +104,8 @@ before(async () => {
   adb("install", "android/app/build/outputs/apk/debug/app-debug.apk");
 });
 after(() => {
+  // What went wrong inside the pages, also when every test passed
+  console.log(shell('logcat -d | grep -E "CONSOLE.*Error|AndroidRuntime" | cut -c1-400 || true'));
   socket?.close();
   site?.kill();
 });
@@ -198,7 +200,7 @@ async function tap(...words) {
 test("a new phone without a computer plays the files that are on it", async () => {
   shell(`pm clear ${APP}`);
   const file = join(songs, "song.flac");
-  writeFileSync(file, makeSong(60));
+  writeFileSync(file, makeSong(309)); // as long as the real one
   shell("mkdir -p /sdcard/Music/Radiohead");
   adb("push", file, "/sdcard/Music/Radiohead/08_Idioteque.flac");
   await open();

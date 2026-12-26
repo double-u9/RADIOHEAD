@@ -77,9 +77,11 @@ function OwnSongs() {
           ? `Reading your files, ${reading.done} of ${reading.of}.`
           : isMatching
             ? "Finding out which song is which."
-            : own.files
-              ? `${own.files} ${own.files === 1 ? "file" : "files"}, and ${found} ${found === 1 ? "song" : "songs"} on the site play from them.`
-              : "Choose the folder with your Radiohead songs, and the app finds the place of each one. The files stay where they are and never leave the phone."}
+            : own.files && !found
+              ? "None of these files looks like a song on the site. The title has to be in the file's name or its tags."
+              : own.files
+                ? `${own.files} ${own.files === 1 ? "file" : "files"}, and ${found} ${found === 1 ? "song" : "songs"} on the site play from them.`
+                : "Choose the folder with your Radiohead songs, and the app finds the place of each one. The files stay where they are and never leave the phone."}
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
         <button type="button" disabled={!!reading} onClick={() => chooseFiles(true)} className={`${PRIMARY} disabled:opacity-40`}>
