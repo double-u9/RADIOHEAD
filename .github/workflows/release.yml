@@ -1,0 +1,58 @@
+name: Release the Android app
+
+# Publishes the signed app in public/, but only the version the owner has said yes to.
+# The key that signs it is not on GitHub.
+on:
+  push:
+    branches: [main]
+    paths:
+      - public/radiohead.apk
+      - .github/workflows/release.yml
+
+permissions:
+  contents: write
+
+concurrency: release
+
+env:
+  APK: public/radiohead.apk
+  # Raise this only after the owner's yes to that version
+  APPROVED: "1.0"
+  SIGNER: 3353c3f1f93042e84f69a45e140d1bccd57edc4d94e4d7f3b33d2d8c55d1c2e2
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: false
+          sparse-checkout: |
+            /android/
+            /public/radiohead.apk
+          sparse-checkout-cone-mode: false
+      - name: Check the app
+        id: app
+        run: |
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" verify --min-sdk-version 29 --print-certs "$APK" | grep -q "SHA-256 digest: $SIGNER"
+          version=$(sed -n "s/.*versionName '\(.*\)'/\1/p" android/app/build.gradle)
+          code=$(sed -n 's/.*versionCode \([0-9]*\)/\1/p' android/app/build.gradle)
+          "$tools/aapt2" dump badging "$APK" | grep -q "versionCode='$code' versionName='$version'"
+          if unzip -Z1 "$APK" | grep -iE '\.(flac|mp3|jks|keystore|env)$'; then exit 1; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Publish it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.app.outputs.version }}
+          TAG: android-v${{ steps.app.outputs.version }}
+          TITLE: Radiohead for Android ${{ steps.app.outputs.version }}
+        run: |
+          if [ "$VERSION" != "$APPROVED" ]; then
+            echo "$VERSION waits for the owner's yes"
+          elif gh release view "$TAG" > /dev/null 2>&1; then
+            echo "$TAG is already out"
+          else
+            gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "$TITLE" --notes-file android/RELEASE_NOTES.md
+          fi

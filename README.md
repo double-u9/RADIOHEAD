@@ -138,12 +138,30 @@ After changing files:
 
 ### Android app
 
-[Download the APK](https://github.com/double-u9/radiohead/raw/main/public/radiohead.apk), open it on the phone, and type the address of the computer that runs the site. `scripts/windows/setup.ps1` sets the site up at a private [Tailscale](https://tailscale.com) address and prints it. The APK holds no songs and no address.
+The same site as an app, for Android 10 and newer. It plays with the screen off, has controls on the lock screen, and saves songs and whole albums for when the computer is off.
+
+**Install:** download `radiohead.apk` from [Releases](https://github.com/double-u9/radiohead/releases/latest), or from **Get the Android app** in the site's menu. Open it on the phone, and allow your browser to install apps when Android asks.
+
+**Connect:** the app needs a computer that runs this site and holds [your own copies of the songs](#add-your-own-music). The songs stay there.
+
+1. Set the site up on the computer. On Windows, `scripts/windows/setup.ps1` puts it at a private [Tailscale](https://tailscale.com) address and prints that address.
+2. Turn Tailscale on, on the phone, with the same account.
+3. Open the app, type the address and press **Connect**. To change it later: menu, *Saved on this phone*, **Change the address**.
+
+**Save:** press **Save** on an album, or the arrow next to a song. *Saved on this phone* in the menu lists what is there and removes it.
+
+**Update:** the app shows the site from the computer, so a new version of the site appears in it by itself. When the app itself has a new version, *Saved on this phone* shows **Update the app**. Install it over the old one: saved songs, favourites and the address stay.
+
+The APK holds no songs and no address.
+
+#### How it is built
 
 The app is a small server on the phone with the site in front of it. It passes requests on to the computer, keeps the site itself on the phone, and answers from the phone what was saved there. The code is in `android/`:
 
 - `core/` has no Android in it. `npm run build`, then `JSON_JAR=<path to the org.json jar> npm run test:app`, tests it in a browser.
-- `gradle assembleRelease` in `android/` builds an unsigned APK. It needs the Android SDK and Gradle 8.14. The release key is kept outside this repository. The signed app goes to `public/radiohead.apk`, where the site offers it.
+- `gradle assembleRelease` in `android/` builds an unsigned APK. It needs the Android SDK and Gradle 8.14.
+- The release key is kept outside this repository. The signed app goes to `public/radiohead.apk`, where the site offers it.
+- `.github/workflows/release.yml` publishes that file, for the version named in `APPROVED`.
 
 ### Configuration
 
