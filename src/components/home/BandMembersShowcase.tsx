@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef } from "react";
+import { useCallback, useRef } from "react";
 import Image from "next/image";
-import { motion, useScroll, useTransform, MotionValue } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { Rock_Salt } from "next/font/google";
+import { useMiddle, useWorldStore } from "@/store/world-store";
 
 const rockSalt = Rock_Salt({ weight: "400", subsets: ["latin"] });
 
@@ -55,117 +56,77 @@ const members = [
   },
 ];
 
-function MemberCard({ member, index, progress }: { member: typeof members[0], index: number, progress: MotionValue<number> }) {
-  const cardRef = useRef<HTMLDivElement>(null);
-  const isRightImage = true;
+function MemberCard({ member, index }: { member: (typeof members)[0]; index: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const isLast = index === members.length - 1;
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
+  // Read through a function: Framer Motion hands direct mappings to the browser's own
+  // scroll timeline, which measures these offsets differently and fades the card too early
+  const progress = useTransform(() => scrollYProgress.get());
 
-  const { scrollYProgress } = useScroll({
-    target: cardRef,
-    offset: ["start end", "start start"],
-  });
-
-  const scale = useTransform(scrollYProgress, [0, 1], [0.9, 1]);
-  const opacity = useTransform(scrollYProgress, [0, 0.6, 1], [0, 0.8, 1]);
-  const y = useTransform(scrollYProgress, [0, 1], [100, 0]);
-
-  // Dim the current card as the next one scrolls over it
-  // Started later and fades out smoother so it's less fast
-  const fadeOutProgress = useTransform(
-    progress,
-    [(index + 0.3) / members.length, (index + 0.9) / members.length],
-    [0, 0.9]
-  );
+  // The photo arrives as scan lines that close into a picture, and leaves into the static
+  const leaving = isLast ? 1 : 0;
+  const scan = useTransform(progress, [0.3, 0.62], [0.1, 1]);
+  const photo = useTransform(progress, [0.25, 0.5, 0.88, 1], [0, 1, 1, leaving]);
+  const zoom = useTransform(progress, [0.25, 1], [1.12, 1]);
+  const text = useTransform(progress, [0.5, 0.64, 0.86, 0.97], [0, 1, 1, leaving]);
+  const y = useTransform(progress, [0.5, 0.64, 0.86, 1], [50, 0, 0, isLast ? 0 : -50]);
 
   return (
-    <div className="h-[150vh] w-full">
-      <div className="sticky top-0 h-screen w-full flex items-end overflow-hidden bg-black">
+    <div ref={ref} className="h-[190vh] w-full">
+      <article className="sticky top-0 flex h-svh w-full items-end overflow-hidden">
         <motion.div
-          ref={cardRef}
-          style={{ scale, opacity, y }}
-          className={`relative z-10 w-full h-full flex flex-col justify-end px-6 md:px-16 lg:px-24 pb-20 md:pb-32`}
+          style={{ opacity: photo, scale: zoom, "--scan": scan } as React.ComponentProps<typeof motion.div>["style"]}
+          className="scan absolute inset-0"
         >
-          {/* Full Screen Image Background */}
-          <div className="absolute inset-0 z-0">
-            <Image
-              src={member.image}
-              alt={member.name}
-              fill
-              className={`object-contain transition-all duration-[3s] ease-out hover:scale-105 filter grayscale-[20%] hover:grayscale-0 opacity-80 ${
-                isRightImage ? "object-right md:object-[80%_center]" : "object-left md:object-[20%_center]"
-              }`}
-              sizes="100vw"
-              priority={index < 2}
-            />
-            {/* Gradient overlays for text readability and blending image borders */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent z-10 opacity-90" />
-            <div className={`absolute inset-0 bg-gradient-to-${isRightImage ? 'r' : 'l'} from-black via-black/60 to-transparent z-10 opacity-90`} />
-          </div>
-
-          {/* Text Container */}
-          <div className={`relative z-20 w-full max-w-4xl ${isRightImage ? 'self-start' : 'self-end'}`}>
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 1.2, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              className={`flex flex-col ${isRightImage ? 'items-start text-left' : 'items-end text-right'}`}
-            >
-              <div className={`flex items-center gap-4 mb-4 md:mb-6 ${isRightImage ? '' : 'flex-row-reverse'}`}>
-                <span className="h-[1px] w-8 md:w-12 bg-white/50" />
-                <p className="text-[10px] md:text-xs tracking-[0.3em] uppercase text-white/70 font-mono drop-shadow-md">
-                  {member.birthDate}
-                </p>
-              </div>
-
-              <h2 className={`${rockSalt.className} text-[#FF0000] text-4xl md:text-6xl lg:text-[6rem] leading-tight mb-4 md:mb-6 drop-shadow-[0_0_30px_rgba(0,0,0,0.8)]`}>
-                {member.name}
-              </h2>
-
-              <p className="text-sm md:text-lg text-white/70 font-medium tracking-[0.2em] uppercase mb-6 md:mb-10 drop-shadow-md">
-                {member.role}
-              </p>
-
-              <p className="text-base md:text-xl lg:text-2xl text-white/90 leading-relaxed font-light max-w-3xl mb-8 md:mb-12 drop-shadow-md">
-                {member.bio}
-              </p>
-
-              <div className={`inline-flex flex-col gap-2 md:gap-3 ${isRightImage ? 'items-start' : 'items-end'}`}>
-                <span className="text-[9px] md:text-[10px] tracking-[0.2em] text-white/50 uppercase font-mono">
-                  Signature Contribution
-                </span>
-                <span className={`text-sm md:text-base tracking-wide text-white py-1 italic drop-shadow-md border-white/40 ${isRightImage ? 'border-l pl-4' : 'border-r pr-4'}`}>
-                  {member.signature}
-                </span>
-              </div>
-            </motion.div>
-          </div>
-        </motion.div>
-
-        {/* Dim overlay for next card overlapping */}
-        {index !== members.length - 1 && (
-          <motion.div
-            className="absolute inset-0 bg-black z-30 pointer-events-none"
-            style={{ opacity: fadeOutProgress }}
+          <Image
+            src={member.image}
+            alt={member.name}
+            fill
+            className="object-contain object-right-top opacity-90 md:object-[80%_center]"
+            sizes="100vw"
           />
-        )}
-      </div>
+        </motion.div>
+        <motion.div
+          aria-hidden
+          style={{ opacity: photo }}
+          className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent md:bg-gradient-to-tr md:via-black/40"
+        />
+
+        <motion.div
+          style={{ opacity: text, y }}
+          className="relative w-full max-w-4xl px-6 pb-28 md:px-16 lg:px-24 short:pb-6"
+        >
+          <p className="mb-3 text-sm text-white/80">{member.birthDate}</p>
+          <h2
+            className={`${rockSalt.className} mb-4 text-4xl leading-tight text-[#FF0000] md:mb-6 md:text-6xl lg:text-[6rem] short:text-3xl`}
+          >
+            {member.name}
+          </h2>
+          <p className="mb-4 text-base font-semibold text-white md:mb-6 md:text-xl">{member.role}</p>
+          <p className="max-w-3xl text-base leading-relaxed text-white/90 md:text-xl lg:text-2xl lg:font-light short:text-sm">
+            {member.bio}
+          </p>
+          <p className="mt-5 text-sm text-white/80 italic md:mt-8 md:text-base">{member.signature}</p>
+        </motion.div>
+      </article>
     </div>
   );
 }
 
 export default function BandMembersShowcase() {
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  // Track scroll progress of the entire stack container
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end end"],
-  });
+  const ref = useRef<HTMLElement>(null);
+  useMiddle(
+    ref,
+    useCallback((inside) => {
+      if (inside) useWorldStore.getState().show("static", { signal: 0.6, light: 0.45 });
+    }, [])
+  );
 
   return (
-    <section ref={containerRef} className="relative bg-black">
+    <section ref={ref} aria-label="The band" className="relative">
       {members.map((member, index) => (
-        <MemberCard key={member.id} member={member} index={index} progress={scrollYProgress} />
+        <MemberCard key={member.id} member={member} index={index} />
       ))}
     </section>
   );

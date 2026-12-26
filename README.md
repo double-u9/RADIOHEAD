@@ -16,25 +16,32 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Radi
 
 | Band members | Studio albums |
 |---|---|
-| ![Thom Yorke section on the home page](docs/screenshots/band.jpg) | ![Grid of studio albums](docs/screenshots/albums.jpg) |
+| ![Thom Yorke section on the home page](docs/screenshots/band.jpg) | ![Kid A as a range of mountains made of particles](docs/screenshots/albums.jpg) |
 
-| Album tracks and stories | MiniDiscs |
+| The radio dial | An album's page |
 |---|---|
-| ![In Rainbows track list with the notes for Nude open](docs/screenshots/album.jpg) | ![MiniDiscs archive page](docs/screenshots/minidiscs.jpg) |
+| ![The dial on 107.0 MHz with the world of In Rainbows](docs/screenshots/radio.jpg) | ![The King of Limbs as a tree](docs/screenshots/album.jpg) |
+
+| B-sides with the mini player | MiniDiscs |
+|---|---|
+| ![B-sides list with a track playing](docs/screenshots/b-sides-player.jpg) | ![MiniDiscs archive page](docs/screenshots/minidiscs.jpg) |
 
 | Full-screen player | Lyrics |
 |---|---|
 | ![Full-screen player with the glass cover breaking around the pointer](docs/screenshots/player-cover.jpg) | ![Lyrics that follow the song](docs/screenshots/player-lyrics.jpg) |
 
-| B-sides with the mini player | Full-screen player and equalizer |
-|---|---|
-| ![B-sides list with a track playing](docs/screenshots/b-sides-player.jpg) | ![Full-screen player with the equalizer open](docs/screenshots/player-equalizer.jpg) |
+| Full-screen player and equalizer |
+|---|
+| ![Full-screen player with the equalizer open](docs/screenshots/player-equalizer.jpg) |
 
 ## Features
 
-- **Home page:** an "enter" screen with ambient audio, a scroll-driven band history, band member profiles and an album timeline.
-- **Studio albums:** all nine albums from *Pablo Honey* to *A Moon Shaped Pool*, with descriptions, fun facts and production notes for tracks.
-- **B-sides and rarities:** built from the MP3 files in `songs/B-side`, with artwork read from the files.
+- **A world for every album:** one cloud of particles lives behind the whole site and flies into a new shape for each album: a flower, a rib cage that breathes, a motorway junction, mountains, a labyrinth, a city, a rainbow, a tree and a moon over water. Its colours come from the album's cover, and it moves with the music.
+- **The radio:** every album broadcasts on its year, so *OK Computer* (1997) is on 97.0 MHz. Turn the dial and the world and the music sink into static until the next station comes in.
+- **Disappear completely:** hides the page and leaves only the world and the lyrics.
+- **Home page:** an opening screen of static, the band's history told through the worlds, the band members and the radio.
+- **Studio albums:** all nine albums from *Pablo Honey* to *A Moon Shaped Pool*, as worlds or as a grid of covers, with descriptions, fun facts and production notes for tracks.
+- **B-sides and rarities:** built from the MP3 files in `songs/B-side`, with artwork read from the files and a search.
 - **MiniDiscs:** the 18 *OK Computer* era discs.
 - **Towering Above the Rest:** a browser for the 24-CD fan compilation, if you have your own copy.
 - **Player:** keeps playing while you move between pages, with:
@@ -45,7 +52,7 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Radi
   - a 10-band equalizer with presets and a live spectrum
   - keyboard shortcuts and system media controls
   - your queue, position and settings kept in the browser between visits
-- **Look and feel:** dark theme, custom cursor, film grain and Framer Motion animations.
+- **Look and feel:** dark theme, custom cursor, film grain and Framer Motion animations. Slow devices get fewer particles, and people who prefer less motion get still pictures.
 
 ### Keyboard shortcuts
 
@@ -60,6 +67,7 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Radi
 | `S` / `R` | Shuffle, repeat |
 | `F` | Add to favourites |
 | Hold `D` | Sink the music under water |
+| `H` | Hide everything but the world |
 | `?` | Show all shortcuts |
 | `Esc` | Close the full-screen player |
 
@@ -126,8 +134,8 @@ No configuration is required. There are two optional settings, which you can put
 |---|---|
 | Next.js 16 (App Router) and React 19 | Pages and API routes |
 | Zustand | Player state, in `src/store/player-store.ts` |
-| Web Audio API | Gapless playback, crossfade, equalizer and spectrum |
-| WebGL 2 | The 3D cover, in `src/lib/cover-scene/`, without extra libraries |
+| Web Audio API | Gapless playback, crossfade, equalizer, spectrum and the radio's static |
+| WebGL 2 | The worlds, in `src/lib/world/`, and the 3D cover, in `src/lib/cover-scene/`, without extra libraries |
 | Framer Motion | Animations |
 | music-metadata | Reading titles, durations and artwork from audio files |
 | Tailwind CSS 4 | Styling |
@@ -157,9 +165,10 @@ There is no database. Studio album details are in `src/data/albums.ts`; the othe
 ├── songs/                # Audio collections (see "Add your own music")
 └── src/
     ├── app/              # Pages and API routes
-    ├── components/       # albums, home, layout and player components
+    ├── components/       # albums, home, layout, player, tracks and world components
     ├── data/             # Album and B-side details
-    ├── store/            # Player state
+    ├── lib/              # Audio engine, radio, worlds and 3D cover
+    ├── store/            # Player and world state
     └── types/            # Shared TypeScript types
 ```
 

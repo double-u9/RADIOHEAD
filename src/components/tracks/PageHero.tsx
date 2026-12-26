@@ -1,0 +1,30 @@
+import type { ReactNode } from "react";
+
+interface PageHeroProps {
+  title: string;
+  intro?: ReactNode;
+  /** Buttons under the text */
+  children?: ReactNode;
+  /** Above the title: a way back, or a cover */
+  above?: ReactNode;
+}
+
+/** The top of a page: the world has the screen to itself, with the title at its foot. */
+export default function PageHero({ title, intro, children, above }: PageHeroProps) {
+  return (
+    <header className="relative flex min-h-[86svh] flex-col justify-end px-6 pt-28 pb-12 md:px-12 short:min-h-0">
+      <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-gradient-to-t from-black/75 to-transparent" />
+      {above}
+      <h1
+        className="max-w-[12ch] leading-[0.88] font-black tracking-[-0.045em] text-balance text-white"
+        style={{ fontSize: `clamp(3rem, ${title.length > 14 ? 11.5 : 15}vw, 11rem)` }}
+      >
+        {title}
+      </h1>
+      <div className="mt-6 flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-12">
+        {intro && <div className="max-w-[56ch] text-base leading-relaxed text-white/85">{intro}</div>}
+        {children && <div className="flex flex-wrap items-center gap-x-5 gap-y-2">{children}</div>}
+      </div>
+    </header>
+  );
+}
