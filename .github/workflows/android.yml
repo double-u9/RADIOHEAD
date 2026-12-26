@@ -8,6 +8,9 @@ on:
       - "src/app/api/offline/**"
       - "src/components/phone/**"
       - "src/store/phone-store.ts"
+      - "src/hooks/useSavedSongs.ts"
+      - "src/lib/match-songs.ts"
+      - "src/data/official.ts"
       - "public/radiohead.apk"
       - "tests/app.browser.mjs"
       - "tests/android.mjs"
@@ -52,6 +55,7 @@ jobs:
       - run: curl -fsSLo "$JSON_JAR" https://repo1.maven.org/maven2/org/json/json/20240303/json-20240303.jar
       - run: npm ci
       - run: npm run build
+      - run: node android/bundle.mjs
       - run: npm run test:app
       - name: Build the app
         working-directory: android
@@ -65,7 +69,7 @@ jobs:
       - name: Print the unsigned app
         run: |
           sha256sum app/build/outputs/apk/release/*.apk
-          echo "APK $(base64 -w0 app/build/outputs/apk/release/*.apk)"
+          base64 -w60000 app/build/outputs/apk/release/*.apk | sed "s/^/APK /"
         working-directory: android
       - name: Let the emulator use the processor
         run: |

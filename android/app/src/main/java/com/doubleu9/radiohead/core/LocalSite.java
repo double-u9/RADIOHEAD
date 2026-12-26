@@ -2,6 +2,7 @@ package com.doubleu9.radiohead.core;
 
 import java.io.BufferedInputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
@@ -36,6 +37,12 @@ public final class LocalSite {
 
     /** A file that comes with the app, such as its first page */
     InputStream asset(String name) throws IOException;
+
+    /** Lets the owner choose song files, or a folder of them. The answer comes through addOwn. */
+    void choose(boolean folder);
+
+    /** One of those files, or an IOException when it is gone */
+    FileInputStream open(String id) throws IOException;
   }
 
   private static final int[] PORTS = {28197, 28297, 28397, 28497};
@@ -48,6 +55,12 @@ public final class LocalSite {
   private final Computer computer;
   private final Pages pages;
   private final Songs songs;
+  private final Own own;
+  private final Lyrics lyrics = new Lyrics();
+  /** There is a file with this name when the owner uses the app without a computer */
+  private final File alone;
+  /** How far the phone is with reading chosen files. Null when it is not reading. */
+  private volatile JSONObject reading;
   private final String secret;
   private final ExecutorService threads = Executors.newCachedThreadPool(task -> {
     Thread thread = new Thread(task, "site");
@@ -62,8 +75,10 @@ public final class LocalSite {
     this.phone = phone;
     folder.mkdirs();
     computer = new Computer(savedAddress(), this::onReturn);
-    pages = new Pages(new File(folder, "site"), computer);
+    pages = new Pages(new File(folder, "site"), computer, name -> phone.asset("site/" + name));
     songs = new Songs(new File(folder, "songs"), computer, pages, phone::onSaving);
+    own = new Own(new File(folder, "own.json"));
+    alone = new File(folder, "alone.txt");
 
     byte[] random = new byte[24];
     new SecureRandom().nextBytes(random);
@@ -128,6 +143,17 @@ public final class LocalSite {
     });
   }
 
+  /** Song files the owner chose: a list of {id, name, folder, title, album, artist, duration, type}. */
+  public void addOwn(JSONArray files) throws JSONException {
+    own.add(files);
+    reading = null;
+  }
+
+  /** Reading many files takes a while, so the site shows how far it is. A negative count ends it. */
+  public void onReading(int done, int of) throws JSONException {
+    reading = done < 0 ? null : new JSONObject().put("done", done).put("of", of);
+  }
+
   /** A picture for the notification, from the phone or the computer. */
   public byte[] picture(String target) {
     Pages.Page page = pages.kept(target, Map.of());
@@ -178,8 +204,11 @@ public final class LocalSite {
     String path = request.path();
     if (path.startsWith("/__app/")) return app(request, path.substring("/__app/".length()));
     if (!request.method.equals("GET") && !request.method.equals("HEAD")) return Response.text(405, "");
-    if (computer.address() == null) return isPage(request) ? firstPage() : Response.text(503, "There is no address yet.");
+    if (computer.address() == null && !alone.exists()) {
+      return isPage(request) ? firstPage() : Response.text(503, "There is no address yet.");
+    }
     if (path.startsWith("/api/music/") && !path.endsWith(".lrc")) return song(request);
+    if (path.equals("/api/lyrics") && !computer.isHere()) return Response.json(200, lyrics.find(request.query()));
     return page(request);
   }
 
@@ -204,8 +233,18 @@ public final class LocalSite {
     File saved = songs.saved(request.path());
     // no-store: a song that is removed or saved again must not come from the browser view's own memory
     if (saved != null) {
-      return Response.file(saved, 0, songType(request.path()), request.header("range")).with("Cache-Control", "no-store");
+      return Response.file(new FileInputStream(saved), songType(request.path()), request.header("range")).with("Cache-Control", "no-store");
     }
+
+    Own.Chosen chosen = own.find(request.path());
+    if (chosen != null) {
+      try {
+        return Response.file(phone.open(chosen.id), chosen.type, request.header("range")).with("Cache-Control", "no-store");
+      } catch (IOException gone) {
+        // It was moved or deleted. The computer may have it.
+      }
+    }
+    if (computer.address() == null) return Response.text(404, "This song is not on the phone.");
 
     // A song that is not on the phone is worth asking for, even when the computer seemed away
     Map<String, String> headers = new HashMap<>();
@@ -310,6 +349,8 @@ public final class LocalSite {
           }
         case "connect":
           return firstPage();
+        case "own":
+          return Response.json(200, own.list());
         case "state":
           return Response.json(200, state());
         default:
@@ -332,6 +373,20 @@ public final class LocalSite {
         computer.check();
         songs.start();
         return Response.json(200, state());
+      case "alone":
+        Files.write(alone, new byte[0]);
+        settings.delete();
+        computer.move(null);
+        return Response.json(200, state());
+      case "choose":
+        phone.choose(new JSONObject(request.text()).optBoolean("folder"));
+        return Response.json(200, state());
+      case "match":
+        own.match(new JSONObject(request.text()));
+        return Response.json(200, state());
+      case "forget":
+        own.clear();
+        return Response.json(200, state());
       case "connect":
         return connect(new JSONObject(request.text()).optString("address"));
       default:
@@ -344,6 +399,7 @@ public final class LocalSite {
       String address = Address.parse(typed);
       Computer.requireSite(address);
       Files.write(settings, address.getBytes(StandardCharsets.UTF_8));
+      alone.delete();
       computer.move(address);
       onReturn();
       return Response.json(200, state());
@@ -358,6 +414,9 @@ public final class LocalSite {
         .put("isHere", computer.isHere())
         .put("isReady", pages.hasSite())
         .put("free", settings.getParentFile().getUsableSpace())
+        .put("isAlone", computer.address() == null)
+        .put("own", own.state())
+        .put("reading", reading == null ? JSONObject.NULL : reading)
         .put("songs", songs.list());
   }
 }

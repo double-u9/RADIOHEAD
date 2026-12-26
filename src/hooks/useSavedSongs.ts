@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
-import { getTrackUrl } from "@/lib/player-media";
-import { refreshPhone, usePhoneStore } from "@/store/phone-store";
+import { isOnPhone, offerElsewhere, refreshPhone, usePhoneStore } from "@/store/phone-store";
 import { usePlayerStore } from "@/store/player-store";
+import type { QueueItem } from "@/types";
 
 /**
  * In the Android app: knows which songs are on the phone, and when the computer goes
- * away in the middle of a queue, carries on with the next song that is saved.
+ * away in the middle of a queue, or there is none, carries on with the next song that is on the phone.
  */
 export function useSavedSongs() {
   useEffect(() => {
@@ -20,14 +20,16 @@ export function useSavedSongs() {
       if (!state.hasError || previous.hasError) return;
       const failed = state.queue[state.queueIndex];
       await refreshPhone();
-      const { isHere, songs } = usePhoneStore.getState();
-      const { hasError, queue, queueIndex, playQueueIndex } = usePlayerStore.getState();
+      const phone = usePhoneStore.getState();
+      const { hasError, queue, queueIndex, repeatMode, playQueueIndex } = usePlayerStore.getState();
       // The person may have picked another song meanwhile
-      if (isHere || !hasError || queue[queueIndex] !== failed) return;
-      const next = queue.findIndex(
-        ({ album, track }, i) => i > queueIndex && songs[decodeURIComponent(getTrackUrl(album, track))]?.state === "saved"
-      );
+      if (phone.isHere || !hasError || queue[queueIndex] !== failed) return;
+      const isHereToo = ({ album, track }: QueueItem) => isOnPhone(phone, album, track);
+      const next = queue.findIndex((item, i) => i > queueIndex && isHereToo(item));
+      const first = queue.findIndex(isHereToo);
       if (next >= 0) playQueueIndex(next);
+      else if (first < 0) offerElsewhere(failed.album, failed.track);
+      else if (repeatMode === "all" && first !== queueIndex) playQueueIndex(first);
     });
     return () => {
       document.removeEventListener("visibilitychange", onVisible);

@@ -27,6 +27,9 @@ import java.util.Locale;
 
 /** The site, full screen. */
 public class MainActivity extends Activity {
+  private static final int CHOOSE_FOLDER = 2;
+  private static final int CHOOSE_FILES = 3;
+
   private App app;
   private FrameLayout frame;
   private WebView web;
@@ -138,6 +141,26 @@ public class MainActivity extends Activity {
     if (web == null) return;
     web.evaluateJavascript(
         String.format(Locale.ROOT, "window.RadioheadApp && RadioheadApp.control('%s', %.3f)", action, seconds), null);
+  }
+
+  /** Asks for a folder of songs, or for single files. */
+  void choose(boolean folder) {
+    Intent ask = folder
+        ? new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+        : new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*")
+            .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+    try {
+      startActivityForResult(ask, folder ? CHOOSE_FOLDER : CHOOSE_FILES);
+    } catch (ActivityNotFoundException error) {
+      // A phone without a file manager
+    }
+  }
+
+  @Override protected void onActivityResult(int request, int result, Intent data) {
+    super.onActivityResult(request, result, data);
+    if (result != RESULT_OK || data == null) return;
+    if (request == CHOOSE_FOLDER && data.getData() != null) app.library.addFolder(data.getData());
+    if (request == CHOOSE_FILES) app.library.addFiles(data);
   }
 
   void askToNotify() {

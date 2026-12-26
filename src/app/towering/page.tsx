@@ -30,6 +30,9 @@ export default function ToweringPage() {
       <section aria-label="Discs" className="px-6 pt-6 pb-24 md:px-12">
         {loading && <p className="py-16 text-white/75">Stacking the discs…</p>}
         {failed && <p className="py-16 text-white/75">The archive could not be loaded. Reload the page to try again.</p>}
+        {!loading && !failed && !cds.length && (
+          <p className="py-16 text-white/75">The discs of this archive show up once a computer that has them is connected.</p>
+        )}
         <ul>
           {cds.map((cd, i) => {
             // The folders are called "CD 07 Name of the disc"

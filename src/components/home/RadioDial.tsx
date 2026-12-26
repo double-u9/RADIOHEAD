@@ -11,6 +11,7 @@ import { audioEngine } from "@/lib/audio-engine";
 import { FM_END_MHZ, MAX_MHZ, MIN_MHZ, receive, STATIONS } from "@/lib/radio";
 import { getAlbumWorld } from "@/lib/player-media";
 import { tick } from "@/lib/tick";
+import { canPlay, playable } from "@/store/phone-store";
 import { usePlayerStore } from "@/store/player-store";
 import { useMiddle, useWorldStore } from "@/store/world-store";
 
@@ -55,13 +56,16 @@ export default function RadioDial() {
   /** Join a station half way through a song, like a real broadcast. */
   const tuneTo = useCallback((index: number) => {
     const next = STATIONS[index].album;
-    const { currentAlbum, isPlaying, playTrack, seek, resume } = usePlayerStore.getState();
+    const { currentAlbum, isPlaying, playTrack, seek, resume, pause } = usePlayerStore.getState();
     if (currentAlbum?.id === next.id) {
       if (!isPlaying) resume();
       return;
     }
-    const track = next.tracks[Math.floor(Math.random() * next.tracks.length)];
+    const songs = playable(next);
+    const track = songs[Math.floor(Math.random() * songs.length)];
     playTrack(next, track);
+    // Nothing of this station is on the phone, so the last one stops
+    if (usePlayerStore.getState().currentTrack !== track) return pause();
     seek(track.durationSeconds * (0.1 + Math.random() * 0.4));
   }, []);
 
@@ -174,10 +178,13 @@ export default function RadioDial() {
     const sweep = () => {
       // While the page is somewhere else, its music stays. The needle leaves once the dial is back.
       if (!inView.current) return wait(LOOK_MS);
-      if (!ahead.current.length) ahead.current = STATIONS.map((_, i) => i).sort(() => Math.random() - 0.5);
       const here = receive(mhz.current).index;
-      const next = ahead.current.pop()!;
-      if (next === here) return sweep();
+      // Without a computer, only to stations with a song on the phone
+      const isAhead = (i: number) => i !== here && canPlay(STATIONS[i].album);
+      ahead.current = ahead.current.filter(isAhead);
+      if (!ahead.current.length) ahead.current = STATIONS.map((_, i) => i).filter(isAhead).sort(() => Math.random() - 0.5);
+      const next = ahead.current.pop();
+      if (next === undefined) return wait(STAY_MS);
       if (reducedMotion) {
         scrollToStation(next, false);
         return wait(STAY_MS);
