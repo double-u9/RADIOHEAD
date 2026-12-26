@@ -127,6 +127,9 @@ export function useStops(ref: RefObject<HTMLElement | null>, count: number, befo
       else {
         // The scroll bar, or a key that scrolls
         settling = setTimeout(() => {
+          // Mostly on what comes before or after: leave it where it was put
+          const half = screen() / 2;
+          if (window.scrollY < first() - half || window.scrollY > last() + half) return isPinned && pin(false);
           const share = ((window.scrollY - first()) / (last() - first())) * (count - 1);
           const nearest = Math.min(count - 1, Math.max(0, Math.round(share + direction * 0.3)));
           arrive(nearest, nearest < index ? -1 : 1);

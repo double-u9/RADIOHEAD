@@ -13,6 +13,7 @@ export default function EnterOverlay() {
   const entered = useWorldStore((s) => s.entered);
   const hasTrack = usePlayerStore((s) => s.currentTrack !== null);
   const isMusicPlaying = usePlayerStore((s) => s.isPlaying);
+  const isWatching = useWorldStore((s) => s.watching);
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const openingRef = useRef<HTMLDivElement>(null);
@@ -34,8 +35,8 @@ export default function EnterOverlay() {
 
   // The ambience makes room for real music
   useEffect(() => {
-    if (isMusicPlaying) audioRef.current?.pause();
-  }, [isMusicPlaying]);
+    if (isMusicPlaying || isWatching) audioRef.current?.pause();
+  }, [isMusicPlaying, isWatching]);
 
   const playAmbience = () => {
     const audio = audioRef.current;

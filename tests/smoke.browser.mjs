@@ -74,7 +74,7 @@ afterEach(async () => {
   assert.deepEqual(errors, []);
 });
 
-const tuneIn = () => page.addInitScript(() => sessionStorage.setItem("hasEnteredSite", "true"));
+const tuneIn = () => page.addInitScript(() => window === window.top && sessionStorage.setItem("hasEnteredSite", "true"));
 /** The buttons are on the page before they work. Once the world is drawn, they do. */
 async function open(path) {
   await page.goto(URL + path);
@@ -148,12 +148,61 @@ test("a phone has a search button on every page but the opening screen", async (
   await page.getByRole("dialog", { name: "Search" }).waitFor({ state: "detached" });
 });
 
+test("the band arrives one member at a time, by wheel, by key and by finger", async () => {
+  await tuneIn();
+  await open("/");
+  const band = page.getByRole("region", { name: "The band" });
+  const at = (name) => band.locator(`nav button[aria-current="true"][aria-label="${name}"]`).waitFor();
+  const settled = () => page.waitForTimeout(900);
+  await band.evaluate((section) => window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY));
+  await page.waitForFunction(() => document.querySelector('[aria-label="The band"]').style.touchAction === "pinch-zoom");
+  await at("Thom Yorke");
+  await settled();
+  await page.mouse.move(600, 300);
+  await page.mouse.wheel(0, 400);
+  await at("Jonny Greenwood");
+  await settled();
+  await page.keyboard.press("ArrowDown");
+  await at("Ed O'Brien");
+  await settled();
+  // One short swipe
+  await band.evaluate((section) => {
+    const send = (type, y) => {
+      const touch = new Touch({ identifier: 1, target: section, clientX: 200, clientY: y });
+      section.dispatchEvent(new TouchEvent(type, { touches: [touch], bubbles: true }));
+    };
+    send("touchstart", 400);
+    for (let y = 390; y > 100; y -= 10) send("touchmove", y);
+  });
+  await at("Colin Greenwood");
+  assert.equal(
+    await band.evaluate((section) => Math.round((window.scrollY - section.offsetTop) / window.innerHeight)),
+    3
+  );
+});
+
+test("the band's own films open on request, and give the page back", async () => {
+  await tuneIn();
+  await page.route("https://www.youtube-nocookie.com/**", (route) => route.fulfill({ contentType: "text/html", body: "film" }));
+  await open("/");
+  const band = page.getByRole("region", { name: "The band" });
+  await band.evaluate((section) => window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY));
+  const watch = page.getByRole("button", { name: /^Watch them play Lotus Flower/ }).last();
+  assert.equal(await page.locator("iframe").count(), 0);
+  await watch.click();
+  await page.frameLocator("iframe").getByText("film").waitFor();
+  await page.getByRole("button", { name: "Close" }).click();
+  await page.locator("iframe").waitFor({ state: "detached" });
+  assert.match(await page.evaluate(() => document.activeElement.textContent), /Lotus Flower/);
+});
+
 test("the radio tunes from the keyboard, and pausing turns it off", async () => {
   await tuneIn();
   await open("/");
-  await page.locator(".dial").scrollIntoViewIfNeeded();
   await page.locator("[aria-labelledby=dial-title]").evaluate((e) => e.scrollIntoView({ behavior: "instant" }));
-  await page.getByRole("button", { name: "Turn on the radio" }).click();
+  // By keyboard: click() may scroll the page a little, and going up there means going back to the band
+  await page.getByRole("button", { name: "Turn on the radio" }).evaluate((button) => button.focus({ preventScroll: true }));
+  await page.keyboard.press("Enter");
   await page.locator(PLAYER).getByText("OK Computer").first().waitFor();
   await page.locator(".dial").focus();
   await page.keyboard.press("Home");

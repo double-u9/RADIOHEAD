@@ -3,103 +3,52 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Play } from "lucide-react";
 import { Rock_Salt } from "next/font/google";
+import LiveVideo from "@/components/home/LiveVideo";
 import { FOCUS_RING } from "@/components/player/controls";
+import { members, type Member } from "@/data/members";
+import { useHold } from "@/hooks/useHold";
 import { useStops } from "@/hooks/useStops";
-import type { WorldId } from "@/lib/world/formations";
 import { useWorldStore } from "@/store/world-store";
 
 const rockSalt = Rock_Salt({ weight: "400", subsets: ["latin"] });
 
-interface Member {
-  id: string;
-  world: WorldId;
-  name: string;
-  role: string;
-  birthDate: string;
-  bio: string;
-  signature: string;
-  image: string;
-}
-
-/** Each one plays in front of a world that suits them. */
-const members: Member[] = [
-  {
-    id: "thom-yorke",
-    world: "moon-shaped-pool",
-    name: "Thom Yorke",
-    role: "Lead Vocalist, Keyboards, Guitars",
-    birthDate: "October 7, 1968",
-    bio: "The emotional and thematic core of Radiohead, Yorke's ethereal falsetto and cryptic lyricism define the band's signature sound. His constant push towards electronic experimentation continues to shape modern music.",
-    signature: "Ethereal Falsetto & Electronics",
-    image: "/shadow/Thom Yorke.png",
-  },
-  {
-    id: "jonny-greenwood",
-    world: "in-rainbows",
-    name: "Jonny Greenwood",
-    role: "Lead Guitar, Keyboards, Orchestral",
-    birthDate: "November 5, 1971",
-    bio: "A multi-instrumental virtuoso and classically trained composer. Greenwood's aggressive guitar playing in the 90s paved the way for his breathtaking orchestral arrangements in their later work.",
-    signature: "Aggressive Guitar & Orchestration",
-    image: "/shadow/Jonny Greenwood.png",
-  },
-  {
-    id: "ed-obrien",
-    world: "the-bends",
-    name: "Ed O'Brien",
-    role: "Guitars, Backing Vocals, Effects",
-    birthDate: "April 15, 1968",
-    bio: "The architect of Radiohead's ambient textures. O'Brien uses his guitar not just as an instrument, but as a textural tool to create vast, atmospheric soundscapes and immersive effects.",
-    signature: "Ambient Textures & Atmospheric Effects",
-    image: "/shadow/Ed O'Brien.png",
-  },
-  {
-    id: "colin-greenwood",
-    world: "amnesiac",
-    name: "Colin Greenwood",
-    role: "Bass Guitar",
-    birthDate: "June 26, 1969",
-    bio: "The rhythmic anchor of Radiohead. His melodic, deep-pocket basslines provide the soulful foundation upon which the band builds its most complex sonic architectures.",
-    signature: "Melodic & Deep-pocket Basslines",
-    image: "/shadow/Colin Greenwood.png",
-  },
-  {
-    id: "philip-selway",
-    world: "king-of-limbs",
-    name: "Philip Selway",
-    role: "Drums, Percussion",
-    birthDate: "May 23, 1967",
-    bio: "Blending human precision with mechanical complexities, Selway's drumming bridges the gap between organic rock and electronic IDM, serving as the heartbeat of the band's evolving rhythm.",
-    signature: "Precise & IDM-influenced Rhythms",
-    image: "/shadow/Philip Selway.png",
-  },
-];
-
 const EASE = [0.16, 1, 0.3, 1] as const;
-/** How long the world is lost in static between two members */
-const TUNING_MS = 380;
+/** Someone arrives as static, then as a figure of light, then as their photo. Milliseconds. */
+const ARRIVAL = { tuned: 220, developed: 950, left: 750 };
 
 /** Copies of the photo that arrive from both sides and close into one, like a print in register */
 const GHOSTS = [
-  { x: -0.34, scale: 1.3, delay: 0, color: "brightness(0.55) sepia(1) saturate(9) hue-rotate(-38deg)" },
-  { x: 0.24, scale: 1.18, delay: 0.05, color: "brightness(0.8) contrast(1.3)" },
+  { x: -0.12, scale: 1.12, delay: 0, color: "brightness(0.55) sepia(1) saturate(9) hue-rotate(-38deg)" },
+  { x: 0.09, scale: 1.07, delay: 0.05, color: "brightness(0.8) contrast(1.3)" },
 ];
 
+interface Entrance {
+  direction: number;
+  /** There are particles to arrive from */
+  isLit: boolean;
+}
+
 const photo: Variants = {
-  hidden: (direction: number) => ({ opacity: 0, x: `${direction * 26}%`, scale: 1.22, "--scan": 0.08 }),
+  // With particles behind it, the photo develops where the figure stands. Without, it slides in.
+  hidden: ({ direction, isLit }: Entrance) => ({
+    opacity: 0,
+    x: isLit ? "0%" : `${direction * 26}%`,
+    scale: isLit ? 1 : 1.22,
+    "--scan": 0.08,
+    transition: { duration: 0.45, ease: "easeOut" },
+  }),
   shown: {
     opacity: 1,
     x: "0%",
     scale: 1,
     "--scan": 1,
-    transition: { duration: 1.15, ease: EASE, "--scan": { duration: 0.8, ease: "easeOut" }, opacity: { duration: 0.25 } },
+    transition: { duration: 1.15, ease: EASE, "--scan": { duration: 0.8, ease: "easeOut" }, opacity: { duration: 0.35 } },
   },
-  gone: (direction: number) => ({
+  gone: ({ direction, isLit }: Entrance) => ({
     opacity: 0,
-    x: `${direction * -18}%`,
-    scale: 0.94,
+    x: isLit ? "0%" : `${direction * -18}%`,
     "--scan": 0.05,
     transition: { duration: 0.42, ease: "easeIn" },
   }),
@@ -175,33 +124,59 @@ export default function BandMembersShowcase() {
   const ref = useRef<HTMLElement>(null);
   // Upwards, the page lands on the last line of the story before this section
   const { index, direction, isHere, goTo } = useStops(ref, members.length, 1.29);
+  const hasNoScene = useWorldStore((s) => s.unavailable);
   const reducedMotion = useReducedMotion();
+  const isLit = !hasNoScene && !reducedMotion;
   const clips = useClips();
+  const [developed, setDeveloped] = useState<string | null>(null);
+  const [watched, setWatched] = useState<Member | null>(null);
   const member = members[index];
+  const isDeveloped = !isLit || developed === member.id;
+  // A finger that rests on someone turns them back into light
+  const isHeld = useHold(ref, isHere && isLit && isDeveloped);
+  const [hasHeld, setHasHeld] = useState(false);
+  if (isHeld && !hasHeld) setHasHeld(true);
+  const entrance: Entrance = { direction, isLit };
 
-  // Between two members the station is lost, then the world of the next one comes in
   useEffect(() => {
     if (!isHere) return;
     const { show } = useWorldStore.getState();
-    show(member.world, { signal: 0, light: 0.95 });
-    const timer = setTimeout(() => show(member.world, { signal: 1, light: 0.42 }), TUNING_MS);
-    return () => clearTimeout(timer);
-  }, [isHere, member]);
+    const leave = () => show(member.world, { light: 0.42 });
+    if (!isLit) return leave();
+    if (isHeld) return show(member.id);
+    if (developed === member.id) {
+      const timer = setTimeout(leave, ARRIVAL.left);
+      return () => clearTimeout(timer);
+    }
+    show(member.id, { signal: 0.2 });
+    const timers = [
+      setTimeout(() => show(member.id), ARRIVAL.tuned),
+      setTimeout(() => setDeveloped(member.id), ARRIVAL.developed),
+    ];
+    return () => timers.forEach(clearTimeout);
+  }, [isHere, member, isLit, isHeld, developed]);
 
   return (
-    <section ref={ref} aria-label="The band" className="relative" style={{ height: `${members.length * 100}svh` }}>
+    <section ref={ref} aria-label="The band" className="relative select-none" style={{ height: `${members.length * 100}svh` }}>
       <div className="sticky top-0 h-dvh w-full overflow-hidden">
-        <AnimatePresence custom={direction} initial={false}>
+        <AnimatePresence custom={entrance} initial={false}>
           <motion.article
             key={isHere ? member.id : "away"}
-            custom={direction}
+            custom={entrance}
             initial="hidden"
             animate={isHere ? "shown" : "hidden"}
             exit="gone"
             className="absolute inset-0 flex items-end"
           >
-            <motion.div custom={direction} variants={reducedMotion ? undefined : photo} className="scan absolute inset-0">
-              <Picture member={member} clip={reducedMotion ? undefined : clips[member.id]} />
+            <motion.div
+              custom={entrance}
+              variants={photo}
+              initial="hidden"
+              animate={isHere && isDeveloped && !isHeld ? "shown" : "hidden"}
+              exit="gone"
+              className={`scan absolute inset-0 ${member.isLandscape ? "fade-landscape" : ""}`}
+            >
+              {isDeveloped && <Picture member={member} clip={clips[member.id]} />}
             </motion.div>
             <div
               aria-hidden
@@ -209,7 +184,7 @@ export default function BandMembersShowcase() {
             />
             <motion.div
               variants={words}
-              className="relative w-full max-w-4xl px-6 pb-28 md:px-16 lg:px-24 short:pb-14"
+              className="relative w-full max-w-4xl px-6 pb-24 md:px-16 lg:px-24 short:pb-10"
             >
               <motion.p variants={line} className="mb-3 text-sm text-white/80 short:mb-1">
                 {member.birthDate}
@@ -232,9 +207,30 @@ export default function BandMembersShowcase() {
               <motion.p variants={line} className="mt-5 text-sm text-white/80 italic md:mt-8 md:text-base short:mt-2 short:text-sm">
                 {member.signature}
               </motion.p>
+              <motion.div variants={line} className="mt-4 md:mt-6 short:mt-1">
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  onClick={() => setWatched(member)}
+                  className={`-ml-2 flex min-h-11 items-center gap-3 rounded-full px-2 text-left text-sm font-semibold text-white transition-colors hover:text-red-500 md:text-base ${FOCUS_RING}`}
+                >
+                  <Play aria-hidden size={18} className="shrink-0 fill-current" />
+                  Watch them play {member.live.title}
+                </button>
+              </motion.div>
             </motion.div>
           </motion.article>
         </AnimatePresence>
+
+        {isLit && (
+          <p
+            className={`pointer-events-none absolute top-20 left-6 max-w-36 text-sm text-white/80 transition-opacity duration-700 md:left-16 lg:left-24 short:hidden ${
+              isHere && isDeveloped && !hasHeld ? "opacity-100 delay-1000" : "opacity-0"
+            }`}
+          >
+            Hold the picture to turn it into light
+          </p>
+        )}
 
         <nav
           aria-label="Members of the band"
@@ -263,11 +259,12 @@ export default function BandMembersShowcase() {
         <ChevronDown
           aria-hidden
           size={24}
-          className={`absolute bottom-6 left-1/2 -translate-x-1/2 text-white/70 transition-opacity duration-700 motion-safe:animate-bounce short:hidden ${
+          className={`pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 text-white/70 transition-opacity duration-700 motion-safe:animate-bounce short:hidden ${
             isHere && index === 0 ? "opacity-100 delay-[1.6s]" : "opacity-0"
           }`}
         />
       </div>
+      <LiveVideo live={watched?.live ?? null} onClose={() => setWatched(null)} />
     </section>
   );
 }
