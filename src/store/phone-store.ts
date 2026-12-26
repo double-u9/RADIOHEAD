@@ -112,6 +112,11 @@ export function playable(album: Album): Track[] {
   const here = state.isAlone ? album.tracks.filter((track) => isOnPhone(state, album, track)) : [];
   return here.length ? here : album.tracks;
 }
+/** False when there is no computer and no song of this album is on the phone. */
+export function canPlay(album: Album): boolean {
+  const state = usePhoneStore.getState();
+  return !state.isAlone || album.tracks.some((track) => isOnPhone(state, album, track));
+}
 export const closeMissing = () => usePhoneStore.setState({ missing: null });
 
 const POLL_MS = 1000;
