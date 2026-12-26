@@ -89,7 +89,7 @@ test("the opening screen lets the visitor in", async () => {
   await page.keyboard.press("Shift+Tab");
   assert.equal(await page.evaluate(() => document.activeElement.textContent), "Enter without sound");
   await page.keyboard.press("Enter");
-  await page.getByText("Tap to tune in").waitFor({ state: "detached" });
+  await page.getByRole("dialog", { name: "Radiohead" }).waitFor({ state: "detached" });
 });
 
 test("an album plays, pauses and opens in the player", async () => {
