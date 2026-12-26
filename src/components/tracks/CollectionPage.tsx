@@ -4,10 +4,11 @@ import { useMemo, useState, type ReactNode } from "react";
 import { Search, Shuffle, X } from "lucide-react";
 import { FOCUS_RING, IconButton } from "@/components/player/controls";
 import { DisappearButton } from "@/components/world/Vanish";
+import type { CollectionInfo } from "@/data/collections";
 import { useCollection } from "@/hooks/useCollection";
 import { usePlayerStore } from "@/store/player-store";
 import { usePageWorld } from "@/store/world-store";
-import type { Album, Track } from "@/types";
+import type { Track } from "@/types";
 import PageHero from "./PageHero";
 import PlayButton from "./PlayButton";
 import TrackList from "./TrackList";
@@ -18,8 +19,7 @@ const SEARCH_FROM = 20;
 interface CollectionPageProps {
   /** Route that returns the tracks */
   url: string;
-  /** What the player shows for this collection. Its tracks come from the route. */
-  album: Omit<Album, "tracks" | "trackCount">;
+  album: CollectionInfo;
   world: string;
   title: string;
   intro: string;

@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { DisappearButton } from "@/components/world/Vanish";
+import { useBackButton } from "@/hooks/useBackButton";
+import { useSearchStore } from "@/store/search-store";
 import { useWorldStore } from "@/store/world-store";
 
 const NAV_LINKS = [
@@ -21,6 +23,8 @@ export default function Header() {
   const toggleRef = useRef<HTMLButtonElement>(null);
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+
+  useBackButton(isMenuOpen, () => setIsMenuOpen(false));
 
   // While the mobile menu is open: lock page scroll, close on Escape or when the desktop nav appears
   useEffect(() => {
@@ -83,6 +87,14 @@ export default function Header() {
                 {label}
               </Link>
             ))}
+            <button
+              type="button"
+              title="Search every song (/)"
+              onClick={useSearchStore.getState().open}
+              className="nav-link text-sm font-medium text-white/75 transition-colors duration-300 hover:text-white"
+            >
+              Search
+            </button>
           </nav>
 
           <button
@@ -109,13 +121,14 @@ export default function Header() {
             transition={{ duration: 0.25 }}
             className="lg:hidden fixed inset-0 z-[90] flex mobile-menu flex-col overflow-y-auto bg-black/80 px-6 md:px-12 pt-28 pb-12"
           >
+            {/* At the foot of the screen, where the thumb is */}
             {NAV_LINKS.map(({ href, label }) => (
               <Link
                 key={href}
                 href={href}
                 onClick={() => setIsMenuOpen(false)}
                 aria-current={isActive(href) ? "page" : undefined}
-                className={`border-b border-white/20 py-5 text-4xl leading-none font-black tracking-[-0.03em] transition-colors ${
+                className={`border-b border-white/20 py-5 first:mt-auto text-4xl leading-none font-black tracking-[-0.03em] transition-colors ${
                   isActive(href) ? "text-white" : "text-white/70 active:text-white"
                 }`}
               >

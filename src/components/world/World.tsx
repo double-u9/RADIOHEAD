@@ -13,6 +13,27 @@ const PARTICLES = { small: 18000, large: 42000 };
 /** Brightness left behind the text once a page is scrolled */
 const FADED = 0.14;
 
+/** A device that was slow is slow the next day too, so it does not have to stutter first again */
+const LEVEL_KEY = "radiohead-world-level";
+const LEVEL_DAYS = 7;
+
+function loadLevel(): number {
+  try {
+    const { level, day } = JSON.parse(localStorage.getItem(LEVEL_KEY) ?? "{}");
+    return level > 0 && Date.now() / 86_400_000 - day < LEVEL_DAYS ? Math.min(level, 8) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+function saveLevel(level: number) {
+  try {
+    localStorage.setItem(LEVEL_KEY, JSON.stringify({ level, day: Date.now() / 86_400_000 }));
+  } catch {
+    // Private mode: it finds out again next time
+  }
+}
+
 /**
  * One cloud of particles behind every page. It lives in the layout, so moving
  * between pages does not cut: the particles fly into the shape of the next one.
@@ -32,8 +53,13 @@ export default function World() {
     try {
       scene = new WorldScene(
         canvas,
-        isSmall ? PARTICLES.small : PARTICLES.large,
-        isSmall ? 1.75 : 1.5,
+        {
+          count: isSmall ? PARTICLES.small : PARTICLES.large,
+          maxDpr: isSmall ? 1.75 : 1.5,
+          saver: isSmall,
+          level: loadLevel(),
+          onLevel: saveLevel,
+        },
         () => audioEngine.analyser
       );
     } catch (error) {

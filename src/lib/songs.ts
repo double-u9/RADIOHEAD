@@ -12,6 +12,9 @@ export function songsDir(...segments: string[]): string {
   return resolve(/* turbopackIgnore: true */ process.env.SONGS_PATH || PROJECT_SONGS, ...segments);
 }
 
+/** The studio albums may live apart from the rest. */
+export const mainAlbumsDir = () => process.env.MUSIC_BASE_PATH || songsDir("MAIN ALBUMS");
+
 /**
  * Where to keep a cache file that belongs in a songs folder. A collection set
  * with SONGS_PATH is only ever read, so its caches go in the project's .cache folder.

@@ -400,6 +400,7 @@ body.vanished {
 body.vanished > main,
 body.vanished > header,
 body.vanished > aside,
+body.vanished > .search-button,
 body.vanished > .mobile-menu,
 body.vanished > section[aria-label="Music player"] {
   opacity: 0 !important;

@@ -25,7 +25,7 @@ function Notes({ track }: { track: Track }) {
   );
 }
 
-function QueueButton({ album, track }: { album: Album; track: Track }) {
+export function QueueButton({ album, track }: { album: Album; track: Track }) {
   const [added, setAdded] = useState(false);
   return (
     <IconButton

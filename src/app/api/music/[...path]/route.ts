@@ -5,13 +5,12 @@ import { promisify } from "util";
 import { Readable } from "stream";
 import { parseByteRange } from "@/lib/byte-range";
 import { decodeSegment, resolveInside } from "@/lib/safe-path";
-import { songsDir } from "@/lib/songs";
+import { mainAlbumsDir, songsDir } from "@/lib/songs";
 
 const statAsync = promisify(stat);
 
 // Collections with their own songs folder; everything else is a main album
 const LOCAL_COLLECTIONS = ["B-side", "MINI DISKS", "TOWERING ABOVE THE REST"];
-const MUSIC_BASE = process.env.MUSIC_BASE_PATH || songsDir("MAIN ALBUMS");
 
 // Only these files are served; caches and anything else in the folders stay private
 const CONTENT_TYPES: Record<string, string> = {
@@ -31,7 +30,7 @@ export async function GET(
   // Security: resolveInside rejects any path that leaves its own folder
   const filePath = LOCAL_COLLECTIONS.includes(collection)
     ? resolveInside(songsDir(collection), ...rest)
-    : resolveInside(MUSIC_BASE, ...decodedPath);
+    : resolveInside(mainAlbumsDir(), ...decodedPath);
 
   if (!filePath) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });

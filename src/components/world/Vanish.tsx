@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { useBackButton } from "@/hooks/useBackButton";
 import { useLyrics } from "@/hooks/useLyrics";
 import { activeLineIndex, type Lyrics } from "@/lib/lyrics";
 import { usePlayerStore } from "@/store/player-store";
@@ -41,6 +42,7 @@ function Vanished() {
   const setVanished = useWorldStore((s) => s.setVanished);
   const { lyrics } = useLyrics(album, track);
   const [hint, setHint] = useState(true);
+  useBackButton(true, () => setVanished(false));
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;

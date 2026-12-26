@@ -1,3 +1,4 @@
+import { FrameKeeper } from "@/lib/frame-keeper";
 import {
   BACKDROP_FRAG,
   BACKDROP_VERT,
@@ -11,6 +12,8 @@ const GRID = 18;
 const DUST_COUNT = 260;
 const SWAP_SECONDS = 1.15;
 const MAX_TEXTURE = 1024;
+/** Sharpness at each level of the frame keeper */
+const DPRS = [2, 1.5, 1];
 
 /** What the listener is doing to the cover. Written by the UI, read every frame. */
 export interface SceneInput {
@@ -95,7 +98,9 @@ export class CoverScene {
   private hasArt = false;
 
   private frame = 0;
-  private lastTime = 0;
+  private keeper = new FrameKeeper(DPRS.length - 1, 0, () => {
+    this.cover.size = 0; // measured in the old pixels
+  });
   private time = Math.random() * 100;
   private spectrum: Uint8Array<ArrayBuffer> | null = null;
 
@@ -140,12 +145,12 @@ export class CoverScene {
   }
 
   start() {
-    this.lastTime = performance.now();
+    this.keeper.start(performance.now());
     const loop = (now: number) => {
       this.frame = requestAnimationFrame(loop);
-      const dt = Math.min((now - this.lastTime) / 1000, 0.1);
-      this.lastTime = now;
-      this.update(dt);
+      const elapsed = this.keeper.next(now, this.rate());
+      if (elapsed === null) return;
+      this.update(Math.min(elapsed, 0.1));
       this.draw();
     };
     this.frame = requestAnimationFrame(loop);
@@ -174,9 +179,21 @@ export class CoverScene {
 
   // ─── Simulation ────────────────────────────────────────────
 
+  /** Pictures per second: half when the cover only floats there without music. */
+  private rate() {
+    const { sound, input } = this;
+    const still = !input.pointer && !input.diving && this.swap === 1 && this.burst < 0.01 && Math.abs(this.drag) < 0.01;
+    return still && sound.bass + sound.level < 0.02 ? 30 : 60;
+  }
+
+  /** Fewer pixels on a device that cannot follow */
+  private get dpr() {
+    return Math.min(window.devicePixelRatio || 1, DPRS[this.keeper.level]);
+  }
+
   private update(dt: number) {
     const canvasRect = this.canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const { dpr } = this;
     const width = Math.round(canvasRect.width * dpr);
     const height = Math.round(canvasRect.height * dpr);
     if (this.canvas.width !== width || this.canvas.height !== height) {
@@ -275,7 +292,7 @@ export class CoverScene {
     gl.blendFunc(gl.ONE, gl.ONE);
     this.use(this.dust, "soft");
     gl.uniform1f(this.dust.uniform("u_treble"), this.sound.treble);
-    gl.uniform1f(this.dust.uniform("u_dpr"), Math.min(window.devicePixelRatio || 1, 2));
+    gl.uniform1f(this.dust.uniform("u_dpr"), this.dpr);
     gl.drawArrays(gl.POINTS, 0, this.dust.count);
     gl.disable(gl.BLEND);
 

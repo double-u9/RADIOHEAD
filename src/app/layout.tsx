@@ -4,6 +4,7 @@ import Header from "@/components/layout/Header";
 import GrainOverlay from "@/components/layout/GrainOverlay";
 import FloatingPlayer from "@/components/player/FloatingPlayer";
 import CustomCursor from "@/components/layout/CustomCursor";
+import Search from "@/components/search/Search";
 import World from "@/components/world/World";
 import Vanish from "@/components/world/Vanish";
 
@@ -40,6 +41,7 @@ export default function RootLayout({
         <Header />
         <main className="relative z-10">{children}</main>
         <FloatingPlayer />
+        <Search />
         <Vanish />
       </body>
     </html>
