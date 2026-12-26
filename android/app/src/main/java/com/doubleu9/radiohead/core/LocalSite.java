@@ -263,9 +263,8 @@ public final class LocalSite {
     } else {
       response = Response.of(page.status, page.type(), body);
     }
-    response.with("Location", page.headers.has("Location") ? page.headers.getString("Location") : null);
-    response.with("Content-Security-Policy", page.headers.has("Content-Security-Policy")
-        ? page.headers.getString("Content-Security-Policy") : null);
+    response.with("Location", page.headers.optString("Location", null));
+    response.with("Content-Security-Policy", page.headers.optString("Content-Security-Policy", null));
     response.with("X-Content-Type-Options", "nosniff").with("Referrer-Policy", "strict-origin-when-cross-origin");
     return response.with("Cache-Control", path.startsWith("/_next/static/") ? "public, max-age=31536000, immutable" : "no-store");
   }
