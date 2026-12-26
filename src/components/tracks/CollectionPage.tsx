@@ -3,11 +3,8 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { Search, Shuffle, X } from "lucide-react";
 import { FOCUS_RING, IconButton } from "@/components/player/controls";
-<<<<<<< HEAD
 import { SaveAlbumButton } from "@/components/phone/SaveButtons";
-=======
 import TunedText from "@/components/text/TunedText";
->>>>>>> origin/main
 import { DisappearButton } from "@/components/world/Vanish";
 import type { CollectionInfo } from "@/data/collections";
 import { useCollection } from "@/hooks/useCollection";
