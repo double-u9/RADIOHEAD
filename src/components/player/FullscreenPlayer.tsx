@@ -37,6 +37,7 @@ import SeekBar from "./SeekBar";
 import SoundPanel from "./SoundPanel";
 
 const IDLE_MS = 4500;
+const COVERED_MS = 700;
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 const PANELS: { id: PlayerPanel; label: string; shortcut: string; icon: typeof Mic2 }[] = [
@@ -75,9 +76,9 @@ function CurrentLyric({ lyrics, world, isAlone }: { lyrics: Lyrics; world: Scene
     <AnimatePresence mode="wait" initial={false}>
       {text && (
         <motion.p
-          key={index}
+          key={`${index}-${isAlone}`}
           exit={{ opacity: 0, transition: { duration: 0.12 } }}
-          className={`text-balance text-white transition-[font-size] duration-700 ease-out motion-reduce:transition-none ${
+          className={`text-balance text-white ${
             isAlone
               ? "leading-[0.98] font-black tracking-[-0.04em]"
               : "text-xl leading-snug font-semibold tracking-tight wide:text-right wide:text-2xl"
@@ -167,6 +168,17 @@ export default function FullscreenPlayer({
   const isIdle = useIdle(isPlaying && !panel);
   useModal(rootRef);
   useBackButton(true, () => usePlayerStore.setState({ isExpanded: false }));
+
+  // The page under the player leaves once the player covers it, and is back before it goes
+  const isOpen = usePlayerStore((s) => s.isExpanded);
+  useEffect(() => {
+    if (!isOpen) return;
+    const timer = setTimeout(() => document.body.classList.add("player-open"), COVERED_MS);
+    return () => {
+      clearTimeout(timer);
+      document.body.classList.remove("player-open");
+    };
+  }, [isOpen]);
 
   // Focus brings the controls back, so nothing invisible can be focused
   const chrome = `transition-opacity duration-700 focus-within:opacity-100 ${

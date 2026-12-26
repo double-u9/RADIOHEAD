@@ -102,6 +102,8 @@ export class CoverScene {
     this.cover.size = 0; // measured in the old pixels
   });
   private time = Math.random() * 100;
+  private measured: { at: number; canvas: DOMRect; cover: DOMRect | undefined } | null = null;
+  private heardAt = -Infinity;
   private spectrum: Uint8Array<ArrayBuffer> | null = null;
 
   private cover = { x: 0, y: 0, size: 0 };
@@ -192,7 +194,11 @@ export class CoverScene {
   }
 
   private update(dt: number) {
-    const canvasRect = this.canvas.getBoundingClientRect();
+    // The cover glides to its place anyway, so a look ten times a second is enough
+    if (!this.measured || this.time - this.measured.at > 0.1) {
+      this.measured = { at: this.time, canvas: this.canvas.getBoundingClientRect(), cover: this.getCoverRect() };
+    }
+    const { canvas: canvasRect, cover: rect } = this.measured;
     const { dpr } = this;
     const width = Math.round(canvasRect.width * dpr);
     const height = Math.round(canvasRect.height * dpr);
@@ -205,7 +211,6 @@ export class CoverScene {
     this.swap = Math.min(1, this.swap + dt / SWAP_SECONDS);
 
     // Follow the placeholder in the layout, in GL pixels with y pointing up
-    const rect = this.getCoverRect();
     if (rect) {
       const target = {
         x: (rect.left - canvasRect.left + rect.width / 2) * dpr,
@@ -252,7 +257,11 @@ export class CoverScene {
       if (this.spectrum?.length !== analyser.frequencyBinCount) {
         this.spectrum = new Uint8Array(analyser.frequencyBinCount);
       }
-      analyser.getByteFrequencyData(this.spectrum);
+      // The browser works a new spectrum out for every reading, and 30 a second look the same
+      if (Math.abs(this.time - this.heardAt) > 0.03) {
+        this.heardAt = this.time;
+        analyser.getByteFrequencyData(this.spectrum);
+      }
       bass = average(this.spectrum, 1, 8); // about 20-170 Hz
       level = average(this.spectrum, 8, 200);
       treble = average(this.spectrum, 200, 600);

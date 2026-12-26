@@ -12,7 +12,7 @@ import { useMiddle, useWorldStore } from "@/store/world-store";
 import type { Album } from "@/types";
 
 /** One album, one screen. Its world appears when it reaches the middle. */
-export default function AlbumWorld({ album }: { album: Album }) {
+export default function AlbumWorld({ album, isFirst }: { album: Album; isFirst: boolean }) {
   const ref = useRef<HTMLElement>(null);
   useMiddle(
     ref,
@@ -43,6 +43,7 @@ export default function AlbumWorld({ album }: { album: Album }) {
               src={album.coverPath}
               alt=""
               fill
+              priority={isFirst}
               sizes="(max-width: 768px) 112px, 208px"
               className="object-cover transition duration-700 group-hover:scale-105"
             />
