@@ -3,6 +3,7 @@
 import Image from "next/image";
 import NextStation from "@/components/albums/NextStation";
 import AlbumStrip from "@/components/tracks/AlbumStrip";
+import LitText from "@/components/text/LitText";
 import BackLink from "@/components/tracks/BackLink";
 import PageHero from "@/components/tracks/PageHero";
 import PlayButton from "@/components/tracks/PlayButton";
@@ -73,7 +74,10 @@ export default function AlbumPage({ album }: { album: Album }) {
           />
         </div>
         <div className="flex flex-col justify-between gap-10">
-          <p className="max-w-[60ch] text-lg leading-relaxed text-white/90 md:text-xl">{album.description}</p>
+          <LitText
+            text={album.description}
+            className="max-w-[30ch] text-[clamp(1.5rem,6.2vw,2.6rem)] leading-[1.18] font-bold tracking-[-0.025em] text-white"
+          />
           <dl className="grid gap-5 sm:grid-cols-3">
             {facts.map(([name, value]) => (
               <div key={name}>
