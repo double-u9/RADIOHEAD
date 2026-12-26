@@ -1,10 +1,9 @@
-import { members } from "@/data/members";
 import type { Formation } from "./formations";
 import type { World } from "./worlds";
 
 /**
- * The band, drawn in particles. A figure covers the member's photo on the page exactly,
- * so one can turn into the other.
+ * People and words, drawn in particles. A figure covers the photo or the letters on the
+ * page exactly, so one can turn into the other.
  */
 
 /** Pixels, brightness 0..1 with everything outside the figure at 0 */
@@ -12,6 +11,8 @@ export interface Figure {
   width: number;
   height: number;
   light: Float32Array;
+  /** Letters: as large as the screen, and all equally bright */
+  isText?: boolean;
 }
 
 /** Where the photo is on the page. Must match its classes in BandMembersShowcase. */
@@ -24,8 +25,6 @@ const WIDE_PX = 768;
 const DISTANCE = 2.4;
 /** How far the light parts of the photo come forward */
 const RELIEF = 0.34;
-
-export const memberOf = (id: string) => members.find((member) => member.id === id);
 
 /** The camera looks straight at them, whatever the page has turned until then. */
 export const PORTRAIT: World = {
@@ -71,11 +70,12 @@ export function buildPortrait(figure: Figure, stage: Stage, count: number, lens:
     const v = (Math.floor(low / figure.width) + Math.random()) / figure.height;
     const x = ((place.left + u * place.width) / stage.width) * 2 - 1;
     const y = 1 - ((place.top + v * place.height) / stage.height) * 2;
-    const z = (light - 0.5) * RELIEF;
+    // Letters have a few layers behind their face
+    const z = figure.isText ? -(Math.random() ** 3) * RELIEF : (light - 0.5) * RELIEF;
     // Further back is wider, so from the front the relief does not show
     const reach = lens * (DISTANCE - z);
     points.set([x * reach * (stage.width / stage.height), y * reach, z, v], i * 4);
-    tones[i] = Math.min(1, light * 1.15);
+    tones[i] = figure.isText ? 0.4 + Math.random() * 0.6 : Math.min(1, light * 1.15);
   }
   return { points, tones };
 }

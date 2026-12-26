@@ -5,20 +5,19 @@ import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
 import { ChevronDown, Play } from "lucide-react";
 import { Rock_Salt } from "next/font/google";
+import TunedText from "@/components/home/TunedText";
 import LiveVideo from "@/components/home/LiveVideo";
 import StopRail from "@/components/layout/StopRail";
 import { FOCUS_RING } from "@/components/player/controls";
 import { members, type Member } from "@/data/members";
 import { useHold } from "@/hooks/useHold";
+import { useLight } from "@/hooks/useLight";
 import { useStops } from "@/hooks/useStops";
 import { useWorldStore } from "@/store/world-store";
 
 const rockSalt = Rock_Salt({ weight: "400", subsets: ["latin"] });
 
 const EASE = [0.16, 1, 0.3, 1] as const;
-/** Someone arrives as static, then as a figure of light, then as their photo. Milliseconds. */
-const ARRIVAL = { tuned: 220, developed: 950, left: 750 };
-
 /** Copies of the photo that arrive from both sides and close into one, like a print in register */
 const GHOSTS = [
   { x: -0.12, scale: 1.12, delay: 0, color: "brightness(0.55) sepia(1) saturate(9) hue-rotate(-38deg)" },
@@ -123,39 +122,19 @@ function Picture({ member, clip }: { member: Member; clip?: string }) {
 /** Five people, one at a time. A short swipe brings the next one, who comes to a stop by themself. */
 export default function BandMembersShowcase() {
   const ref = useRef<HTMLElement>(null);
-  // Upwards, the page lands on the last line of the story before this section
-  const { index, direction, isHere, goTo } = useStops(ref, members.length, { before: 1.29 });
+  const { index, direction, isHere, goTo } = useStops(ref, members.length);
   const hasNoScene = useWorldStore((s) => s.unavailable);
   const reducedMotion = useReducedMotion();
   const isLit = !hasNoScene && !reducedMotion;
   const clips = useClips();
-  const [developed, setDeveloped] = useState<string | null>(null);
   const [watched, setWatched] = useState<Member | null>(null);
-  const member = members[index];
-  const isDeveloped = !isLit || developed === member.id;
-  // A finger that rests on someone turns them back into light
-  const isHeld = useHold(ref, isHere && isLit && isDeveloped);
   const [hasHeld, setHasHeld] = useState(false);
+  const member = members[index];
+  // A finger that rests on someone turns them back into light
+  const isHeld = useHold(ref, isHere && isLit);
+  const isPhoto = useLight({ id: member.id, world: member.world, light: 0.42, isHere, isLit, isHeld });
   if (isHeld && !hasHeld) setHasHeld(true);
   const entrance: Entrance = { direction, isLit };
-
-  useEffect(() => {
-    if (!isHere) return;
-    const { show } = useWorldStore.getState();
-    const leave = () => show(member.world, { light: 0.42 });
-    if (!isLit) return leave();
-    if (isHeld) return show(member.id);
-    if (developed === member.id) {
-      const timer = setTimeout(leave, ARRIVAL.left);
-      return () => clearTimeout(timer);
-    }
-    show(member.id, { signal: 0.2 });
-    const timers = [
-      setTimeout(() => show(member.id), ARRIVAL.tuned),
-      setTimeout(() => setDeveloped(member.id), ARRIVAL.developed),
-    ];
-    return () => timers.forEach(clearTimeout);
-  }, [isHere, member, isLit, isHeld, developed]);
 
   return (
     <section ref={ref} aria-label="The band" className="relative select-none" style={{ height: `${members.length * 100}svh` }}>
@@ -173,11 +152,11 @@ export default function BandMembersShowcase() {
               custom={entrance}
               variants={photo}
               initial="hidden"
-              animate={isHere && isDeveloped && !isHeld ? "shown" : "hidden"}
+              animate={isHere && isPhoto ? "shown" : "hidden"}
               exit="gone"
               className={`scan absolute inset-0 ${member.isLandscape ? "fade-landscape" : ""}`}
             >
-              {isDeveloped && <Picture member={member} clip={clips[member.id]} />}
+              {(isPhoto || isHeld) && <Picture member={member} clip={clips[member.id]} />}
             </motion.div>
             <div
               aria-hidden
@@ -188,7 +167,7 @@ export default function BandMembersShowcase() {
               className="relative w-full max-w-4xl px-6 pb-24 md:px-16 lg:px-24 short:pb-10"
             >
               <motion.p variants={line} className="mb-3 text-sm text-white/80 short:mb-1">
-                {member.birthDate}
+                <TunedText text={member.birthDate} isOn={isHere} delay={200} />
               </motion.p>
               <motion.h2
                 variants={written}
@@ -197,16 +176,16 @@ export default function BandMembersShowcase() {
                 {member.name}
               </motion.h2>
               <motion.p variants={line} className="mb-4 text-base font-semibold text-white md:mb-6 md:text-xl short:mb-2 short:text-base">
-                {member.role}
+                <TunedText text={member.role} isOn={isHere} delay={350} />
               </motion.p>
               <motion.p
                 variants={line}
                 className="max-w-3xl text-base leading-relaxed text-white/90 md:text-xl lg:text-2xl lg:font-light short:text-sm"
               >
-                {member.bio}
+                <TunedText text={member.bio} isOn={isHere} delay={500} />
               </motion.p>
               <motion.p variants={line} className="mt-5 text-sm text-white/80 italic md:mt-8 md:text-base short:mt-2 short:text-sm">
-                {member.signature}
+                <TunedText text={member.signature} isOn={isHere} delay={900} />
               </motion.p>
               <motion.div variants={line} className="mt-4 md:mt-6 short:mt-1">
                 <button
@@ -226,7 +205,7 @@ export default function BandMembersShowcase() {
         {isLit && (
           <p
             className={`pointer-events-none absolute top-20 left-6 max-w-36 text-sm text-white/80 transition-opacity duration-700 md:left-16 lg:left-24 short:hidden ${
-              isHere && isDeveloped && !hasHeld ? "opacity-100 delay-1000" : "opacity-0"
+              isHere && isPhoto && !hasHeld ? "opacity-100 delay-1000" : "opacity-0"
             }`}
           >
             Hold the picture to turn it into light

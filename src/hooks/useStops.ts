@@ -18,9 +18,16 @@ const isTouch = () => window.matchMedia("(pointer: coarse)").matches;
 const PAGE_KEYS: Record<string, 1 | -1> = { PageDown: 1, PageUp: -1 };
 const ARROW_KEYS: Record<string, 1 | -1> = { ArrowDown: 1, ArrowUp: -1 };
 
+/** Sections with stops that follow each other hand the page over, instead of both pulling at it */
+interface Section {
+  first: () => number;
+  last: () => number;
+  enter: (direction: 1 | -1) => void;
+}
+const sections = new Set<Section>();
+let glides = 0;
+
 interface Options {
-  /** How far above the section to land when leaving upwards, in screens */
-  before?: number;
   /** The stops are the section's children, one after the other, instead of one pinned screen */
   flows?: boolean;
 }
@@ -30,7 +37,7 @@ interface Options {
  * its stops. One short swipe, wheel push or key goes to the next stop, and past the last
  * one the page scrolls on by itself.
  */
-export function useStops(ref: RefObject<HTMLElement | null>, count: number, { before = 1, flows = false }: Options = {}) {
+export function useStops(ref: RefObject<HTMLElement | null>, count: number, { flows = false }: Options = {}) {
   const [stop, setStop] = useState({ index: 0, direction: 1 });
   /** The section has the screen */
   const [isHere, setIsHere] = useState(false);
@@ -64,6 +71,12 @@ export function useStops(ref: RefObject<HTMLElement | null>, count: number, { be
       lastY = window.scrollY;
     };
 
+    const stopGlide = () => {
+      if (gliding) glides--;
+      cancelAnimationFrame(gliding);
+      gliding = 0;
+    };
+
     const pin = (value: boolean) => {
       isPinned = value;
       // While it is pinned, a finger moves between the stops and not the page
@@ -72,7 +85,8 @@ export function useStops(ref: RefObject<HTMLElement | null>, count: number, { be
     };
 
     const glide = (to: () => number, done?: () => void) => {
-      cancelAnimationFrame(gliding);
+      stopGlide();
+      glides++;
       const from = window.scrollY;
       const start = performance.now();
       const length = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : GLIDE_MS;
@@ -86,7 +100,7 @@ export function useStops(ref: RefObject<HTMLElement | null>, count: number, { be
           gliding = requestAnimationFrame(step);
           return;
         }
-        gliding = 0;
+        stopGlide();
         root.style.overflow = "";
         done?.();
       };
@@ -106,17 +120,22 @@ export function useStops(ref: RefObject<HTMLElement | null>, count: number, { be
     const go = (direction: 1 | -1) => {
       const now = performance.now();
       if (now < busyUntil) return;
-      const next = index + direction;
-      if (next >= 0 && next < count) {
+      const to = index + direction;
+      if (to >= 0 && to < count) {
         busyUntil = now + ARRIVAL_MS;
-        index = next;
+        index = to;
         setStop({ index, direction });
         move();
       } else if (direction < 0 && first() < 2) {
         return; // the top of the page
       } else {
         pin(false);
-        glide(() => (direction > 0 ? last() + screen() : first() - screen() * before));
+        const target = () => (direction > 0 ? last() + screen() : first() - screen());
+        const next = [...sections].find(
+          (other) => Math.abs((direction > 0 ? other.first() : other.last()) - target()) < screen() / 2
+        );
+        if (next) next.enter(direction);
+        else glide(target);
       }
     };
     jump.current = (next) => {
@@ -127,9 +146,19 @@ export function useStops(ref: RefObject<HTMLElement | null>, count: number, { be
       move();
     };
 
+    const self: Section = {
+      first,
+      last,
+      enter: (direction) => arrive(direction > 0 ? 0 : count - 1, direction),
+    };
+    sections.add(self);
+
     const onScroll = () => {
-      if (gliding) return;
       const y = window.scrollY;
+      if (glides) {
+        lastY = y;
+        return;
+      }
       const moved = y - lastY;
       const previous = lastY;
       lastY = y;
@@ -216,7 +245,8 @@ export function useStops(ref: RefObject<HTMLElement | null>, count: number, { be
     section.addEventListener("wheel", onWheel, { passive: false });
     return () => {
       cancelAnimationFrame(opening);
-      cancelAnimationFrame(gliding);
+      stopGlide();
+      sections.delete(self);
       clearTimeout(settling);
       root.style.overflow = "";
       window.removeEventListener("scroll", onScroll);
@@ -226,7 +256,7 @@ export function useStops(ref: RefObject<HTMLElement | null>, count: number, { be
       section.removeEventListener("touchmove", onTouchMove);
       section.removeEventListener("wheel", onWheel);
     };
-  }, [ref, count, before, flows]);
+  }, [ref, count, flows]);
 
   return { ...stop, isHere, goTo: useCallback((index: number) => jump.current(index), []) };
 }

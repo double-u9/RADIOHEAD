@@ -1,68 +1,132 @@
 "use client";
 
-import { useCallback, useRef, useState, useEffect } from "react";
-import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { useEffect, useRef } from "react";
+import { useReducedMotion } from "framer-motion";
+import StopRail from "@/components/layout/StopRail";
+import TunedText from "@/components/home/TunedText";
+import { useHold } from "@/hooks/useHold";
+import { useLight } from "@/hooks/useLight";
+import { useStops } from "@/hooks/useStops";
+import { addFigure, readText } from "@/lib/world/figure";
 import type { WorldId } from "@/lib/world/formations";
-import { useMiddle, useWorldStore } from "@/store/world-store";
+import { useWorldStore } from "@/store/world-store";
 
-/** Each line of the story, and the world that appears behind it. */
-const STORY: { text: string; world: WorldId; signal: number }[] = [
-  { text: "1985. Abingdon School, Oxfordshire.", world: "static", signal: 0.35 },
-  { text: "Five teenagers form a band called 'On a Friday'.", world: "static", signal: 0.75 },
-  { text: "1991. They sign to EMI and change their name.", world: "static", signal: 0 },
-  { text: "RADIOHEAD.", world: "signal", signal: 1 },
-  { text: "From the explosive angst of 'Creep'...", world: "pablo-honey", signal: 1 },
-  { text: "...to the dystopian dread of 'OK Computer'...", world: "ok-computer", signal: 1 },
-  { text: "...and the electronic reinvention of 'Kid A'.", world: "kid-a", signal: 1 },
-  { text: "A relentless pursuit of the avant-garde.", world: "moon-shaped-pool", signal: 1 },
-];
-
-function StoryLine({ text, index, progress }: { text: string; index: number; progress: MotionValue<number> }) {
-  const [start, end] = [index / STORY.length, (index + 1) / STORY.length];
-  const at = (part: number) => start + (end - start) * part;
-  const opacity = useTransform(progress, [at(0), at(0.2), at(0.8), at(1)], [0, 1, 1, 0]);
-  const y = useTransform(progress, [at(0), at(0.2), at(0.8), at(1)], [40, 0, 0, -40]);
-  return (
-    <motion.p
-      style={{ opacity, y }}
-      className="absolute inset-0 flex items-center justify-center px-8 text-center text-3xl leading-[1.08] font-black tracking-[-0.04em] text-balance text-white [text-shadow:0_0_40px_#000,0_0_12px_#000] md:text-5xl lg:text-7xl"
-    >
-      {text}
-    </motion.p>
-  );
+interface Beat {
+  /** The words the light writes, in lines */
+  word: string[];
+  /** Width of the longest line, in ems, so it fills the screen */
+  ems: number;
+  before?: string;
+  after?: string;
+  world: WorldId;
+  /** These stay light. The others become type, and the light becomes their world. */
+  stays?: boolean;
 }
 
+const STORY: Beat[] = [
+  {
+    word: ["1985"],
+    ems: 2.55,
+    after: "Five teenagers at Abingdon School, Oxfordshire, form a band called On a Friday.",
+    world: "static",
+    stays: true,
+  },
+  { word: ["1991"], ems: 2.35, after: "They sign to EMI and change their name.", world: "static", stays: true },
+  { word: ["RADIO", "HEAD"], ems: 3.1, world: "signal", stays: true },
+  { word: ["Creep"], ems: 2.95, before: "From the explosive angst of", world: "pablo-honey" },
+  { word: ["OK", "Computer"], ems: 4.75, before: "to the dystopian dread of", world: "ok-computer" },
+  { word: ["Kid A"], ems: 2.6, before: "and the electronic reinvention of", world: "kid-a" },
+  { word: ["avant-", "garde"], ems: 3, before: "A relentless pursuit of the", world: "moon-shaped-pool" },
+];
+
+const idOf = (beat: Beat) => (beat.world === "signal" ? "signal" : `word ${beat.word.join(" ")}`);
+const nameOf = ({ word }: Beat) => word.join(word[0] === "OK" ? " " : "");
+
+/** The band's story, one swipe for each part of it, written by the particles behind the page. */
 export default function BandHistory() {
   const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  const [line, setLine] = useState(0);
-  const [inView, setInView] = useState(false);
-  const unavailable = useWorldStore((s) => s.unavailable);
-  useMiddle(ref, useCallback((inside) => setInView(inside), []));
-
-  useMotionValueEvent(scrollYProgress, "change", (progress) =>
-    setLine(Math.min(STORY.length - 1, Math.max(0, Math.floor(progress * STORY.length))))
-  );
+  const stageRef = useRef<HTMLDivElement>(null);
+  const { index, isHere, goTo } = useStops(ref, STORY.length);
+  const hasNoScene = useWorldStore((s) => s.unavailable);
+  const reducedMotion = useReducedMotion();
+  const isLit = !hasNoScene && !reducedMotion;
+  const isHeld = useHold(ref, isHere && isLit);
+  const beat = STORY[index];
+  const isType = useLight({
+    id: idOf(beat),
+    world: beat.world,
+    light: 0.6,
+    isHere,
+    isLit,
+    isHeld: isHeld && !beat.stays,
+    stays: beat.stays,
+  });
 
   useEffect(() => {
-    if (!inView) return;
-    const { world, signal } = STORY[line];
-    useWorldStore.getState().show(world, { signal, light: world === "signal" || world === "static" ? 1 : 0.6 });
-  }, [inView, line]);
+    const stage = stageRef.current;
+    if (!stage) return;
+    STORY.forEach((beat, i) => {
+      if (beat.world === "signal") return; // has a shape of its own
+      const word = stage.querySelectorAll<HTMLElement>("[data-word]")[i];
+      addFigure(idOf(beat), {
+        world: beat.world,
+        near: [STORY[i + 1], STORY[i - 1]].filter(Boolean).map(idOf),
+        load: () => readText(word, stage),
+      });
+    });
+  }, []);
 
   return (
-    <section ref={ref} className="relative h-[560vh]">
-      <div className="sticky top-0 h-svh w-full overflow-hidden">
-        {STORY.map(({ text, world }, i) =>
-          // The particles write the band's name themselves
-          world === "signal" && !unavailable ? (
-            <p key={text} className="sr-only">
-              {text}
-            </p>
-          ) : (
-            <StoryLine key={text} text={text} index={i} progress={scrollYProgress} />
-          )
-        )}
+    <section
+      ref={ref}
+      aria-label="The story"
+      className="relative select-none"
+      style={{ height: `${STORY.length * 100}svh` }}
+    >
+      <div ref={stageRef} className="sticky top-0 h-dvh w-full overflow-hidden">
+        {STORY.map((beat, i) => {
+          const isOn = isHere && i === index;
+          const { word, ems, before, after } = beat;
+          return (
+            <div
+              key={word[0]}
+              className={`absolute inset-0 flex flex-col justify-center gap-5 px-6 pb-16 transition-opacity md:gap-8 md:px-16 lg:px-24 short:gap-2 short:pt-10 short:pb-6 ${
+                isOn ? "opacity-100 duration-200" : "pointer-events-none opacity-0 duration-300"
+              }`}
+            >
+              {before && (
+                <p className="max-w-[18ch] text-2xl leading-tight font-semibold tracking-[-0.02em] text-white md:max-w-none md:text-4xl short:max-w-none short:text-xl">
+                  <TunedText text={before} isOn={isOn} delay={150} />
+                </p>
+              )}
+              <p
+                data-word
+                className={`scan leading-[0.84] font-black tracking-[-0.055em] whitespace-nowrap text-white ${
+                  isOn && isType ? "story-type" : "opacity-0"
+                }`}
+                style={{ fontSize: `min(${(84 / ems).toFixed(1)}vw, ${word.length > 1 ? 34 : 52}svh)` }}
+              >
+                {word.map((part) => (
+                  <span key={part} className="block">
+                    {part}
+                  </span>
+                ))}
+              </p>
+              {after && (
+                <p className="max-w-[24ch] text-2xl leading-tight font-semibold tracking-[-0.02em] text-balance text-white md:max-w-[34ch] md:text-4xl short:text-xl">
+                  <TunedText text={after} isOn={isOn} delay={650} />
+                </p>
+              )}
+            </div>
+          );
+        })}
+        <StopRail
+          label="The story"
+          names={STORY.map(nameOf)}
+          index={index}
+          onPick={goTo}
+          className={`absolute transition-opacity duration-500 ${isHere ? "" : "pointer-events-none opacity-0"}`}
+        />
       </div>
     </section>
   );
