@@ -33,6 +33,7 @@
 
 /* ─── Base ──────────────────────────────────────────── */
 html {
+  --mood: #ff3b30;
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -410,6 +411,43 @@ body.vanished > section[aria-label="Music player"] {
     visibility 0s 1.6s;
 }
 
+/* The menu and the search take the page's place, and leave its world */
+body > .search-button,
+body > main {
+  transition: opacity 0.35s ease;
+}
+body.page-away > main,
+body.page-away > .search-button,
+body.page-away.header-away > header,
+body.page-away > section[aria-label="Music player"] {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+/* ─── Songs ─────────────────────────────────────────── */
+/* The song in the middle of the screen is tuned in, the others wait on either side */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .tune-row {
+      transform-origin: left center;
+      animation: tune-row linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes tune-row {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.78);
+  }
+  32%,
+  68% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 /* ─── Radio dial ────────────────────────────────────── */
 .dial {
   --mhz: 76px;
@@ -475,7 +513,7 @@ body.vanished > section[aria-label="Music player"] {
   inset-inline: 0;
   text-align: center;
   font-weight: 400;
-  color: #ff2a1f;
+  color: var(--mood);
 }
 /* The foot of a wide photo on a phone, where it ends in the middle of the screen */
 .scan.fade-landscape {

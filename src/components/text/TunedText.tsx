@@ -2,8 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import { useInView, useReducedMotion } from "framer-motion";
+import { moodOf } from "@/lib/world/moods";
+import { useWorldStore } from "@/store/world-store";
 
-const NOISE = "/\\|-_=+*#%:.<>01";
 /** All letters are there after about this long */
 const TUNE_MS = 900;
 const FLICKER_MS = 55;
@@ -27,13 +28,15 @@ export default function TunedText({ text, isOn, delay = 0 }: { text: string; isO
     set("off");
     const found = letters.map((_, i) => (i / letters.length) * TUNE_MS * 0.7 + Math.random() * TUNE_MS * 0.3);
     const start = performance.now() + delay;
+    const { id, guest } = useWorldStore.getState();
+    const { noise } = moodOf(guest?.id ?? id);
     const timer = setInterval(() => {
       const at = performance.now() - start;
       letters.forEach((letter, i) => {
         if (letter.dataset.letter === "clear" || at < found[i] - 320) return;
         const isFound = at >= found[i];
         letter.dataset.letter = isFound ? "clear" : "noise";
-        if (!isFound) letter.dataset.noise = NOISE[Math.floor(Math.random() * NOISE.length)];
+        if (!isFound) letter.dataset.noise = noise[Math.floor(Math.random() * noise.length)];
       });
       if (at > TUNE_MS) clearInterval(timer);
     }, FLICKER_MS);

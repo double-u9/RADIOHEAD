@@ -37,6 +37,7 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Radi
 ## Features
 
 - **A world for every album:** one cloud of particles lives behind the whole site and flies into a new shape for each album: a flower, a rib cage that breathes, a motorway junction, mountains, a labyrinth, a city, a rainbow, a tree and a moon over water. Its colours come from the album's cover, and it moves with the music.
+- **One mood at a time:** the world that is on gives the whole interface its colour and its kind of static. The menu shows the world of each place while your thumb slides over it, and the search brings in the world of what it finds.
 - **The radio:** every album broadcasts on its year, so *OK Computer* (1997) is on 97.0 MHz. Turn the dial and the world and the music sink into static until the next station comes in.
 - **Worlds that follow the song:** a quiet verse gathers the world and a loud chorus opens it. The flower of *Pablo Honey* closes into a bud, the peaks of *Kid A* freeze and crack, and the tide of *A Moon Shaped Pool* rises to the moon.
 - **Search:** finds any song on the site by its title, album or a line of its lyrics, and a timed line starts the song right there. Press `/`, or the button by your thumb on a phone.

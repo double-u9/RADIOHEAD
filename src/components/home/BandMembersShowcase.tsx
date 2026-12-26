@@ -192,7 +192,7 @@ export default function BandMembersShowcase() {
                   type="button"
                   aria-haspopup="dialog"
                   onClick={() => setWatched(member)}
-                  className={`-ml-2 flex min-h-11 items-center gap-3 rounded-full px-2 text-left text-sm font-semibold text-white transition-colors hover:text-red-500 md:text-base ${FOCUS_RING}`}
+                  className={`-ml-2 flex min-h-11 items-center gap-3 rounded-full px-2 text-left text-sm font-semibold text-white transition-colors hover:text-(--mood) md:text-base ${FOCUS_RING}`}
                 >
                   <Play aria-hidden size={18} className="shrink-0 fill-current" />
                   Watch them play {member.live.title}

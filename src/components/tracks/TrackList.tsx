@@ -5,6 +5,7 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown, ListPlus, Play } from "lucide-react";
 import { FOCUS_RING, IconButton, PlayingBars } from "@/components/player/controls";
+import LiveWave from "@/components/tracks/LiveWave";
 import { getCoverUrl, trackKey } from "@/lib/player-media";
 import { usePlayerStore } from "@/store/player-store";
 import type { Album, Track } from "@/types";
@@ -65,14 +66,15 @@ export default function TrackList({ album, tracks = album.tracks, covers = false
         const hasNotes = !!(track.description || track.funFacts?.length || track.productionNotes);
         return (
           <li key={trackKey(album, track)} className="border-t border-white/15 last:border-b">
-            <div className={`flex items-center transition-colors ${isActive ? "bg-white/10" : "hover:bg-white/5"}`}>
+            <div className="relative flex items-center">
+              {isActive && <LiveWave isPlaying={isPlaying} />}
               <button
                 type="button"
                 aria-label={`${isActive && isPlaying ? "Pause" : "Play"} ${track.title}`}
                 onClick={() => (isActive ? togglePlay() : playTrack(album, track))}
-                className={`group flex min-h-16 min-w-0 flex-1 items-center gap-4 py-2 text-left ${FOCUS_RING}`}
+                className={`group relative flex min-h-18 min-w-0 flex-1 items-center gap-3 py-3 text-left ${FOCUS_RING}`}
               >
-                <span className="relative flex h-11 w-10 shrink-0 items-center justify-center overflow-hidden text-sm text-white/70 tabular-nums md:w-12">
+                <span className="relative flex h-11 w-10 shrink-0 items-center justify-center overflow-hidden text-sm font-semibold text-(--mood) tabular-nums md:w-12">
                   {covers && (
                     <Image
                       src={getCoverUrl(album, track)}
@@ -94,13 +96,16 @@ export default function TrackList({ album, tracks = album.tracks, covers = false
                   </span>
                 </span>
                 <span
-                  className={`min-w-0 flex-1 text-base leading-snug break-words md:text-xl ${
-                    isActive ? "font-bold text-white" : "font-medium text-white/90 group-hover:text-white"
-                  }`}
+                  className={`tune-row min-w-0 flex-1 leading-[1.05] font-black tracking-[-0.035em] text-balance break-words transition-colors ${
+                    covers ? "text-xl md:text-3xl" : "text-[min(1.6rem,6.4vw)] md:text-5xl"
+                  } ${isActive ? "text-(--mood)" : "text-white group-hover:text-(--mood) group-active:text-(--mood)"}`}
                 >
                   {track.title}
+                  <span className="mt-1.5 block text-xs font-medium tracking-normal text-white/70 tabular-nums md:hidden">
+                    {track.duration}
+                  </span>
                 </span>
-                <span className="shrink-0 px-1 text-sm text-white/70 tabular-nums">{track.duration}</span>
+                <span className="hidden shrink-0 px-1 text-sm text-white/70 tabular-nums md:block">{track.duration}</span>
               </button>
               {hasQueue && <QueueButton album={album} track={track} />}
               {hasNotes && (
