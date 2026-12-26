@@ -50,6 +50,8 @@ async function open() {
     socket.onopen = resolve;
     socket.onerror = reject;
   });
+  // The address is known before the page is there, and until then it has no storage
+  await until(() => run('document.readyState === "complete" && !!sessionStorage'), "the page is loaded");
 }
 let id = 0;
 function run(expression) {

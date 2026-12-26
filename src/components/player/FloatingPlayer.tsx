@@ -21,6 +21,7 @@ function useKeyboardShortcuts() {
       const s = usePlayerStore.getState();
       const target = e.target as HTMLElement;
       const world = useWorldStore.getState();
+      if (world.guessing) return;
       const isTyping = target.closest?.("textarea, select, [contenteditable], input:not([type='range'])");
       if (e.code === "KeyH" && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !isTyping && !s.isHelpOpen) {
         if (s.isExpanded) s.toggleExpanded();
@@ -71,6 +72,7 @@ function useKeyboardShortcuts() {
 
 /** Lock screen, headset and media key controls. */
 function useMediaSession() {
+  const isGuessing = useWorldStore((s) => s.guessing);
   const album = usePlayerStore((s) => s.currentAlbum);
   const track = usePlayerStore((s) => s.currentTrack);
   const isPlaying = usePlayerStore((s) => s.isPlaying);
@@ -78,12 +80,12 @@ function useMediaSession() {
   useEffect(() => {
     if (!("mediaSession" in navigator) || !track || !album) return;
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: track.title,
+      title: isGuessing ? "Name the song" : track.title,
       artist: "Radiohead",
-      album: album.title,
-      artwork: [{ src: new URL(getCoverUrl(album, track), location.origin).href, sizes: "512x512" }],
+      album: isGuessing ? "" : album.title,
+      artwork: isGuessing ? [] : [{ src: new URL(getCoverUrl(album, track), location.origin).href, sizes: "512x512" }],
     });
-  }, [album, track]);
+  }, [album, track, isGuessing]);
 
   useEffect(() => {
     if (!("mediaSession" in navigator) || !track) return;
@@ -149,6 +151,7 @@ export default function FloatingPlayer() {
   const isQueueOpen = usePlayerStore((s) => s.isQueueOpen);
   const isHelpOpen = usePlayerStore((s) => s.isHelpOpen);
   const toggleQueue = usePlayerStore((s) => s.toggleQueue);
+  const isGuessing = useWorldStore((s) => s.guessing);
   const { available, loading, lyrics } = useLyrics(album, track);
 
   useEffect(() => usePlayerStore.getState().init(), []);
@@ -158,7 +161,7 @@ export default function FloatingPlayer() {
   useSleepTimer();
   useBackButton(isQueueOpen && !isExpanded, () => usePlayerStore.setState({ isQueueOpen: false }));
 
-  if (!album || !track) return null;
+  if (!album || !track || isGuessing) return null;
 
   return (
     <>

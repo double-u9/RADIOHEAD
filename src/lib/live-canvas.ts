@@ -12,9 +12,10 @@ export interface Pen {
  * then instead of on every frame, because reading them makes the browser lay the page out
  * again, and a touch screen gets 30 pictures a second, which is plenty for a thin line.
  *
- * `draw` returns false when nothing moves any more. Call the returned `wake` to go on.
+ * `draw` returns false when nothing moves any more. Call the returned `wake` to go on. A number
+ * is a rest: so many milliseconds until the next picture, unless `wake` comes first.
  */
-export function liveCanvas(canvas: HTMLCanvasElement, draw: (ctx: CanvasRenderingContext2D, pen: Pen) => boolean) {
+export function liveCanvas(canvas: HTMLCanvasElement, draw: (ctx: CanvasRenderingContext2D, pen: Pen) => boolean | number) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return { wake() {}, stop() {} };
   const gap = window.matchMedia("(pointer: coarse)").matches ? 28 : 14;
@@ -23,6 +24,7 @@ export function liveCanvas(canvas: HTMLCanvasElement, draw: (ctx: CanvasRenderin
   let drawnAt = 0;
   let coloredAt = -Infinity;
   let isSeen = true;
+  let rest: ReturnType<typeof setTimeout> | undefined;
 
   const paint = (now: number) => {
     if (now - coloredAt > SETTLE_MS) {
@@ -39,9 +41,12 @@ export function liveCanvas(canvas: HTMLCanvasElement, draw: (ctx: CanvasRenderin
   const loop = (now: number) => {
     frame = 0;
     if (!isSeen) return;
-    if (now - drawnAt < gap || paint(now)) frame = requestAnimationFrame(loop);
+    const more = now - drawnAt < gap || paint(now);
+    if (typeof more === "number") rest = setTimeout(wake, more);
+    else if (more) frame = requestAnimationFrame(loop);
   };
   const wake = () => {
+    clearTimeout(rest);
     if (!frame) frame = requestAnimationFrame(loop);
   };
 
@@ -64,6 +69,7 @@ export function liveCanvas(canvas: HTMLCanvasElement, draw: (ctx: CanvasRenderin
     wake,
     stop() {
       cancelAnimationFrame(frame);
+      clearTimeout(rest);
       sizes.disconnect();
       sight.disconnect();
     },
