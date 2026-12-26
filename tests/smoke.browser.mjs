@@ -89,7 +89,7 @@ test("the opening screen lets the visitor in", async () => {
   await page.keyboard.press("Shift+Tab");
   assert.equal(await page.evaluate(() => document.activeElement.textContent), "Enter without sound");
   await page.keyboard.press("Enter");
-  await page.getByText("Tap to tune in").waitFor({ state: "detached" });
+  await page.getByRole("dialog", { name: "Radiohead" }).waitFor({ state: "detached" });
 });
 
 test("an album plays, pauses and opens in the player", async () => {
@@ -253,6 +253,32 @@ test("one push of the wheel is one album, and the arrows belong to the volume on
   await at("Kid A");
   await page.keyboard.press("PageDown");
   await at("Amnesiac");
+});
+
+test("the menu shows the world of each place, and gives the page's own back", async () => {
+  await page.setViewportSize({ width: 400, height: 800 });
+  await open("/albums/ok-computer");
+  const mood = () => page.evaluate(() => document.documentElement.style.getPropertyValue("--mood"));
+  const own = await mood();
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("link", { name: "Mini Discs" }).focus();
+  await page.waitForFunction((own) => document.documentElement.style.getPropertyValue("--mood") !== own, own);
+  await page.keyboard.press("Escape");
+  await page.waitForFunction((own) => document.documentElement.style.getPropertyValue("--mood") === own, own);
+  await visible("main");
+
+  // A thumb that slides from one place to another goes where it lets go
+  await page.getByRole("button", { name: "Menu" }).click();
+  const middle = async (name) => {
+    const { x, y, width, height } = await page.locator("#mobile-menu").getByRole("link", { name }).boundingBox();
+    return [x + width / 4, y + height / 2];
+  };
+  await page.waitForTimeout(500);
+  await page.mouse.move(...(await middle("Albums")));
+  await page.mouse.down();
+  await page.mouse.move(...(await middle("B-Sides")), { steps: 5 });
+  await page.mouse.up();
+  await page.waitForURL("**/b-sides");
 });
 
 test("the radio tunes from the keyboard, and pausing turns it off", async () => {

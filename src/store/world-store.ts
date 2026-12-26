@@ -21,6 +21,8 @@ interface WorldState {
   entered: boolean;
   /** A film is on, and everything else is silent */
   watching: boolean;
+  /** Shown instead of the page's own world, by the menu and the search. See useGuestWorld. */
+  guest: { id: SceneId; light: number } | null;
   /** WebGL is missing, so nothing is drawn behind the page */
   unavailable: boolean;
   show: (id: SceneId, options?: Partial<Pick<WorldState, "light" | "fades" | "signal" | "aside">>) => void;
@@ -37,6 +39,7 @@ export const useWorldStore = create<WorldState>((set) => ({
   vanished: false,
   entered: false,
   watching: false,
+  guest: null,
   unavailable: false,
   show: (id, { light = 1, fades = false, signal = 1, aside = false } = {}) =>
     set({ id, light, fades, signal, aside }),

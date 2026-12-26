@@ -10,18 +10,20 @@ import { FOCUS_RING, IconButton } from "@/components/player/controls";
 import { QueueButton } from "@/components/tracks/TrackList";
 import { albums } from "@/data/albums";
 import { useBackButton } from "@/hooks/useBackButton";
+import { useGuestWorld } from "@/hooks/useGuestWorld";
 import { useModal } from "@/hooks/useModal";
-import { getCoverUrl, trackKey } from "@/lib/player-media";
+import { getAlbumWorld, getCoverUrl, trackKey } from "@/lib/player-media";
 import { searchSongs, simplify, type Match } from "@/lib/search";
+import type { SceneId } from "@/lib/world/scene";
 import { usePlayerStore } from "@/store/player-store";
 import { useSearchStore } from "@/store/search-store";
 import { useWorldStore } from "@/store/world-store";
 
 const PAGES = [
-  ...albums.map(({ id, title, year }) => ({ href: `/albums/${id}`, title, detail: `Album, ${year}` })),
-  { href: "/b-sides", title: "B-Sides", detail: "Collection" },
-  { href: "/minidiscs", title: "Mini Discs", detail: "Collection" },
-  { href: "/towering", title: "Towering Above the Rest", detail: "Collection" },
+  ...albums.map(({ id, title, year }) => ({ href: `/albums/${id}`, world: id, title, detail: `Album, ${year}` })),
+  { href: "/b-sides", world: "b-sides", title: "B-Sides", detail: "Collection" },
+  { href: "/minidiscs", world: "minidiscs", title: "Mini Discs", detail: "Collection" },
+  { href: "/towering", world: "towering", title: "Towering Above the Rest", detail: "Collection" },
 ];
 
 /** The part of a line that was asked for stands out. Accents and punctuation can hide it. */
@@ -32,7 +34,7 @@ function Marked({ text, query }: { text: string; query: string }): ReactNode {
   return (
     <>
       {text.slice(0, at)}
-      <mark className="bg-transparent font-semibold text-white">{text.slice(at, end)}</mark>
+      <mark className="bg-transparent font-semibold text-(--mood)">{text.slice(at, end)}</mark>
       {text.slice(end)}
     </>
   );
@@ -58,6 +60,15 @@ function Panel() {
   const matches = useMemo(() => searchSongs(songs, query), [songs, query]);
   const pages = plain ? PAGES.filter(({ title }) => ` ${simplify(title)}`.includes(` ${plain}`)).slice(0, 2) : [];
   const best = matches[0];
+
+  // The world of what is found comes in behind the list
+  const found = pages[0]?.world ?? (best ? getAlbumWorld(best.song.album) : null);
+  const [shown, setShown] = useState<SceneId | null>(null);
+  useEffect(() => {
+    const timer = setTimeout(() => setShown(found), 260);
+    return () => clearTimeout(timer);
+  }, [found]);
+  useGuestWorld(true, shown, 0.42, true);
 
   useModal(rootRef, inputRef);
   useBackButton(true, close);
@@ -106,7 +117,7 @@ function Panel() {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
-      className="fixed inset-x-0 top-0 z-[80] flex h-dvh flex-col-reverse bg-black/96 outline-none md:flex-col"
+      className="fixed inset-x-0 top-0 z-[80] flex h-dvh flex-col-reverse bg-black/45 outline-none md:flex-col"
     >
       <form
         role="search"
@@ -129,7 +140,7 @@ function Panel() {
           placeholder="Song, album or lyric"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          className="h-18 min-w-0 flex-1 bg-transparent text-2xl font-bold tracking-[-0.02em] text-white outline-none placeholder:text-white/50 md:h-24 md:text-5xl short:h-14 short:text-2xl"
+          className="h-18 min-w-0 flex-1 bg-transparent text-3xl font-black tracking-[-0.04em] text-white caret-(--mood) outline-none placeholder:text-white/50 md:h-24 md:text-5xl short:h-14 short:text-2xl"
         />
         <IconButton label="Close search" onClick={close} className="-mr-2.5">
           <X size={22} />
@@ -156,7 +167,7 @@ function Panel() {
                   onClick={close}
                   className={`flex min-h-16 flex-col justify-center py-2 hover:bg-white/5 ${FOCUS_RING}`}
                 >
-                  <span className="text-2xl leading-tight font-black tracking-[-0.03em] text-white">{title}</span>
+                  <span className="text-4xl leading-none font-black tracking-[-0.045em] text-white md:text-5xl">{title}</span>
                   <span className="text-sm text-white/70">{detail}</span>
                 </Link>
               </li>
@@ -177,7 +188,7 @@ function Panel() {
                       {cover && <Image src={cover} alt="" fill sizes="48px" className="object-cover" />}
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="text-base leading-snug font-medium break-words text-white md:text-lg">{track.title}</span>
+                      <span className="text-xl leading-tight font-black tracking-[-0.03em] break-words text-white md:text-2xl">{track.title}</span>
                       <span className="text-sm leading-snug text-white/70">
                         {match.line ? <Marked text={match.line.text} query={query} /> : album.title}
                       </span>

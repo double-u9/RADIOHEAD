@@ -24,7 +24,7 @@ export default function StopRail({ label, names, index, onPick, className }: Pro
         >
           <span
             className={`h-0.5 transition-all duration-500 ${
-              i === index ? "w-6 bg-red-600" : "w-3 bg-white/50 group-hover:w-5 group-hover:bg-white"
+              i === index ? "w-6 bg-(--mood)" : "w-3 bg-white/50 group-hover:w-5 group-hover:bg-white"
             }`}
           />
         </button>

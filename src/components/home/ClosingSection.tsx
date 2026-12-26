@@ -3,6 +3,7 @@
 import { useCallback, useRef } from "react";
 import Link from "next/link";
 import { FOCUS_RING } from "@/components/player/controls";
+import TunedText from "@/components/text/TunedText";
 import { DisappearButton } from "@/components/world/Vanish";
 import { useMiddle, useWorldStore } from "@/store/world-store";
 
@@ -25,16 +26,16 @@ export default function ClosingSection() {
   return (
     <footer ref={ref} className="flex min-h-svh flex-col justify-end gap-16 px-6 pt-32 pb-20 md:px-12">
       <nav aria-label="Archives" className="flex flex-col">
-        {ARCHIVES.map(({ href, label, note }) => (
+        {ARCHIVES.map(({ href, label, note }, i) => (
           <Link
             key={href}
             href={href}
             className={`group flex flex-col gap-1 border-t border-white/20 py-5 md:flex-row md:items-baseline md:justify-between md:gap-8 ${FOCUS_RING}`}
           >
             <span className="text-3xl font-black tracking-[-0.03em] text-white transition-transform duration-500 ease-out group-hover:translate-x-3 md:text-6xl">
-              {label}
+              <TunedText text={label} delay={i * 120} />
             </span>
-            <span className="text-sm text-white/75 md:text-right">{note}</span>
+            <span className="text-sm text-white/75 md:text-right"><TunedText text={note} delay={300 + i * 120} /></span>
           </Link>
         ))}
       </nav>

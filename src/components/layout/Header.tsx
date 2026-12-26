@@ -5,16 +5,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { DisappearButton } from "@/components/world/Vanish";
+import TunedText from "@/components/text/TunedText";
 import { useBackButton } from "@/hooks/useBackButton";
+import { useGuestWorld } from "@/hooks/useGuestWorld";
 import { useSearchStore } from "@/store/search-store";
 import { useWorldStore } from "@/store/world-store";
 
 const NAV_LINKS = [
-  { href: "/", label: "Home" },
-  { href: "/albums", label: "Albums" },
-  { href: "/b-sides", label: "B-Sides" },
-  { href: "/minidiscs", label: "Mini Discs" },
-  { href: "/towering", label: "Towering Above the Rest" },
+  { href: "/", label: "Home", world: "signal" },
+  { href: "/albums", label: "Albums", world: "in-rainbows" },
+  { href: "/b-sides", label: "B-Sides", world: "b-sides" },
+  { href: "/minidiscs", label: "Mini Discs", world: "minidiscs" },
+  { href: "/towering", label: "Towering Above the Rest", world: "towering" },
 ];
 
 export default function Header() {
@@ -24,7 +26,25 @@ export default function Header() {
 
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
-  useBackButton(isMenuOpen, () => setIsMenuOpen(false));
+  const here = Math.max(0, NAV_LINKS.findIndex(({ href }) => isActive(href)));
+  /** The place under the finger. Its world is on while it is there. */
+  const [pointed, setPointed] = useState<number | null>(null);
+  const place = pointed ?? here;
+  useGuestWorld(isMenuOpen, NAV_LINKS[place].world, 0.95);
+
+  const closeMenu = () => {
+    setIsMenuOpen(false);
+    setPointed(null);
+  };
+  /** Sliding a thumb along the list goes through the worlds, and letting go goes there */
+  const slide = (e: React.PointerEvent) => {
+    const link = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("[data-place]");
+    if (link) setPointed(Number(link.dataset.place));
+    return link;
+  };
+  const pressed = useRef<number | null>(null);
+
+  useBackButton(isMenuOpen, () => closeMenu());
 
   // While the mobile menu is open: lock page scroll, close on Escape or when the desktop nav appears
   useEffect(() => {
@@ -35,11 +55,11 @@ export default function Header() {
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      setIsMenuOpen(false);
+      closeMenu();
       toggleRef.current?.focus();
     };
     const desktop = window.matchMedia("(min-width: 64rem)");
-    const onDesktop = () => setIsMenuOpen(false);
+    const onDesktop = () => closeMenu();
 
     window.addEventListener("keydown", onKeyDown);
     desktop.addEventListener("change", onDesktop);
@@ -52,7 +72,7 @@ export default function Header() {
 
   // Disappearing takes the menu with it
   useEffect(
-    () => useWorldStore.subscribe(({ vanished }) => vanished && setIsMenuOpen(false)),
+    () => useWorldStore.subscribe(({ vanished }) => vanished && closeMenu()),
     []
   );
 
@@ -68,7 +88,7 @@ export default function Header() {
           {/* Logo — just text */}
           <Link
             href="/"
-            onClick={() => setIsMenuOpen(false)}
+            onClick={() => closeMenu()}
             className="nav-link text-base font-black tracking-[-0.02em] text-white"
           >
             Radiohead
@@ -119,23 +139,39 @@ export default function Header() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="lg:hidden fixed inset-0 z-[90] flex mobile-menu flex-col overflow-y-auto bg-black/80 px-6 md:px-12 pt-28 pb-12"
+            className="lg:hidden fixed inset-0 z-[90] flex mobile-menu flex-col overflow-y-auto bg-gradient-to-t from-black/70 to-transparent px-6 md:px-12 pt-28 pb-10"
           >
             {/* At the foot of the screen, where the thumb is */}
-            {NAV_LINKS.map(({ href, label }) => (
-              <Link
-                key={href}
-                href={href}
-                onClick={() => setIsMenuOpen(false)}
-                aria-current={isActive(href) ? "page" : undefined}
-                className={`border-b border-white/20 py-5 first:mt-auto text-4xl leading-none font-black tracking-[-0.03em] transition-colors ${
-                  isActive(href) ? "text-white" : "text-white/70 active:text-white"
-                }`}
-              >
-                {label}
-              </Link>
-            ))}
-            <DisappearButton className="mt-8 w-fit" />
+            <div
+              className="mt-auto flex touch-none flex-col"
+              onPointerDown={(e) => {
+                pressed.current = Number(slide(e)?.dataset.place ?? -1);
+              }}
+              onPointerMove={slide}
+              onPointerUp={(e) => {
+                const link = slide(e);
+                // A tap is a click already. This is for a thumb that slid here from another place.
+                if (link && Number(link.dataset.place) !== pressed.current) link.click();
+              }}
+            >
+              {NAV_LINKS.map(({ href, label }, i) => (
+                <Link
+                  key={href}
+                  href={href}
+                  data-place={i}
+                  draggable={false}
+                  onFocus={() => setPointed(i)}
+                  onClick={closeMenu}
+                  aria-current={i === here && isActive(href) ? "page" : undefined}
+                  className={`origin-left py-3 text-[clamp(2rem,11.5vw,4.5rem)] leading-[0.92] font-black tracking-[-0.05em] transition-[color,transform,opacity] duration-300 outline-none short:py-1 short:text-3xl ${
+                    i === place ? "translate-x-2 text-white" : "scale-[0.82] text-white/60"
+                  }`}
+                >
+                  <TunedText text={label} isOn delay={i * 70} />
+                </Link>
+              ))}
+            </div>
+            <DisappearButton className="mt-6 w-fit" />
           </motion.nav>
         )}
       </AnimatePresence>

@@ -33,7 +33,7 @@ export default function AlbumStrip({ album }: { album: Album }) {
                 isActive ? "bg-white/45" : "bg-white/25 group-hover:bg-white/60"
               }`}
             >
-              {isActive && <span className="absolute inset-y-0 left-0 bg-white" style={{ width: `${played}%` }} />}
+              {isActive && <span className="absolute inset-y-0 left-0 bg-(--mood)" style={{ width: `${played}%` }} />}
             </span>
           </button>
         );

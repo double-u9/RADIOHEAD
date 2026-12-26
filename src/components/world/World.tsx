@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { useReducedMotion } from "framer-motion";
 import { audioEngine } from "@/lib/audio-engine";
 import { getAlbumWorld } from "@/lib/player-media";
-import { WorldScene } from "@/lib/world/scene";
+import { moodOf } from "@/lib/world/moods";
+import { WorldScene, type SceneId } from "@/lib/world/scene";
 import { usePlayerStore } from "@/store/player-store";
 import { useWorldStore } from "@/store/world-store";
 
@@ -76,13 +77,14 @@ export default function World() {
       const player = usePlayerStore.getState();
       const { input } = scene;
       input.scroll = window.scrollY;
-      input.signal = world.vanished ? 1 : world.signal;
+      input.signal = world.vanished || world.guest ? 1 : world.signal;
       const read = Math.min(1, window.scrollY / (window.innerHeight * 0.75));
-      input.light = world.vanished ? 1 : world.light * (world.fades ? 1 - read * (1 - FADED) : 1);
+      const guest = world.vanished ? null : world.guest;
+      input.light = world.vanished ? 1 : guest ? guest.light : world.light * (world.fades ? 1 - read * (1 - FADED) : 1);
       input.roaming = world.vanished;
-      input.aside = world.aside && !world.vanished;
+      input.aside = (world.aside || !!guest) && !world.vanished;
 
-      const id = world.vanished && player.currentAlbum ? getAlbumWorld(player.currentAlbum) : world.id;
+      const id = world.vanished && player.currentAlbum ? getAlbumWorld(player.currentAlbum) : (guest?.id ?? world.id);
       const shown = scene.show(id);
 
       if (reducedMotion) {
@@ -147,6 +149,16 @@ export default function World() {
       scene.dispose();
     };
   }, [reducedMotion, restored]);
+
+  // The whole interface takes the colour of the world
+  useEffect(() => {
+    const paint = ({ id, guest }: { id: SceneId; guest: { id: SceneId } | null }) =>
+      document.documentElement.style.setProperty("--mood", moodOf(guest?.id ?? id).accent);
+    paint(useWorldStore.getState());
+    return useWorldStore.subscribe((state, previous) => {
+      if (state.id !== previous.id || state.guest !== previous.guest) paint(state);
+    });
+  }, []);
 
   // A page change always brings the page back
   useEffect(() => useWorldStore.getState().setVanished(false), [pathname]);

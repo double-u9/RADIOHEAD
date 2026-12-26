@@ -5,7 +5,7 @@ import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion, type Variants } from "framer-motion";
 import { ChevronDown, Play } from "lucide-react";
 import { Rock_Salt } from "next/font/google";
-import TunedText from "@/components/home/TunedText";
+import TunedText from "@/components/text/TunedText";
 import LiveVideo from "@/components/home/LiveVideo";
 import StopRail from "@/components/layout/StopRail";
 import { FOCUS_RING } from "@/components/player/controls";
@@ -192,7 +192,7 @@ export default function BandMembersShowcase() {
                   type="button"
                   aria-haspopup="dialog"
                   onClick={() => setWatched(member)}
-                  className={`-ml-2 flex min-h-11 items-center gap-3 rounded-full px-2 text-left text-sm font-semibold text-white transition-colors hover:text-red-500 md:text-base ${FOCUS_RING}`}
+                  className={`-ml-2 flex min-h-11 items-center gap-3 rounded-full px-2 text-left text-sm font-semibold text-white transition-colors hover:text-(--mood) md:text-base ${FOCUS_RING}`}
                 >
                   <Play aria-hidden size={18} className="shrink-0 fill-current" />
                   Watch them play {member.live.title}
