@@ -15,6 +15,8 @@ import { useMiddle, useWorldStore } from "@/store/world-store";
 const SPAN = MAX_MHZ - MIN_MHZ;
 /** Wait this long on a station before asking for its music, so a fast turn loads nothing */
 const TUNE_MS = 140;
+/** Keys pressed closer together than this count on from the station they were heading for */
+const STEP_MS = 700;
 const START_STATION = STATIONS.findIndex(({ album }) => album.id === "ok-computer");
 
 const toPercent = (mhz: number) => `${((mhz - MIN_MHZ) / SPAN) * 100}%`;
@@ -31,6 +33,7 @@ export default function RadioDial() {
   const mhz = useRef(STATIONS[START_STATION].mhz);
   const inView = useRef(false);
   const tuneTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const heading = useRef({ index: 0, at: -Infinity });
   const drag = useRef<{ x: number; left: number } | null>(null);
 
   const [station, setStation] = useState(START_STATION);
@@ -124,47 +127,63 @@ export default function RadioDial() {
     []
   );
 
+  const setPower = (on: boolean) => {
+    setIsOn(on);
+    isOnRef.current = on;
+    if (on) return;
+    clearTimeout(tuneTimer.current);
+    audioEngine.setReception(1);
+  };
+
   const togglePower = () => {
-    const next = !isOn;
-    setIsOn(next);
-    isOnRef.current = next;
-    if (next) {
+    setPower(!isOn);
+    if (isOn) {
+      usePlayerStore.getState().pause();
+    } else {
       tuneTo(station);
       update();
-    } else {
-      clearTimeout(tuneTimer.current);
-      audioEngine.setReception(1);
-      usePlayerStore.getState().pause();
     }
   };
 
-  const step = (by: number) =>
-    scrollToStation(Math.min(STATIONS.length - 1, Math.max(0, station + by)), true);
+  // Pausing anywhere else, or the sleep timer, also turns the radio off. Its static would play on.
+  useEffect(
+    () =>
+      usePlayerStore.subscribe((state, previous) => {
+        if (isOnRef.current && previous.isPlaying && !state.isPlaying && !state.hasError) setPower(false);
+      }),
+    []
+  );
+
+  const goTo = (index: number) => {
+    const to = Math.min(STATIONS.length - 1, Math.max(0, index));
+    heading.current = { index: to, at: performance.now() };
+    scrollToStation(to, true);
+  };
 
   return (
     <section
       ref={sectionRef}
       aria-labelledby="dial-title"
-      className="relative flex min-h-svh flex-col justify-between gap-6 pt-24 pb-28 short:pt-16"
+      className="relative flex min-h-svh flex-col justify-between gap-6 pt-24 pb-28 short:gap-2 short:pt-15 short:pb-22"
     >
       <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(0_0_0/0.7),transparent_30%,transparent_50%,rgb(0_0_0/0.7))]" />
       <div className="px-6 md:px-12">
-        <h2 id="dial-title" className="text-2xl font-black tracking-[-0.03em] text-white md:text-4xl">
+        <h2 id="dial-title" className="text-2xl font-black tracking-[-0.03em] text-white md:text-4xl short:text-xl!">
           Turn the dial
         </h2>
-        <p className="mt-2 max-w-[42ch] text-sm leading-relaxed text-white/75 md:text-base">
+        <p className="mt-2 max-w-[42ch] text-sm leading-relaxed text-white/75 md:text-base short:hidden">
           Every album broadcasts on its year. FM ends at 108, so the last two are past the end of the band.
         </p>
       </div>
 
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-5 short:gap-4">
         <div className="flex flex-col gap-4 px-6 md:flex-row md:items-end md:justify-between md:px-12">
-          <div className="min-w-0">
-            <p className="text-[clamp(4.5rem,23vw,12rem)] leading-[0.8] font-black tracking-[-0.06em] text-white tabular-nums short:text-7xl">
+          <div className="min-w-0 short:flex short:items-end short:gap-6">
+            <p className="text-[clamp(4.5rem,23vw,12rem)] leading-[0.8] font-black tracking-[-0.06em] text-white tabular-nums short:text-6xl">
               <span ref={numberRef}>{STATIONS[START_STATION].mhz.toFixed(1)}</span>
               <span className="ml-2 text-base font-medium tracking-normal text-white/75">MHz</span>
             </p>
-            <div ref={nameRef} className="mt-4 h-9">
+            <div ref={nameRef} className="mt-4 h-9 short:mt-0 short:h-8">
               <p className="truncate text-2xl font-bold tracking-[-0.02em] text-white md:text-3xl">{album.title}</p>
             </div>
           </div>
@@ -206,11 +225,20 @@ export default function RadioDial() {
               update();
             }}
             onKeyDown={(e) => {
-              const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
-              if (!by) return;
+              const { index, at } = heading.current;
+              const from = performance.now() - at < STEP_MS ? index : station;
+              const to = {
+                ArrowRight: from + 1,
+                ArrowUp: from + 1,
+                ArrowLeft: from - 1,
+                ArrowDown: from - 1,
+                Home: 0,
+                End: STATIONS.length - 1,
+              }[e.key];
+              if (to === undefined) return;
               e.preventDefault();
               e.stopPropagation(); // the player also listens for arrows
-              step(by);
+              goTo(to);
             }}
             onPointerDown={(e) => {
               if (e.pointerType !== "mouse" || e.button !== 0) return;
@@ -262,14 +290,14 @@ export default function RadioDial() {
           <span aria-hidden className="pointer-events-none absolute -top-3 left-1/2 h-14 w-0.5 -translate-x-1/2 bg-red-600" />
         </div>
 
-        <div className="mx-auto grid w-full max-w-3xl grid-cols-9 gap-1.5 px-6 md:gap-3">
+        <div className="mx-auto grid w-full max-w-3xl grid-cols-9 gap-1.5 px-6 md:gap-3 short:hidden">
           {STATIONS.map((s, i) => (
             <button
               key={s.album.id}
               type="button"
               aria-label={`Tune to ${s.album.title}`}
               aria-pressed={i === station}
-              onClick={() => scrollToStation(i, true)}
+              onClick={() => goTo(i)}
               className={`relative aspect-[4/5] min-h-11 w-full overflow-hidden transition duration-300 md:aspect-square ${FOCUS_RING} ${
                 i === station ? "-translate-y-1.5 opacity-100" : "opacity-55 hover:opacity-100"
               }`}

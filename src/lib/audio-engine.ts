@@ -96,8 +96,8 @@ class AudioEngine {
         if (isActive() && !this.advance(0)) this.handlers?.onFinished();
       });
       el.addEventListener("error", () => {
+        // The idle deck keeps its error, and advance() tries it once more
         if (isActive() && deck.url) this.handlers?.onError();
-        else deck.url = null;
       });
       return deck;
     });
@@ -126,7 +126,8 @@ class AudioEngine {
     const deck = this.decks[this.active];
     if (!deck?.url) return;
     this.ensureGraph();
-    if (this.ctx?.state === "suspended") this.ctx.resume().catch(() => {});
+    // iOS also has "interrupted", after a phone call
+    if (this.ctx && this.ctx.state !== "running") this.ctx.resume().catch(() => {});
     deck.el.play().catch((error: DOMException) => {
       // AbortError only means another track was picked before this one started
       if (error.name !== "AbortError") this.handlers?.onPlayingChange(false);
@@ -314,7 +315,7 @@ class AudioEngine {
     this.finishFade();
     const from = this.decks[this.active];
     const to = this.decks[1 - this.active];
-    if (to.url !== nextUrl) {
+    if (to.url !== nextUrl || to.el.error) {
       to.url = nextUrl;
       to.el.src = nextUrl;
     }

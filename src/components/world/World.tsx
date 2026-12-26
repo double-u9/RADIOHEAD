@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useReducedMotion } from "framer-motion";
 import { audioEngine } from "@/lib/audio-engine";
@@ -21,6 +21,8 @@ export default function World() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reducedMotion = useReducedMotion();
   const pathname = usePathname();
+  /** Goes up each time the browser takes the graphics away and gives them back */
+  const [restored, setRestored] = useState(0);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -41,7 +43,9 @@ export default function World() {
     }
 
     let running = false;
+    let isLost = false;
     const apply = () => {
+      if (isLost) return;
       const world = useWorldStore.getState();
       const player = usePlayerStore.getState();
       const { input } = scene;
@@ -86,9 +90,14 @@ export default function World() {
       if (e.type === "pointerleave" || e.pointerType !== "mouse") scene.input.pointer = null;
     };
     const lost = (e: Event) => {
-      e.preventDefault();
+      e.preventDefault(); // asks the browser to give the graphics back
+      isLost = true;
       scene.stop();
       useWorldStore.setState({ unavailable: true });
+    };
+    const restore = () => {
+      useWorldStore.setState({ unavailable: false });
+      setRestored((times) => times + 1);
     };
     const releases = ["pointerup", "pointercancel", "pointerleave"] as const;
     window.addEventListener("scroll", apply, { passive: true });
@@ -99,6 +108,7 @@ export default function World() {
       releases.forEach((name) => document.documentElement.addEventListener(name, release));
     }
     canvas.addEventListener("webglcontextlost", lost);
+    canvas.addEventListener("webglcontextrestored", restore);
     return () => {
       unsubscribe.forEach((stop) => stop());
       window.removeEventListener("scroll", apply);
@@ -107,9 +117,10 @@ export default function World() {
       window.removeEventListener("pointerdown", track);
       releases.forEach((name) => document.documentElement.removeEventListener(name, release));
       canvas.removeEventListener("webglcontextlost", lost);
+      canvas.removeEventListener("webglcontextrestored", restore);
       scene.dispose();
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, restored]);
 
   // A page change always brings the page back
   useEffect(() => useWorldStore.getState().setVanished(false), [pathname]);

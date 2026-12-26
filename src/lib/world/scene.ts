@@ -49,13 +49,17 @@ export class WorldScene {
   private uniforms = new Map<string, WebGLUniformLocation | null>();
   private vao: WebGLVertexArrayObject;
   private random: Float32Array<ArrayBuffer>;
-  private models = new Map<WorldId, Promise<Model>>();
+  private models = new Map<string, Promise<Model>>();
+  private buffers: WebGLBuffer[] = [];
+  private disposed = false;
   private baked: Model;
 
   private from: Model;
   private to: Model;
   private world: WorldId | null = null;
-  private wanted: WorldId | null = null;
+  /** The shape on screen, and the last one asked for. See shapeOf. */
+  private shape: string | null = null;
+  private wanted: string | null = null;
   private morph = 1;
 
   private frame = 0;
@@ -85,6 +89,11 @@ export class WorldScene {
   private drawCount: number;
   private slowFrames = 0;
   private measured = 0;
+  /** Average seconds per frame lately */
+  private pace = 0;
+  /** What the quality was before each time it was lowered */
+  private lowered: { maxDpr: number; drawCount: number; pace: number }[] = [];
+  private settled = false;
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -113,7 +122,7 @@ export class WorldScene {
     this.baked = this.createModel(new Float32Array(count * 4), new Uint8Array(count * 4));
 
     gl.bindVertexArray(this.vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, this.random, gl.STATIC_DRAW);
     this.attribute("a_rand", 4, gl.FLOAT);
     this.bindModels();
@@ -127,6 +136,7 @@ export class WorldScene {
   start() {
     cancelAnimationFrame(this.frame);
     this.lastTime = performance.now();
+    this.settled = false;
     const loop = (now: number) => {
       this.frame = requestAnimationFrame(loop);
       const elapsed = (now - this.lastTime) / 1000;
@@ -144,6 +154,7 @@ export class WorldScene {
 
   /** Draw one finished picture, for people who prefer no motion. */
   drawStill() {
+    if (this.disposed) return;
     this.morph = 1;
     this.update(0);
     this.scatter = 1 - this.input.signal;
@@ -156,27 +167,26 @@ export class WorldScene {
   /** Free the GPU memory. The context itself goes away with the canvas. */
   dispose() {
     this.stop();
+    this.disposed = true;
     this.gl.deleteProgram(this.program);
     this.gl.deleteVertexArray(this.vao);
-    this.models.forEach((model) =>
-      model.then(({ points, colors }) => {
-        this.gl.deleteBuffer(points);
-        this.gl.deleteBuffer(colors);
-      })
-    );
+    this.buffers.forEach((buffer) => this.gl.deleteBuffer(buffer));
   }
 
   /** Turn into another world. The last one asked for wins. */
   async show(id: WorldId) {
-    this.wanted = id;
+    this.aspect = this.canvas.clientWidth / Math.max(1, this.canvas.clientHeight);
+    const shape = this.shapeOf(id);
+    this.wanted = shape;
     const model = await this.load(id);
-    if (this.wanted !== id || this.world === id) return;
+    if (this.disposed || this.wanted !== shape || this.shape === shape) return;
     const first = this.world === null;
     if (first) this.from = model;
     else if (this.morph < 1) this.bake();
     else this.from = this.to;
     this.to = model;
     this.world = id;
+    this.shape = shape;
     this.morph = first ? 1 : 0;
     this.bindModels();
   }
@@ -188,14 +198,28 @@ export class WorldScene {
 
   // ─── Simulation ────────────────────────────────────────────
 
-  /** Draw less when frames take too long, until the device can follow. */
+  /**
+   * Draw less when frames take too long, until the device can follow. Some screens
+   * are simply held at 30 frames, to save battery for one. Drawing less does not
+   * help there, so the picture gets its quality back.
+   */
   private keepUp(elapsed: number) {
-    if (elapsed > 0.25 || document.hidden) return; // came back from another tab
+    if (this.settled || elapsed > 0.25 || document.hidden) return; // came back from another tab
+    this.pace += (elapsed - this.pace) * 0.06;
     this.measured++;
     if (this.measured < 30) return; // the first frames are always slow
     this.slowFrames = Math.max(0, this.slowFrames + (elapsed > 0.024 ? 1 : -1.5));
     if (this.slowFrames < 28) return;
     this.slowFrames = 0;
+    const before = this.lowered.at(-2);
+    if (before && this.pace > before.pace * 0.9) {
+      this.maxDpr = before.maxDpr;
+      this.drawCount = before.drawCount;
+      this.lowered = [];
+      this.settled = true;
+      return;
+    }
+    this.lowered.push({ maxDpr: this.maxDpr, drawCount: this.drawCount, pace: this.pace });
     if (this.maxDpr > 1) this.maxDpr = Math.max(1, this.maxDpr - 0.35);
     else this.drawCount = Math.max(this.count * 0.25, this.drawCount * 0.72) | 0;
   }
@@ -286,7 +310,7 @@ export class WorldScene {
     if (canvas.width !== width || canvas.height !== height) {
       canvas.width = width;
       canvas.height = height;
-      this.resized(width / height);
+      this.aspect = width / height;
     }
     gl.viewport(0, 0, width, height);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -326,18 +350,6 @@ export class WorldScene {
     gl.drawArrays(gl.POINTS, 0, this.drawCount);
   }
 
-  /** The name is set in one line or two, so it is built again when the screen turns. */
-  private resized(aspect: number) {
-    const turned = aspect < 0.8 !== this.aspect < 0.8;
-    this.aspect = aspect;
-    if (!turned) return;
-    this.models.delete("signal");
-    if (this.world === "signal") {
-      this.world = "static";
-      void this.show("signal");
-    }
-  }
-
   /** Freeze a half-finished change, so the next one can start from there. */
   private bake() {
     const { baked, from, to, random, morph } = this;
@@ -357,22 +369,29 @@ export class WorldScene {
 
   // ─── GPU resources ─────────────────────────────────────────
 
+  /** The name is set in one line or two, so it has a shape for each way the screen turns. */
+  private shapeOf(id: WorldId) {
+    return id === "signal" && this.aspect < 0.8 ? "signal-tall" : id;
+  }
+
   private load(id: WorldId): Promise<Model> {
-    let model = this.models.get(id);
+    const shape = this.shapeOf(id);
+    let model = this.models.get(shape);
     if (!model) {
-      model = this.build(id);
-      this.models.set(id, model);
+      model = this.build(id, this.aspect);
+      this.models.set(shape, model);
     }
     return model;
   }
 
-  private async build(id: WorldId): Promise<Model> {
+  private async build(id: WorldId, aspect: number): Promise<Model> {
     const [palette] = await Promise.all([
       loadPalette(id),
       // The name is drawn with the site's own font
       id === "signal" ? document.fonts?.load("900 100px Inter", "RADIOHEAD").catch(() => null) : null,
     ]);
-    const { points, tones } = buildFormation(id, this.count, this.aspect);
+    if (this.disposed) return this.baked;
+    const { points, tones } = buildFormation(id, this.count, aspect);
     const tints = new Uint8Array(this.count * 4);
     for (let i = 0; i < this.count; i++) {
       const color = palette[Math.min(palette.length - 1, Math.max(0, Math.floor(tones[i] * palette.length)))];
@@ -382,11 +401,16 @@ export class WorldScene {
   }
 
   private createModel(positions: Float32Array<ArrayBuffer>, tints: Uint8Array<ArrayBuffer>): Model {
-    const { gl } = this;
-    const model = { points: gl.createBuffer(), colors: gl.createBuffer(), positions, tints };
+    const model = { points: this.createBuffer(), colors: this.createBuffer(), positions, tints };
     this.upload(model.points, positions);
     this.upload(model.colors, tints);
     return model;
+  }
+
+  private createBuffer() {
+    const buffer = this.gl.createBuffer();
+    this.buffers.push(buffer);
+    return buffer;
   }
 
   private upload(buffer: WebGLBuffer, data: Float32Array<ArrayBuffer> | Uint8Array<ArrayBuffer>) {

@@ -34,12 +34,12 @@ export default function HeroSection() {
         initial={{ opacity: 0 }}
         animate={{ opacity: entered ? 1 : 0 }}
         transition={{ duration: 1.2, delay: entered ? 1.6 : 0 }}
-        className="flex flex-col items-center gap-6 px-6 pb-24 text-center"
+        className="flex flex-col items-center gap-6 px-6 pb-24 text-center short:pb-14!"
       >
         <p className="max-w-[24ch] text-lg leading-snug font-medium text-balance text-white md:max-w-none md:text-xl">
           Nine albums, 1993 to 2016. Each one is a world, and a station.
         </p>
-        <span aria-hidden className="h-12 w-px animate-pulse bg-gradient-to-b from-white to-transparent" />
+        <span aria-hidden className="h-12 w-px animate-pulse short:hidden bg-gradient-to-b from-white to-transparent" />
       </motion.div>
     </section>
   );

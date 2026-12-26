@@ -19,7 +19,7 @@ export default function AlbumWorld({ album }: { album: Album }) {
   );
 
   return (
-    <section ref={ref} className="flex min-h-svh flex-col justify-end px-6 pt-28 pb-28 md:px-12 short:pt-16">
+    <section ref={ref} className="flex min-h-svh flex-col justify-end px-6 pt-28 pb-28 md:px-12 short:pt-26 short:pb-22">
       <motion.div
         initial={{ opacity: 0, y: 60 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -31,13 +31,13 @@ export default function AlbumWorld({ album }: { album: Album }) {
           <span className="text-lg font-medium text-white/85 tabular-nums">{album.year}</span>
           <h2
             className="max-w-[11ch] leading-[0.88] font-black tracking-[-0.045em] text-balance text-white transition-transform duration-700 ease-out group-hover:translate-x-2"
-            style={{ fontSize: `clamp(3rem, ${album.title.length > 14 ? 11.5 : 14}vw, 10rem)` }}
+            style={{ fontSize: `clamp(3rem, min(${album.title.length > 14 ? 11.5 : 14}vw, 26svh), 10rem)` }}
           >
             {album.title}
           </h2>
         </Link>
         <div className="flex shrink-0 items-end gap-5">
-          <Link href={`/albums/${album.id}`} aria-hidden tabIndex={-1} className="group relative h-28 w-28 shrink-0 overflow-hidden md:h-52 md:w-52">
+          <Link href={`/albums/${album.id}`} aria-hidden tabIndex={-1} className="group relative h-28 w-28 shrink-0 overflow-hidden md:h-52 md:w-52 short:h-28! short:w-28!">
             <Image
               src={album.coverPath}
               alt=""
