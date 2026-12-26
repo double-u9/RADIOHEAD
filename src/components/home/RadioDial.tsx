@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useReducedMotion } from "framer-motion";
-import { Power, Radar } from "lucide-react";
+import { Ear, Power, Radar } from "lucide-react";
 import { FOCUS_RING } from "@/components/player/controls";
 import TunedText from "@/components/text/TunedText";
 import { audioEngine } from "@/lib/audio-engine";
@@ -244,17 +244,26 @@ export default function RadioDial() {
         <p className="mt-2 max-w-[42ch] text-sm leading-relaxed text-white/85 md:text-base short:hidden small:hidden">
           <TunedText text="Every album broadcasts on its year. FM ends at 108, so the last two are past the end of the band." />
         </p>
-        <button
-          type="button"
-          aria-pressed={isDrifting}
-          onClick={toggleDrift}
-          className={`mt-3 -ml-2 flex h-11 small:mt-1 items-center gap-2.5 rounded-full px-2 text-sm font-semibold transition-colors short:mt-0 ${FOCUS_RING} ${
-            isDrifting ? "text-(--mood)" : "text-white hover:text-white/75"
-          }`}
-        >
-          <Radar aria-hidden size={18} className={isDrifting ? "motion-safe:animate-[spin_4s_linear_infinite]" : ""} />
-          {isDrifting ? "Drifting from station to station" : "Let it drift"}
-        </button>
+        <div className="mt-3 -ml-2 flex flex-wrap gap-x-3 short:mt-0 small:mt-1">
+          <button
+            type="button"
+            aria-pressed={isDrifting}
+            onClick={toggleDrift}
+            className={`flex h-11 items-center gap-2.5 rounded-full px-2 text-sm font-semibold transition-colors ${FOCUS_RING} ${
+              isDrifting ? "text-(--mood)" : "text-white hover:text-white/75"
+            }`}
+          >
+            <Radar aria-hidden size={18} className={isDrifting ? "motion-safe:animate-[spin_4s_linear_infinite]" : ""} />
+            {isDrifting ? "Drifting from station to station" : "Let it drift"}
+          </button>
+          <Link
+            href="/signal"
+            className={`flex h-11 items-center gap-2.5 rounded-full px-2 text-sm font-semibold text-white hover:text-white/75 ${FOCUS_RING}`}
+          >
+            <Ear aria-hidden size={18} />
+            Name the song
+          </Link>
+        </div>
       </div>
 
       <div className="flex flex-col gap-5 short:gap-4">

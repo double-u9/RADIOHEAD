@@ -22,6 +22,8 @@ const WORLD_LIGHT = 0.28;
 const REACH = 46;
 /** Room for the light of the stars at the edge, in pixels. Matches -inset-6. */
 const MARGIN = 24;
+/** Without a finger or music the stars only twinkle, and that is slow */
+const REST_MS = 110;
 
 /** The songs of all albums as one night sky. */
 export default function SongSky() {
@@ -42,10 +44,13 @@ export default function SongSky() {
   const world = star ? getAlbumWorld(star.album) : "static";
   useEffect(() => useWorldStore.getState().show(world, { light: WORLD_LIGHT, aside: true }), [world]);
 
+  const isPlaying = usePlayerStore((s) => s.isPlaying);
+  const wakeRef = useRef<(() => void) | null>(null);
   const marks = useRef({ shown, playing });
   useEffect(() => {
     marks.current = { shown, playing };
-  }, [shown, playing]);
+    wakeRef.current?.();
+  }, [shown, playing, isPlaying]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -54,6 +59,7 @@ export default function SongSky() {
     const swollen = new Float32Array(SKY.length);
     const lit = new Float32Array(albums.length);
     let beat = 0;
+    let isSettled = false;
     const live = liveCanvas(canvas, (ctx, pen) => {
       const [width, height] = [pen.width - MARGIN * 2, pen.height - MARGIN * 2];
       ctx.translate(MARGIN, MARGIN);
@@ -62,10 +68,13 @@ export default function SongSky() {
       const at = finger.current;
       const spectrum = playing >= 0 && !reducedMotion ? audioEngine.readSpectrum() : null;
       const bass = spectrum ? (spectrum[2] + spectrum[3] + spectrum[4] + spectrum[5]) / 1020 : 0;
+      isSettled = true;
       beat += (bass - beat) * (bass > beat ? 0.6 : 0.15);
 
       lit.forEach((light, row) => {
-        lit[row] += ((shown !== null && SKY[shown].row === row ? 1 : 0) - light) * 0.2;
+        const change = (shown !== null && SKY[shown].row === row ? 1 : 0) - light;
+        if (Math.abs(change) > 0.02) isSettled = false;
+        lit[row] += change * 0.2;
         ctx.beginPath();
         for (const { row: own, x, y } of SKY) if (own === row) ctx.lineTo(x * width, y * height);
         ctx.strokeStyle = COLORS[row];
@@ -76,7 +85,9 @@ export default function SongSky() {
       SKY.forEach(({ row, x, y, length }, i) => {
         const [left, top] = [x * width, y * height];
         const near = at ? Math.exp(-((left - at.x) ** 2 + (top - at.y) ** 2) / REACH ** 2) : 0;
-        swollen[i] += (Math.max(near * 0.6, i === shown ? 1 : 0) - swollen[i]) * 0.3;
+        const change = Math.max(near * 0.6, i === shown ? 1 : 0) - swollen[i];
+        if (Math.abs(change) > 0.02) isSettled = false;
+        swollen[i] += change * 0.3;
         const twinkle = 0.75 + 0.25 * Math.sin(time * (0.7 + (i % 7) * 0.23) + i * 1.7);
         // The songs of the album that is on stand for its sound, from the bass on the left to the treble
         const loud = spectrum && row === SKY[playing].row ? spectrum[Math.round(3 * 70 ** x)] / 255 : 0;
@@ -102,8 +113,10 @@ export default function SongSky() {
         ctx.stroke();
       });
       ctx.globalAlpha = 1;
-      return true;
+      if (at || !isSettled || usePlayerStore.getState().isPlaying) return true;
+      return reducedMotion ? false : REST_MS;
     });
+    wakeRef.current = live.wake;
     return live.stop;
   }, [reducedMotion]);
 

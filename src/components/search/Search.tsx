@@ -24,6 +24,7 @@ const PAGES = [
   { href: "/b-sides", world: "b-sides", title: "B-Sides", detail: "Collection" },
   { href: "/minidiscs", world: "minidiscs", title: "Mini Discs", detail: "Collection" },
   { href: "/towering", world: "towering", title: "Towering Above the Rest", detail: "Collection" },
+  { href: "/signal", world: "signal", title: "Name the song", detail: "Game" },
 ];
 
 /** The part of a line that was asked for stands out. Accents and punctuation can hide it. */
@@ -241,6 +242,8 @@ export default function Search() {
   // Only the home page has an opening screen, and it stands alone
   const isOpening = useWorldStore((s) => !s.entered);
   const isHome = usePathname() === "/";
+  // The answers of the game go all the way to the edge of the screen
+  const isGuessing = useWorldStore((s) => s.guessing);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -256,7 +259,7 @@ export default function Search() {
 
   return (
     <>
-      {!(isHome && isOpening) && <ThumbButton />}
+      {!(isHome && isOpening) && !isGuessing && <ThumbButton />}
       <AnimatePresence>{isOpen && <Panel />}</AnimatePresence>
     </>
   );

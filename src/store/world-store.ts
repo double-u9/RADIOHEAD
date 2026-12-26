@@ -25,6 +25,8 @@ interface WorldState {
   entered: boolean;
   /** A film is on, and everything else is silent */
   watching: boolean;
+  /** A song is being guessed, so nothing may tell its name */
+  guessing: boolean;
   /** Shown instead of the page's own world, by the menu and the search. See useGuestWorld. */
   guest: { id: SceneId; light: number } | null;
   /** WebGL is missing, so nothing is drawn behind the page */
@@ -45,6 +47,7 @@ export const useWorldStore = create<WorldState>((set) => ({
   strikes: 0,
   entered: false,
   watching: false,
+  guessing: false,
   guest: null,
   unavailable: false,
   show: (id, { light = 1, fades = false, signal = 1, aside = false } = {}) =>

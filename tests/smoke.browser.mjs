@@ -590,3 +590,32 @@ test("no page is wider than a phone", async () => {
   }
   errors = []; // the wrong address answers 404
 });
+
+test("a song comes out of the static and is named, and nothing tells it before", async () => {
+  await tuneIn();
+  await open("/signal");
+  await page.getByRole("button", { name: "Start listening" }).press("Enter");
+  for (let round = 1; round <= 5; round++) {
+    await page.getByRole("heading", { name: `Song ${round} of 5` }).waitFor();
+    assert.equal(await page.locator(PLAYER).count(), 0, "the player stays away");
+    const song = await page.evaluate(() => {
+      const { queue, queueIndex, albums } = JSON.parse(localStorage.getItem("radiohead-player"));
+      const [album, track] = queue[queueIndex];
+      return albums[album].tracks[track].title;
+    });
+    const answers = page.locator("main li button");
+    assert.equal(await answers.count(), 4);
+    // The second one is wrong on purpose
+    const pick = round === 2 ? answers.filter({ hasNotText: song }).first() : page.locator("main").getByRole("button", { name: song, exact: true });
+    await pick.press("Enter");
+    await page.getByRole("heading", { name: song, exact: true }).waitFor();
+    await visible(PLAYER);
+    await page.getByRole("button", { name: round < 5 ? "Next song" : "See the score" }).press("Enter");
+  }
+  const points = await page.locator("main ol li span:last-child").allInnerTexts();
+  assert.equal(points.length, 5);
+  assert.equal(points[1], "0");
+  const total = points.reduce((sum, text) => sum + Number(text), 0);
+  await page.getByRole("heading", { name: `${total} of 500 points` }).waitFor();
+  assert.equal(await page.evaluate(() => Number(localStorage.getItem("radiohead-signal-best"))), total);
+});

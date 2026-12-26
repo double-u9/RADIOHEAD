@@ -27,6 +27,7 @@ export async function GET() {
       "/minidiscs",
       "/towering",
       ...names.map((name) => `/towering/${name}`),
+      "/signal",
       "/phone",
     ],
     lists: [
