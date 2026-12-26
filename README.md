@@ -40,6 +40,7 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Radi
 - **The player in the mood of its album:** the sound bends into a ring around the play button, and when you leave the player alone the line being sung takes the whole screen. On a phone, slide the bar at the bottom sideways to change the song, or up to open the player.
 - **The opening screen is a radio:** tap to come in, or slide a thumb across the static, find an album and let go to land in its world.
 - **An album under your thumb:** slide along the skyline of its songs to read their names, and let go to play one.
+- **The way out is four doors:** at the end of the home page every archive is a word as wide as the screen, with its world behind it.
 - **Albums without an end:** scroll past the last line of an album and the next one comes out of the static. Tap, and you are already in its world.
 - **One mood at a time:** the world that is on gives the whole interface its colour and its kind of static. The menu shows the world of each place while your thumb slides over it, and the search brings in the world of what it finds.
 - **The radio:** every album broadcasts on its year, so *OK Computer* (1997) is on 97.0 MHz. Turn the dial and the world and the music sink into static until the next station comes in.
