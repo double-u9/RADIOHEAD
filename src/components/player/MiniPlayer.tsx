@@ -72,7 +72,7 @@ export default function MiniPlayer({ album, track, lyrics, lyricsAvailable }: Mi
       initial={{ y: reducedMotion ? 0 : 100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ type: "spring", damping: 28, stiffness: 260 }}
-      className="fixed inset-x-0 bottom-0 z-50 bg-black/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
+      className="fixed inset-x-0 bottom-0 z-50 bg-black/90 pb-[env(safe-area-inset-bottom)] pointer-fine:backdrop-blur-xl pointer-coarse:bg-black/95"
     >
       {/* The seek line is the top edge of the bar, across the whole screen */}
       <SeekBar lyrics={lyrics} amplitude={9} className="absolute! inset-x-0 -top-3 z-10 h-6" />

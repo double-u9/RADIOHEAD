@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
+import { useBackButton } from "@/hooks/useBackButton";
 import { useLyrics } from "@/hooks/useLyrics";
 import { getCoverUrl } from "@/lib/player-media";
 import { usePlayerStore } from "@/store/player-store";
@@ -134,6 +135,7 @@ export default function FloatingPlayer() {
   useKeyboardShortcuts();
   useMediaSession();
   useSleepTimer();
+  useBackButton(isQueueOpen && !isExpanded, () => usePlayerStore.setState({ isQueueOpen: false }));
 
   if (!album || !track) return null;
 

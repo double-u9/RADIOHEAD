@@ -7,6 +7,7 @@ import { chromium } from "playwright-core";
 
 const PORT = 3199;
 const URL = `http://localhost:${PORT}`;
+const LYRIC_SONG = "kid-a/01 - Everything in Its Right Place [FLAC][847 kbps].flac";
 const PLAYER = 'section[aria-label="Music player"]';
 
 let server, browser, page, errors;
@@ -65,6 +66,8 @@ beforeEach(async () => {
       : route.fulfill({ status: 200, contentType: "audio/wav", body: song })
   );
   await page.route("**/api/lyrics**", (route) => route.fulfill({ json: { lyrics: null } }));
+  // The archives are on the computer with the music, not where the tests run
+  await page.route(/\/api\/(bsides|minidiscs|towering)$/, (route) => route.fulfill({ json: [] }));
 });
 afterEach(async () => {
   await page.context().close();
@@ -107,6 +110,42 @@ test("the album covers are thumbnails, not the full pictures", async () => {
   const cover = page.locator('main a[href="/albums/pablo-honey"] img').first();
   await cover.evaluate((image) => image.decode());
   assert.match(await cover.evaluate((image) => image.currentSrc), /_next\/image/);
+});
+
+test("the search plays a song, and starts a lyric where it is sung", async () => {
+  await tuneIn();
+  await page.route("**/api/lyrics/albums", (route) =>
+    route.fulfill({ json: { [LYRIC_SONG]: "[00:01.00]first words\n[00:09.00]the made-up words" } })
+  );
+  await open("/b-sides");
+  await page.keyboard.press("/");
+  const field = page.getByLabel("Search every song");
+  await field.fill("idioteque");
+  await field.press("Enter");
+  await page.locator(PLAYER).getByText("Idioteque").waitFor();
+  await page.getByRole("dialog", { name: "Search" }).waitFor({ state: "detached" });
+
+  await page.keyboard.press("/");
+  await field.fill("made up words");
+  // Letters belong to the field, not to the player
+  await visible(`${PLAYER} [aria-label="Pause"]`);
+  await page.getByRole("button", { name: "Play Everything in Its Right Place, Kid A" }).click();
+  await page.waitForFunction(
+    (player) => Number(document.querySelector(`${player} [role=slider]`).getAttribute("aria-valuenow")) >= 9,
+    PLAYER
+  );
+});
+
+test("a phone has a search button on every page but the opening screen", async () => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  const button = page.getByRole("button", { name: "Search", exact: true });
+  await open("/");
+  assert.equal(await button.count(), 0);
+  await open("/albums/kid-a");
+  await button.click();
+  await visible('[aria-label="Search every song"]:focus');
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog", { name: "Search" }).waitFor({ state: "detached" });
 });
 
 test("the radio tunes from the keyboard, and pausing turns it off", async () => {

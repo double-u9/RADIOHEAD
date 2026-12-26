@@ -19,6 +19,8 @@ import {
   SkipForward,
   SlidersHorizontal,
 } from "lucide-react";
+import { useBackButton } from "@/hooks/useBackButton";
+import { useModal } from "@/hooks/useModal";
 import { activeLineIndex, type Lyrics } from "@/lib/lyrics";
 import { formatTime, getAlbumHref, getCoverUrl, trackKey } from "@/lib/player-media";
 import { usePlayerStore, type PlayerPanel } from "@/store/player-store";
@@ -59,39 +61,6 @@ function useIdle(enabled: boolean) {
     };
   }, [enabled]);
   return enabled && isIdle;
-}
-
-/** Keeps Tab inside the player, stops the page behind it, and gives focus back after. */
-function useModal(ref: React.RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    const root = ref.current;
-    if (!root) return;
-    const opener = document.activeElement as HTMLElement | null;
-    root.focus({ preventScroll: true });
-    const { overflow } = document.body.style;
-    document.body.style.overflow = "hidden";
-
-    const trap = (e: KeyboardEvent) => {
-      if (e.key !== "Tab") return;
-      const items = [...root.querySelectorAll<HTMLElement>("button, a[href], input, [tabindex='0']")].filter(
-        (el) => el.offsetParent !== null
-      );
-      const [first, last] = [items[0], items[items.length - 1]];
-      if (e.shiftKey && (document.activeElement === first || document.activeElement === root)) {
-        e.preventDefault();
-        last?.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first?.focus();
-      }
-    };
-    root.addEventListener("keydown", trap);
-    return () => {
-      root.removeEventListener("keydown", trap);
-      document.body.style.overflow = overflow;
-      opener?.focus?.({ preventScroll: true });
-    };
-  }, [ref]);
 }
 
 function CurrentLyric({ lyrics }: { lyrics: Lyrics }) {
@@ -190,6 +159,7 @@ export default function FullscreenPlayer({
   const panel = panels.some((p) => p.id === storedPanel) ? storedPanel : null;
   const isIdle = useIdle(isPlaying && !panel);
   useModal(rootRef);
+  useBackButton(true, () => usePlayerStore.setState({ isExpanded: false }));
 
   // Focus brings the controls back, so nothing invisible can be focused
   const chrome = `transition-opacity duration-700 focus-within:opacity-100 ${

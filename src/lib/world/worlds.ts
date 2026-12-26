@@ -196,9 +196,9 @@ function fromImage(image: HTMLImageElement, { vivid, byHue }: World): Rgb[] | nu
 function loadImage(src: string) {
   return new Promise<HTMLImageElement>((resolve, reject) => {
     const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = reject;
     image.src = src;
+    // Decoded away from the main thread, so the page does not stutter
+    image.decode().then(() => resolve(image), reject);
   });
 }
 

@@ -39,6 +39,7 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Radi
 - **A world for every album:** one cloud of particles lives behind the whole site and flies into a new shape for each album: a flower, a rib cage that breathes, a motorway junction, mountains, a labyrinth, a city, a rainbow, a tree and a moon over water. Its colours come from the album's cover, and it moves with the music.
 - **The radio:** every album broadcasts on its year, so *OK Computer* (1997) is on 97.0 MHz. Turn the dial and the world and the music sink into static until the next station comes in.
 - **Worlds that follow the song:** a quiet verse gathers the world and a loud chorus opens it. The flower of *Pablo Honey* closes into a bud, the peaks of *Kid A* freeze and crack, and the tide of *A Moon Shaped Pool* rises to the moon.
+- **Search:** finds any song on the site by its title, album or a line of its lyrics, and a timed line starts the song right there. Press `/`, or the button by your thumb on a phone.
 - **Disappear completely:** hides the page and leaves only the world and the lyrics.
 - **Home page:** an opening screen of static, the band's history told through the worlds, the band members and the radio.
 - **Studio albums:** all nine albums from *Pablo Honey* to *A Moon Shaped Pool*, as worlds or as a grid of covers, with descriptions, fun facts and production notes for tracks.
@@ -69,6 +70,7 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Radi
 | `F` | Add to favourites |
 | Hold `D` | Sink the music under water |
 | `H` | Hide everything but the world |
+| `/` | Search every song |
 | `?` | Show all shortcuts |
 | `Esc` | Close the full-screen player |
 
@@ -155,6 +157,7 @@ There is no database. Studio album details are in `src/data/albums.ts`; the othe
 | `GET /api/towering` | The list of CD folders |
 | `GET /api/towering/[cd]` | Tracks on one CD. Cached in `cd-cache.json` |
 | `GET /api/towering/artwork?cd=` | A CD cover |
+| `GET /api/lyrics/albums` | The `.lrc` files of the studio albums, for the search |
 | `GET /api/lyrics?artist=&title=` | Lyrics looked up online when there is no local file |
 
 ### Project structure

@@ -53,7 +53,15 @@ export default function SeekBar({ lyrics, amplitude, className = "" }: SeekBarPr
     const samples = new Uint8Array(2048);
     let frame = 0;
 
-    const draw = () => {
+    let drawnAt = 0;
+
+    const loop = (now: number) => {
+      // Sixty times a second is enough on a faster screen too
+      if (now - drawnAt < 14) frame = requestAnimationFrame(loop);
+      else draw(now);
+    };
+    const draw = (time = performance.now()) => {
+      drawnAt = time;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const { clientWidth: width, clientHeight: height } = canvas;
       if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
@@ -104,7 +112,7 @@ export default function SeekBar({ lyrics, amplitude, className = "" }: SeekBarPr
       const needle = dragTime === null ? 12 : 20;
       ctx.fillRect(Math.min(Math.max(head - 1, 0), width - 2), middle - needle / 2, 2, needle);
 
-      if (isPlaying || moving) frame = requestAnimationFrame(draw);
+      if (isPlaying || moving) frame = requestAnimationFrame(loop);
     };
     draw();
     // A paused bar stops drawing, so a new size has to wake it

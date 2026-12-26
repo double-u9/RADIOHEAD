@@ -1,3 +1,4 @@
+import { FrameKeeper } from "@/lib/frame-keeper";
 import { buildFormation, type WorldId } from "./formations";
 import { POINT_FRAG, POINT_VERT } from "./shaders";
 import { SongShape } from "./song-shape";
@@ -6,6 +7,13 @@ import { actOf, loadPalette, WORLDS, type Motion } from "./worlds";
 const MORPH_SECONDS = 1.9;
 /** Tangent of half the field of view */
 const LENS = 0.55;
+const FULL_RATE = 60;
+const RESTING_RATE = 30;
+/** Darker than this, the world is only a backdrop for reading */
+const DIM = 0.3;
+const DPR_STEP = 0.35;
+/** Enough to go from the sharpest picture to a quarter of the particles */
+const MAX_LEVEL = 8;
 
 /** What the page wants from the world. Written by the UI, read every frame. */
 export interface WorldInput {
@@ -28,6 +36,16 @@ interface Model {
   colors: WebGLBuffer;
   positions: Float32Array<ArrayBuffer>;
   tints: Uint8Array<ArrayBuffer>;
+}
+
+export interface SceneOptions {
+  count: number;
+  maxDpr: number;
+  /** Rest whenever the music does, to save a phone's battery */
+  saver: boolean;
+  /** How much less to draw from the start. See FrameKeeper. */
+  level: number;
+  onLevel: (level: number) => void;
 }
 
 /** Frame-rate independent smoothing. */
@@ -64,7 +82,7 @@ export class WorldScene {
   private morph = 1;
 
   private frame = 0;
-  private lastTime = 0;
+  private keeper: FrameKeeper;
   private time = 0;
   private flowAt = 0;
   private turn = 0;
@@ -88,20 +106,13 @@ export class WorldScene {
   private act = { id: 0, weight: 0 };
   private beat = { strength: 0, at: 2 };
 
+  private count: number;
   private maxDpr: number;
-  private drawCount: number;
-  private slowFrames = 0;
-  private measured = 0;
-  /** Average seconds per frame lately */
-  private pace = 0;
-  /** What the quality was before each time it was lowered */
-  private lowered: { maxDpr: number; drawCount: number; pace: number }[] = [];
-  private settled = false;
+  private saver: boolean;
 
   constructor(
     private canvas: HTMLCanvasElement,
-    private count: number,
-    maxDpr: number,
+    { count, maxDpr, saver, level, onLevel }: SceneOptions,
     private getAnalyser: () => AnalyserNode | null
   ) {
     const gl = canvas.getContext("webgl2", {
@@ -112,8 +123,10 @@ export class WorldScene {
     });
     if (!gl) throw new Error("WebGL 2 is not available");
     this.gl = gl;
+    this.count = count;
     this.maxDpr = maxDpr;
-    this.drawCount = count;
+    this.saver = saver;
+    this.keeper = new FrameKeeper(MAX_LEVEL, level, onLevel);
     this.aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
     this.program = this.createProgram();
     this.vao = gl.createVertexArray();
@@ -138,13 +151,11 @@ export class WorldScene {
 
   start() {
     cancelAnimationFrame(this.frame);
-    this.lastTime = performance.now();
-    this.settled = false;
+    this.keeper.start(performance.now());
     const loop = (now: number) => {
       this.frame = requestAnimationFrame(loop);
-      const elapsed = (now - this.lastTime) / 1000;
-      this.lastTime = now;
-      this.keepUp(elapsed);
+      const elapsed = this.keeper.next(now, this.rate());
+      if (elapsed === null) return;
       this.update(Math.min(elapsed, 0.1));
       this.draw();
     };
@@ -201,30 +212,30 @@ export class WorldScene {
 
   // ─── Simulation ────────────────────────────────────────────
 
-  /**
-   * Draw less when frames take too long, until the device can follow. Some screens
-   * are simply held at 30 frames, to save battery for one. Drawing less does not
-   * help there, so the picture gets its quality back.
-   */
-  private keepUp(elapsed: number) {
-    if (this.settled || elapsed > 0.25 || document.hidden) return; // came back from another tab
-    this.pace += (elapsed - this.pace) * 0.06;
-    this.measured++;
-    if (this.measured < 30) return; // the first frames are always slow
-    this.slowFrames = Math.max(0, this.slowFrames + (elapsed > 0.024 ? 1 : -1.5));
-    if (this.slowFrames < 28) return;
-    this.slowFrames = 0;
-    const before = this.lowered.at(-2);
-    if (before && this.pace > before.pace * 0.9) {
-      this.maxDpr = before.maxDpr;
-      this.drawCount = before.drawCount;
-      this.lowered = [];
-      this.settled = true;
-      return;
-    }
-    this.lowered.push({ maxDpr: this.maxDpr, drawCount: this.drawCount, pace: this.pace });
-    if (this.maxDpr > 1) this.maxDpr = Math.max(1, this.maxDpr - 0.35);
-    else this.drawCount = Math.max(this.count * 0.25, this.drawCount * 0.72) | 0;
+  /** Pictures per second. Nobody watches the world behind a list, so it rests there. */
+  private rate() {
+    const { input } = this;
+    const changing =
+      this.morph < 1 ||
+      input.pointer !== null ||
+      input.roaming ||
+      Math.abs(this.scatter - (this.world ? 1 - input.signal : 1)) > 0.02 ||
+      Math.abs(this.scroll - input.scroll) > 4 ||
+      Math.abs(this.light - input.light) > 0.02;
+    if (changing) return FULL_RATE;
+    const silent = this.sound.bass + this.sound.middle < 0.02;
+    return input.light < DIM || (this.saver && silent) ? RESTING_RATE : FULL_RATE;
+  }
+
+  /** First fewer pixels, then fewer particles */
+  private quality() {
+    const { level } = this.keeper;
+    const sharp = Math.min(window.devicePixelRatio || 1, this.maxDpr);
+    const steps = Math.ceil((sharp - 1) / DPR_STEP);
+    return {
+      dpr: level < steps ? sharp - level * DPR_STEP : Math.min(sharp, 1),
+      count: (this.count * Math.max(0.25, 0.72 ** Math.max(0, level - steps))) | 0,
+    };
   }
 
   private framing() {
@@ -312,7 +323,7 @@ export class WorldScene {
 
   private draw() {
     const { gl, canvas, camera, motion, sound } = this;
-    const dpr = Math.min(window.devicePixelRatio || 1, this.maxDpr);
+    const { dpr, count } = this.quality();
     const width = Math.round(canvas.clientWidth * dpr);
     const height = Math.round(canvas.clientHeight * dpr);
     if (!width || !height) return;
@@ -333,7 +344,7 @@ export class WorldScene {
       camera.pitch + Math.sin(this.time * 0.09) * 0.03 - this.pointer.y * lean * 0.5 +
       Math.sin(this.time * 0.05) * this.wander * 0.12;
     // Fewer particles have to shine brighter to give the same picture
-    const density = Math.pow(42000 / this.drawCount, 0.55);
+    const density = Math.pow(42000 / count, 0.55);
     // One particle is about a pixel and a half on a 900 pixel tall screen
     const pixel = Math.max(1.25 * dpr, (height / 900) * 1.7);
 
@@ -358,7 +369,7 @@ export class WorldScene {
     gl.uniform1f(this.uniform("u_touch"), this.touch);
     gl.uniform1f(this.uniform("u_pixel"), pixel);
     gl.uniform1f(this.uniform("u_maxSize"), 9 * dpr);
-    gl.drawArrays(gl.POINTS, 0, this.drawCount);
+    gl.drawArrays(gl.POINTS, 0, count);
   }
 
   /** Freeze a half-finished change, so the next one can start from there. */
