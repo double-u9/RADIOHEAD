@@ -393,6 +393,8 @@ test("a slide along the letters flies through a long list", async () => {
     fileName: `${letter}.flac`,
   }));
   await page.route("**/api/bsides", (route) => route.fulfill({ json: songs }));
+  // These songs are made up, so they have no covers
+  await page.route("**/_next/image?*bsides*", (route) => route.fulfill({ path: "public/covers/kid-a.jpg" }));
   await open("/b-sides");
   await page.getByText("C song").evaluate((song) => song.scrollIntoView({ block: "center", behavior: "instant" }));
   const { x, y, width, height } = await page.locator("[data-letters]").boundingBox();
