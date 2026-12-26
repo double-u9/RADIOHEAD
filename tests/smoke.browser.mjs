@@ -66,6 +66,8 @@ beforeEach(async () => {
       : route.fulfill({ status: 200, contentType: "audio/wav", body: song })
   );
   await page.route("**/api/lyrics**", (route) => route.fulfill({ json: { lyrics: null } }));
+  // The archives are on the computer with the music, not where the tests run
+  await page.route(/\/api\/(bsides|minidiscs|towering)$/, (route) => route.fulfill({ json: [] }));
 });
 afterEach(async () => {
   await page.context().close();
