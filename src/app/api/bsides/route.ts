@@ -4,7 +4,7 @@ import { join } from "path";
 import * as mm from "music-metadata";
 import { Track } from "@/types";
 import { bsidesStaticData } from "@/data/bsides";
-import { songsDir } from "@/lib/songs";
+import { siteLyricsDir, songsDir } from "@/lib/songs";
 
 let cachedTracks: Track[] | null = null;
 
@@ -144,6 +144,7 @@ export async function GET() {
     // Process all tracks concurrently
     const unsortedTracks = await Promise.all(
       mp3Files.map(async (file) => {
+        const timed = await readFile(join(siteLyricsDir(), "B-side", file.replace(/\.mp3$/, ".lrc")), "utf-8").catch(() => undefined);
         const filePath = join(bsidesDir, file);
         const staticData = bsidesStaticData[file] ?? {};
 
@@ -165,7 +166,7 @@ export async function GET() {
             .toString()
             .padStart(2, "0");
 
-          const lyricsFromFile = findLyrics(title.trim(), file, lyricsMap);
+          const lyricsFromFile = timed ?? findLyrics(title.trim(), file, lyricsMap);
           let finalLyrics: string | undefined;
 
           if (lyricsFromFile === null) {
@@ -191,7 +192,7 @@ export async function GET() {
             .replace(".mp3", "")
             .replace(/^Radiohead\s*-\s*/i, "")
             .trim();
-          const lyricsFromFile = findLyrics(fallbackTitle, file, lyricsMap);
+          const lyricsFromFile = timed ?? findLyrics(fallbackTitle, file, lyricsMap);
           let finalLyrics: string | undefined;
 
           if (lyricsFromFile === null) {

@@ -9,7 +9,10 @@ export interface Lyrics {
   lines: LyricLine[];
 }
 
-const TIMESTAMP = /\[(\d{2}):(\d{2})(?:[.:](\d{2,3}))?\]/g;
+/** Lines light up slightly early, so their letters have come in when they are sung. */
+export const LYRIC_LEAD = 0.45;
+
+const TIMESTAMP = /\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
 
 /** Lines that share one timestamp are spread evenly until the next one. */
 function spreadClumpedLines(lines: { time: number; text: string }[]) {
@@ -26,7 +29,7 @@ function spreadClumpedLines(lines: { time: number; text: string }[]) {
   }
 }
 
-export function parseLyrics(raw: string | null | undefined, allowSync = true): Lyrics | null {
+export function parseLyrics(raw: string | null | undefined): Lyrics | null {
   if (!raw?.trim()) return null;
   const timed: { time: number; text: string }[] = [];
   const plain: LyricLine[] = [];
@@ -41,7 +44,7 @@ export function parseLyrics(raw: string | null | undefined, allowSync = true): L
     }
   }
 
-  if (allowSync && timed.length) {
+  if (timed.length) {
     timed.sort((a, b) => a.time - b.time);
     spreadClumpedLines(timed);
     return { synced: true, lines: timed };
@@ -49,13 +52,19 @@ export function parseLyrics(raw: string | null | undefined, allowSync = true): L
   return plain.some((l) => l.text) ? { synced: false, lines: plain } : null;
 }
 
-/** Index of the line being sung at `time`, or -1 before the first one. */
-export function activeLineIndex(lyrics: Lyrics, time: number): number {
+/**
+ * Index of the line being sung at `time`, or -1 before the first one. With a `lead`, a line
+ * counts from that much earlier, but it never takes more than half of the line before it.
+ */
+export function activeLineIndex(lyrics: Lyrics, time: number, lead = 0): number {
   if (!lyrics.synced) return -1;
   let active = -1;
+  let previous = -Infinity;
   for (let i = 0; i < lyrics.lines.length; i++) {
-    if ((lyrics.lines[i].time ?? Infinity) > time) break;
+    const start = lyrics.lines[i].time ?? Infinity;
+    if (start - Math.min(lead, (start - previous) / 2) > time) break;
     active = i;
+    previous = start;
   }
   return active;
 }

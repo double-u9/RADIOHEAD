@@ -21,7 +21,8 @@ import {
 } from "lucide-react";
 import { useBackButton } from "@/hooks/useBackButton";
 import { useModal } from "@/hooks/useModal";
-import { activeLineIndex, type Lyrics } from "@/lib/lyrics";
+import { useActiveLine } from "@/hooks/useActiveLine";
+import type { Lyrics } from "@/lib/lyrics";
 import { formatTime, getAlbumHref, getCoverUrl, trackKey } from "@/lib/player-media";
 import { moodOf } from "@/lib/world/moods";
 import type { SceneId } from "@/lib/world/scene";
@@ -30,7 +31,7 @@ import type { Album, Track } from "@/types";
 import TunedText from "@/components/text/TunedText";
 import { FOCUS_RING, IconButton, VolumeControl } from "./controls";
 import CoverStage from "./CoverStage";
-import LyricsPanel, { LYRIC_LEAD } from "./LyricsPanel";
+import LyricsPanel from "./LyricsPanel";
 import PulseRing from "./PulseRing";
 import QueuePanel from "./QueuePanel";
 import SeekBar from "./SeekBar";
@@ -70,7 +71,7 @@ function useIdle(enabled: boolean) {
 
 /** The line that is sung. Once the controls have left, it has the screen to itself. */
 function CurrentLyric({ lyrics, world, isAlone }: { lyrics: Lyrics; world: SceneId; isAlone: boolean }) {
-  const index = usePlayerStore((s) => activeLineIndex(lyrics, s.progress + LYRIC_LEAD));
+  const index = useActiveLine(lyrics);
   const text = lyrics.lines[index]?.text;
   return (
     <AnimatePresence mode="wait" initial={false}>

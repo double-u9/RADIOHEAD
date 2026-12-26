@@ -4,26 +4,26 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useBackButton } from "@/hooks/useBackButton";
 import { useLyrics } from "@/hooks/useLyrics";
-import { activeLineIndex, type Lyrics } from "@/lib/lyrics";
+import { useActiveLine } from "@/hooks/useActiveLine";
+import type { Lyrics } from "@/lib/lyrics";
 import { getAlbumWorld } from "@/lib/player-media";
 import type { SceneId } from "@/lib/world/scene";
 import { usePlayerStore } from "@/store/player-store";
 import { useWorldStore } from "@/store/world-store";
 import TunedText from "../text/TunedText";
 import { FOCUS_RING } from "../player/controls";
-import { LYRIC_LEAD } from "../player/LyricsPanel";
 
 const HINT_MS = 4000;
 
 function Line({ lyrics, world }: { lyrics: Lyrics; world: SceneId }) {
-  const index = usePlayerStore((s) => activeLineIndex(lyrics, s.progress + LYRIC_LEAD));
+  const index = useActiveLine(lyrics);
   const text = lyrics.lines[index]?.text;
   return (
     <AnimatePresence mode="wait">
       {text && (
         <motion.span
           key={index}
-          exit={{ opacity: 0, transition: { duration: 0.25 } }}
+          exit={{ opacity: 0, transition: { duration: 0.12 } }}
           className="block leading-[0.98] font-black tracking-[-0.04em] text-balance text-white"
           style={{ fontSize: `clamp(2.2rem, min(${Math.max(7, 13 - text.length / 9)}vw, 14vh), 7rem)` }}
         >

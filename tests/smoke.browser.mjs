@@ -120,6 +120,18 @@ test("an album plays, pauses and opens in the player", async () => {
   await page.getByRole("dialog", { name: "Now playing" }).waitFor();
 });
 
+test("the lyrics follow the song, line by line", async () => {
+  await tuneIn();
+  await page.route("**/api/music/**/*.lrc", (route) =>
+    route.fulfill({ contentType: "text/plain", body: "[00:01.00]first words\n[00:02.00]second words\n[00:03.00]third words" })
+  );
+  await open("/albums/kid-a");
+  await page.getByRole("button", { name: "Play Kid A", exact: true }).click();
+  await visible(`${PLAYER} [aria-label="Pause"]`);
+  await page.keyboard.press("l");
+  for (const line of [1, 2]) await visible(`[aria-label="Lyrics"] [data-line="${line}"][aria-current="true"]`);
+});
+
 test("the album covers are thumbnails, not the full pictures", async () => {
   await tuneIn();
   await open("/albums");
