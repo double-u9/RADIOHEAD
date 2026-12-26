@@ -15,6 +15,8 @@ import { useMiddle, useWorldStore } from "@/store/world-store";
 const SPAN = MAX_MHZ - MIN_MHZ;
 /** Wait this long on a station before asking for its music, so a fast turn loads nothing */
 const TUNE_MS = 140;
+/** Keys pressed closer together than this count on from the station they were heading for */
+const STEP_MS = 700;
 const START_STATION = STATIONS.findIndex(({ album }) => album.id === "ok-computer");
 
 const toPercent = (mhz: number) => `${((mhz - MIN_MHZ) / SPAN) * 100}%`;
@@ -31,6 +33,7 @@ export default function RadioDial() {
   const mhz = useRef(STATIONS[START_STATION].mhz);
   const inView = useRef(false);
   const tuneTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const heading = useRef({ index: 0, at: -Infinity });
   const drag = useRef<{ x: number; left: number } | null>(null);
 
   const [station, setStation] = useState(START_STATION);
@@ -124,22 +127,38 @@ export default function RadioDial() {
     []
   );
 
+  const setPower = (on: boolean) => {
+    setIsOn(on);
+    isOnRef.current = on;
+    if (on) return;
+    clearTimeout(tuneTimer.current);
+    audioEngine.setReception(1);
+  };
+
   const togglePower = () => {
-    const next = !isOn;
-    setIsOn(next);
-    isOnRef.current = next;
-    if (next) {
+    setPower(!isOn);
+    if (isOn) {
+      usePlayerStore.getState().pause();
+    } else {
       tuneTo(station);
       update();
-    } else {
-      clearTimeout(tuneTimer.current);
-      audioEngine.setReception(1);
-      usePlayerStore.getState().pause();
     }
   };
 
-  const step = (by: number) =>
-    scrollToStation(Math.min(STATIONS.length - 1, Math.max(0, station + by)), true);
+  // Pausing anywhere else, or the sleep timer, also turns the radio off. Its static would play on.
+  useEffect(
+    () =>
+      usePlayerStore.subscribe((state, previous) => {
+        if (isOnRef.current && previous.isPlaying && !state.isPlaying && !state.hasError) setPower(false);
+      }),
+    []
+  );
+
+  const goTo = (index: number) => {
+    const to = Math.min(STATIONS.length - 1, Math.max(0, index));
+    heading.current = { index: to, at: performance.now() };
+    scrollToStation(to, true);
+  };
 
   return (
     <section
@@ -206,11 +225,20 @@ export default function RadioDial() {
               update();
             }}
             onKeyDown={(e) => {
-              const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
-              if (!by) return;
+              const { index, at } = heading.current;
+              const from = performance.now() - at < STEP_MS ? index : station;
+              const to = {
+                ArrowRight: from + 1,
+                ArrowUp: from + 1,
+                ArrowLeft: from - 1,
+                ArrowDown: from - 1,
+                Home: 0,
+                End: STATIONS.length - 1,
+              }[e.key];
+              if (to === undefined) return;
               e.preventDefault();
               e.stopPropagation(); // the player also listens for arrows
-              step(by);
+              goTo(to);
             }}
             onPointerDown={(e) => {
               if (e.pointerType !== "mouse" || e.button !== 0) return;
@@ -269,7 +297,7 @@ export default function RadioDial() {
               type="button"
               aria-label={`Tune to ${s.album.title}`}
               aria-pressed={i === station}
-              onClick={() => scrollToStation(i, true)}
+              onClick={() => goTo(i)}
               className={`relative aspect-[4/5] min-h-11 w-full overflow-hidden transition duration-300 md:aspect-square ${FOCUS_RING} ${
                 i === station ? "-translate-y-1.5 opacity-100" : "opacity-55 hover:opacity-100"
               }`}

@@ -15,6 +15,7 @@ export default function EnterOverlay() {
   const isMusicPlaying = usePlayerStore((s) => s.isPlaying);
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const openingRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     // Browsers block sound without a fresh click, so a return visit starts silent
@@ -23,6 +24,7 @@ export default function EnterOverlay() {
 
   useEffect(() => {
     if (entered) return;
+    openingRef.current?.focus({ preventScroll: true });
     const { overflow } = document.body.style;
     document.body.style.overflow = "hidden";
     return () => {
@@ -63,9 +65,24 @@ export default function EnterOverlay() {
         {!entered && (
           <motion.div
             key="enter"
+            ref={openingRef}
+            role="dialog"
+            aria-modal
+            aria-label="Radiohead"
+            tabIndex={-1}
+            onKeyDown={(e) => {
+              // The page behind is not there yet, for the keyboard either
+              e.stopPropagation();
+              if (e.key !== "Tab") return;
+              e.preventDefault();
+              const buttons = [...e.currentTarget.querySelectorAll("button")];
+              const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
+              const next = e.shiftKey ? (at <= 0 ? buttons.length - 1 : at - 1) : (at + 1) % buttons.length;
+              buttons[next].focus();
+            }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.9 }}
-            className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[radial-gradient(circle_at_center,rgb(0_0_0/0.85),transparent_70%)] text-center"
+            className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[radial-gradient(circle_at_center,rgb(0_0_0/0.85),transparent_70%)] text-center outline-none"
           >
             <button
               type="button"

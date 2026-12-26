@@ -52,7 +52,7 @@ export function useMiddle(ref: RefObject<HTMLElement | null>, onChange: (inside:
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
-    const observer = new IntersectionObserver(([entry]) => onChange(entry.isIntersecting), {
+    const observer = new IntersectionObserver((entries) => onChange(entries[entries.length - 1].isIntersecting), {
       rootMargin: "-50% 0px -50% 0px",
     });
     observer.observe(element);

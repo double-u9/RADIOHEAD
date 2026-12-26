@@ -54,17 +54,24 @@ function Vanished() {
     // Keep a phone's screen on while it is the only thing to look at
     let lock: WakeLockSentinel | undefined;
     let closed = false;
-    navigator.wakeLock
-      ?.request("screen")
-      .then((granted) => {
-        if (closed) void granted.release();
-        else lock = granted;
-      })
-      .catch(() => {});
+    const stayAwake = () => {
+      if (document.visibilityState !== "visible") return;
+      navigator.wakeLock
+        ?.request("screen")
+        .then((granted) => {
+          if (closed) void granted.release();
+          else lock = granted;
+        })
+        .catch(() => {});
+    };
+    stayAwake();
+    // The browser drops the lock whenever the page is out of sight
+    document.addEventListener("visibilitychange", stayAwake);
     return () => {
       closed = true;
       clearTimeout(timer);
       window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("visibilitychange", stayAwake);
       void lock?.release();
       opener?.focus?.({ preventScroll: true });
     };
