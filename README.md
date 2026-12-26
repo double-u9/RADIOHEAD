@@ -106,16 +106,18 @@ Use copies that you own, such as files you bought or ripped from your own CDs. T
 
 After changing files:
 
+- **With `SONGS_PATH` set:** delete the `.cache` folder, then restart.
 - **B-sides:** restart the server.
 - **MiniDiscs:** delete `songs/MINI DISKS/minidiscs-cache.json`, then restart.
 - **Towering:** delete `cd-cache.json` in that CD's folder, then restart.
 
 ### Configuration
 
-No configuration is required. There is one optional setting, which you can put in `.env.local`:
+No configuration is required. There are two optional settings, which you can put in `.env.local`:
 
 | Variable | Purpose |
 |---|---|
+| `SONGS_PATH` | Absolute path to a folder laid out like `songs/`, if you keep your music somewhere else, such as another drive. The app only reads that folder and keeps its caches in `.cache/songs` |
 | `MUSIC_BASE_PATH` | Absolute path to the studio albums, if you keep them outside `songs/MAIN ALBUMS` |
 
 ## How it works
@@ -151,7 +153,7 @@ There is no database. Studio album details are in `src/data/albums.ts`; the othe
 ```text
 ├── docs/screenshots/     # Images used in this README
 ├── public/               # Covers, band photos, ambient audio, B-side lyrics
-├── scripts/              # One-off scripts for fetching and aligning lyrics
+├── scripts/              # Lyrics scripts, and windows/ for running the site at startup
 ├── songs/                # Audio collections (see "Add your own music")
 └── src/
     ├── app/              # Pages and API routes
@@ -173,6 +175,20 @@ There is no database. Studio album details are in `src/data/albums.ts`; the othe
 ## Hosting
 
 The app is designed to run on your own computer. It has no sign-in, so anyone who can reach the server can stream the files in `songs/`. Do not put it on the public internet with music you do not have the right to share.
+
+### Listen from your phone
+
+[`scripts/windows/setup.ps1`](scripts/windows/setup.ps1) sets this up once on a Windows PC. After that the site comes back by itself whenever the PC starts, before anyone signs in, and you open it from your own devices through [Tailscale](https://tailscale.com). It is not reachable from the internet or from other devices on your Wi-Fi.
+
+Run it in PowerShell opened as administrator:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File setup.ps1 -SongsPath "D:\Music\songs"
+```
+
+It installs Node.js, Git and Tailscale if they are missing, downloads the site without the audio, and reads your music where it is. Run it again to update the site, or with `-Uninstall` to turn it off. Your music is never changed. Nothing plays while the PC is off or asleep.
+
+Tailscale signs a device out after 180 days by default. To avoid that, open the [Machines page](https://login.tailscale.com/admin/machines) and choose **Disable key expiry** for the PC.
 
 It also needs a normal Node.js server with access to the `songs/` folder, so serverless hosts such as Vercel or Netlify are not a good fit.
 

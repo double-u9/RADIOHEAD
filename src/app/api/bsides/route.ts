@@ -4,6 +4,7 @@ import { join } from "path";
 import * as mm from "music-metadata";
 import { Track } from "@/types";
 import { bsidesStaticData } from "@/data/bsides";
+import { songsDir } from "@/lib/songs";
 
 let cachedTracks: Track[] | null = null;
 
@@ -132,8 +133,8 @@ export async function GET() {
   }
 
   try {
-    const bsidesDir = join(process.cwd(), "songs", "B-side");
-    const lyricsDir = join(process.cwd(), "songs", "B-side", "lyrics");
+    const bsidesDir = songsDir("B-side");
+    const lyricsDir = songsDir("B-side", "lyrics");
 
     const lyricsMap = await loadLyricsMap(lyricsDir);
 

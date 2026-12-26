@@ -30,7 +30,7 @@ export default function ToweringCDPage({ params }: { params: Promise<{ cd: strin
 
   useEffect(() => {
     fetch(`/api/towering/${encodeURIComponent(decodedCd)}`)
-      .then((res) => res.json())
+      .then((res) => (res.ok ? res.json() : []))
       .then((data) => {
         setTracks(data);
         setLoading(false);

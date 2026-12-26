@@ -17,7 +17,7 @@ export default function ToweringPage() {
 
   useEffect(() => {
     fetch("/api/towering")
-      .then((res) => res.json())
+      .then((res) => (res.ok ? res.json() : []))
       .then((data) => {
         setCds(data);
         setLoading(false);

@@ -20,6 +20,9 @@
 # production
 /build
 
+# caches the server writes for collections kept outside the project
+/.cache/
+
 # misc
 .DS_Store
 *.pem
