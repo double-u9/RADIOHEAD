@@ -383,6 +383,27 @@ test("a song tells its story one part at a time, and the next song follows", asy
   assert.equal(await page.evaluate(() => document.activeElement.getAttribute("aria-label")), "Story of Kid A");
 });
 
+test("a slide along the letters flies through a long list", async () => {
+  await tuneIn();
+  const songs = [..."ABCDEFGHIJKLMNOPQRSTUVWX"].map((letter, i) => ({
+    number: i + 1,
+    title: `${letter} song`,
+    duration: "3:00",
+    durationSeconds: 180,
+    fileName: `${letter}.flac`,
+  }));
+  await page.route("**/api/bsides", (route) => route.fulfill({ json: songs }));
+  await open("/b-sides");
+  await page.getByText("C song").evaluate((song) => song.scrollIntoView({ block: "center", behavior: "instant" }));
+  const { x, y, width, height } = await page.locator("[data-letters]").boundingBox();
+  await page.mouse.move(x + width / 2, y + 5);
+  await page.mouse.down();
+  await page.mouse.move(x + width / 2, y + (height * 20.5) / 24, { steps: 5 });
+  await page.mouse.up();
+  const { y: top } = await page.getByText("U song").boundingBox();
+  assert.ok(top > 0 && top < page.viewportSize().height, `U is on the screen, at ${top}`);
+});
+
 test("the radio tunes from the keyboard, and pausing turns it off", async () => {
   await tuneIn();
   await open("/");
