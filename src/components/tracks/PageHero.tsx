@@ -13,6 +13,7 @@ interface PageHeroProps {
 export default function PageHero({ title, intro, children, above }: PageHeroProps) {
   return (
     <header className="relative flex min-h-[86svh] flex-col justify-end px-6 pt-28 pb-12 md:px-12 short:min-h-svh short:pt-14 short:pb-20">
+      <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-44 bg-gradient-to-b from-black/80 to-transparent" />
       <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-gradient-to-t from-black/75 to-transparent" />
       {above}
       <h1

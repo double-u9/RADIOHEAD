@@ -1,6 +1,7 @@
 import { buildFormation, type WorldId } from "./formations";
 import { POINT_FRAG, POINT_VERT } from "./shaders";
-import { loadPalette, WORLDS, type Motion } from "./worlds";
+import { SongShape } from "./song-shape";
+import { actOf, loadPalette, WORLDS, type Motion } from "./worlds";
 
 const MORPH_SECONDS = 1.9;
 /** Tangent of half the field of view */
@@ -83,6 +84,8 @@ export class WorldScene {
   private spectrum: Uint8Array<ArrayBuffer> | null = null;
   private sound = { bass: 0, middle: 0, treble: 0 };
   private slowBass = 0;
+  private song = new SongShape();
+  private act = { id: 0, weight: 0 };
   private beat = { strength: 0, at: 2 };
 
   private maxDpr: number;
@@ -259,10 +262,15 @@ export class WorldScene {
       this.motion[key] = ease(this.motion[key], world.motion[key], 2, dt);
     }
     this.motion.flow = this.motion.flow.map((v, i) => ease(v, world.motion.flow[i], 2, dt)) as Motion["flow"];
-    this.flowAt += this.motion.flow[2] * dt * (1 + this.sound.middle * 1.5);
+    const { swell } = this.song;
+    this.flowAt += this.motion.flow[2] * dt * (1 + this.sound.middle * 1.5 + swell * (swell > 0 ? 1 : 0.5));
     // Shapes that have a front come back to it, the others keep turning
     if (world.motion.spin) this.turn += this.motion.spin * dt;
     else this.turn = ease(this.turn, Math.round(this.turn / (Math.PI * 2)) * Math.PI * 2, 1.7, dt);
+    // One world leaves the stage before the next one starts its own act
+    const act = actOf(this.world ?? "static");
+    this.act.weight = ease(this.act.weight, act === this.act.id ? 1 : 0, act === this.act.id ? 1.2 : 5, dt);
+    if (act !== this.act.id && this.act.weight < 0.02) this.act = { id: act, weight: 0 };
     this.wander = ease(this.wander, input.roaming ? 1 : 0, 0.6, dt);
 
     const { pointer } = input;
@@ -287,6 +295,7 @@ export class WorldScene {
       middle = average(this.spectrum, 8, 200);
       treble = average(this.spectrum, 200, 600);
     }
+    this.song.listen(bass, middle, treble, dt);
     // A beat is bass that jumps well above its own recent average
     if (bass > 0.35 && bass > this.slowBass * 1.13 && this.beat.at > 0.45) {
       this.beat = { strength: Math.min(1, (bass - this.slowBass) * 5), at: -0.1 };
@@ -338,6 +347,8 @@ export class WorldScene {
     gl.uniform3f(this.uniform("u_flow"), motion.flow[0], motion.flow[1], this.flowAt);
     gl.uniform3f(this.uniform("u_sound"), sound.bass, sound.middle, sound.treble);
     gl.uniform2f(this.uniform("u_beat"), this.beat.strength, this.beat.at);
+    gl.uniform3f(this.uniform("u_song"), Math.max(0, this.song.swell), Math.max(0, -this.song.swell), this.song.air);
+    gl.uniform2f(this.uniform("u_act"), this.act.id, this.act.weight);
     gl.uniform1f(this.uniform("u_height"), camera.y);
     gl.uniform1f(this.uniform("u_distance"), camera.distance * (1 - this.wander * 0.08 * (1 + Math.sin(this.time * 0.08))));
     gl.uniform1f(this.uniform("u_time"), this.time);
