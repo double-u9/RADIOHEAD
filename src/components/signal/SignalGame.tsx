@@ -7,9 +7,10 @@ import { ArrowRight, Check, X } from "lucide-react";
 import { FOCUS_RING } from "@/components/player/controls";
 import TunedText from "@/components/text/TunedText";
 import { audioEngine } from "@/lib/audio-engine";
-import { makeGame, makeRound, MOST_POINTS, pointsAt, ROUNDS, soundAt, worldAt, type Round, type Song } from "@/lib/guess";
+import { anotherSong, makeGame, makeRound, MOST_POINTS, pointsAt, soundAt, worldAt, type Round, type Song } from "@/lib/guess";
 import { getAlbumWorld, trackKey } from "@/lib/player-media";
 import { tick } from "@/lib/tick";
+import { canPlay, playable } from "@/store/phone-store";
 import { usePlayerStore } from "@/store/player-store";
 import { useWorldStore } from "@/store/world-store";
 
@@ -48,6 +49,8 @@ export default function SignalGame() {
   /** Points of every finished round */
   const [won, setWon] = useState<number[]>([]);
   const [best, setBest] = useState(0);
+  /** No computer to play from, and no song on the phone */
+  const [isSilent, setIsSilent] = useState(false);
   const heard = useRef(0);
   const numberRef = useRef<HTMLSpanElement>(null);
   const barRef = useRef<HTMLSpanElement>(null);
@@ -101,7 +104,9 @@ export default function SignalGame() {
   }, []);
 
   const start = () => {
-    const game = makeGame();
+    const game = makeGame((album) => (canPlay(album) ? playable(album) : []));
+    if (!game.length) return setIsSilent(true);
+    setIsSilent(false);
     setRounds(game);
     setIndex(0);
     setWon([]);
@@ -132,7 +137,7 @@ export default function SignalGame() {
 
   /** The song is not on this computer, so the round gets another one. */
   const replace = () => {
-    const next = makeRound(round!.album);
+    const next = makeRound(anotherSong(round!));
     setRounds(rounds.map((old, i) => (i === index ? next : old)));
     tuneTo(next);
   };
@@ -166,6 +171,11 @@ export default function SignalGame() {
             Start listening
             <ArrowRight aria-hidden size={17} strokeWidth={2.5} />
           </button>
+          {isSilent && (
+            <p role="alert" className="mt-4 max-w-[42ch] text-base text-white/85">
+              No song can be played right now. Turn the computer on, or save an album on the phone first.
+            </p>
+          )}
         </>
       )}
 
@@ -173,7 +183,7 @@ export default function SignalGame() {
         <>
           <div className="flex items-end justify-between gap-6">
             <h1 ref={headingRef} tabIndex={-1} className="text-xl font-bold tracking-[-0.02em] text-white outline-none md:text-2xl">
-              Song {index + 1} of {ROUNDS}
+              Song {index + 1} of {rounds.length}
             </h1>
             <p className="text-[clamp(4.5rem,23vw,10rem)] leading-[0.8] font-black tracking-[-0.06em] text-white tabular-nums short:text-5xl">
               <span ref={numberRef}>{MOST_POINTS}</span>
@@ -237,7 +247,7 @@ export default function SignalGame() {
         <>
           <h1 ref={headingRef} tabIndex={-1} className={heading}>
             {total}{" "}
-            <span className="ml-1 text-base font-medium tracking-normal text-white/75">of {ROUNDS * MOST_POINTS} points</span>
+            <span className="ml-1 text-base font-medium tracking-normal text-white/75">of {rounds.length * MOST_POINTS} points</span>
           </h1>
           <p className="mt-3 text-base text-white/85">
             {total > best ? (best ? `Your best so far. It was ${best} before.` : "Your first score to beat.") : best ? `Your best is ${best}.` : "The static won this time."}

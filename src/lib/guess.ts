@@ -42,22 +42,44 @@ function pick<T>(items: T[], count: number, random: () => number): T[] {
   return Array.from({ length: Math.min(count, left.length) }, () => left.splice(Math.floor(random() * left.length), 1)[0]);
 }
 
+/** An interlude is over before the station is clear */
+const LONG_ENOUGH = 90;
+const isSong = (track: Track) => track.durationSeconds >= LONG_ENOUGH;
+
+/** The tracks of an album that can be played right now */
+type SongsOf = (album: Album) => Track[];
+const every: SongsOf = (album) => album.tracks;
+
 /** One song and three others. Two share its album, so its world does not give the answer away. */
-export function makeRound(album: Album, random = Math.random): Round {
-  const [track, ...near] = pick(album.tracks, 3, random);
+export function makeRound({ album, track }: Song, random = Math.random): Round {
+  const near = pick(album.tracks.filter((other) => other !== track), 2, random);
   const [far] = pick(albums.filter((other) => other.id !== album.id), 1, random);
-  const answer = { album, track };
   const choices = [
-    answer,
+    { album, track },
     ...near.map((other) => ({ album, track: other })),
     { album: far, track: pick(far.tracks, 1, random)[0] },
   ];
   return {
-    ...answer,
+    album,
+    track,
     startAt: track.durationSeconds * (0.15 + random() * 0.4),
     choices: pick(choices, choices.length, random),
   };
 }
 
-/** Every round is on another album. */
-export const makeGame = (random = Math.random) => pick(albums, ROUNDS, random).map((album) => makeRound(album, random));
+/** Another song of the same album, for when one does not play. */
+export function anotherSong({ album, track }: Song, random = Math.random): Song {
+  return { album, track: pick(album.tracks.filter((other) => other !== track && isSong(other)), 1, random)[0] };
+}
+
+/** Every round is on another album, as long as there are enough of them to play. */
+export function makeGame(songsOf: SongsOf = every, random = Math.random): Round[] {
+  const shelves = pick(albums, albums.length, random).map((album) =>
+    pick(songsOf(album).filter(isSong), album.tracks.length, random).map((track) => ({ album, track }))
+  );
+  const songs: Song[] = [];
+  for (let row = 0; songs.length < ROUNDS && shelves.some((shelf) => shelf[row]); row++) {
+    songs.push(...shelves.flatMap((shelf) => shelf[row] ?? []));
+  }
+  return songs.slice(0, ROUNDS).map((song) => makeRound(song, random));
+}
