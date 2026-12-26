@@ -228,7 +228,7 @@ Run it in PowerShell opened as administrator:
 powershell -ExecutionPolicy Bypass -File setup.ps1 -SongsPath "D:\Music\songs"
 ```
 
-It installs Node.js, Git and Tailscale if they are missing, downloads the site without the audio, and reads your music where it is. Run it again to update the site, or with `-Uninstall` to turn it off. Your music is never changed. Nothing plays while the PC is off or asleep.
+It installs Node.js, Git and Tailscale if they are missing, downloads the site without the audio, and reads your music where it is. Run it again to update the site, or with `-Uninstall` to turn it off. If the PC is busy, `-BuildLater` does only the light steps; finish later with `npm ci` and `npm run build` in the install folder. Your music is never changed. Nothing plays while the PC is off or asleep.
 
 To put the site on an Android home screen, open it in Chrome and choose **Add to Home screen** in the menu. Over a plain `http://` address this makes a shortcut that opens in Chrome. Chrome only installs it as an app, without the address bar, when the address starts with `https://`.
 
