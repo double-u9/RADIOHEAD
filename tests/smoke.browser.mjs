@@ -72,10 +72,15 @@ afterEach(async () => {
 });
 
 const tuneIn = () => page.addInitScript(() => sessionStorage.setItem("hasEnteredSite", "true"));
+/** The buttons are on the page before they work. Once the world is drawn, they do. */
+async function open(path) {
+  await page.goto(URL + path);
+  await page.waitForFunction(() => document.querySelector("canvas").width === window.innerWidth);
+}
 const visible = (selector) => page.locator(selector).waitFor({ state: "visible" });
 
 test("the opening screen lets the visitor in", async () => {
-  await page.goto(URL);
+  await open("/");
   await visible("[role=dialog]:focus");
   // Backwards from the start, the focus stays in the opening screen and lands on its last button
   await page.keyboard.press("Shift+Tab");
@@ -86,7 +91,7 @@ test("the opening screen lets the visitor in", async () => {
 
 test("an album plays, pauses and opens in the player", async () => {
   await tuneIn();
-  await page.goto(`${URL}/albums/kid-a`);
+  await open("/albums/kid-a");
   await page.getByRole("button", { name: "Play Kid A", exact: true }).click();
   await visible(`${PLAYER} [aria-label="Pause"]`);
   assert.match(await page.locator(PLAYER).innerText(), /Kid A/);
@@ -98,7 +103,7 @@ test("an album plays, pauses and opens in the player", async () => {
 
 test("the radio tunes from the keyboard, and pausing turns it off", async () => {
   await tuneIn();
-  await page.goto(URL);
+  await open("/");
   await page.locator(".dial").scrollIntoViewIfNeeded();
   await page.locator("[aria-labelledby=dial-title]").evaluate((e) => e.scrollIntoView({ behavior: "instant" }));
   await page.getByRole("button", { name: "Turn on the radio" }).click();
@@ -114,7 +119,7 @@ test("the radio tunes from the keyboard, and pausing turns it off", async () => 
 
 test("disappearing hides the page, and Escape brings it back", async () => {
   await tuneIn();
-  await page.goto(`${URL}/albums/in-rainbows`);
+  await open("/albums/in-rainbows");
   await page.getByRole("button", { name: "Disappear completely" }).click();
   await page.locator("main").waitFor({ state: "hidden" });
   await page.keyboard.press("Escape");
@@ -123,7 +128,7 @@ test("disappearing hides the page, and Escape brings it back", async () => {
 
 test("the 3D world survives losing the graphics card", async () => {
   await tuneIn();
-  await page.goto(`${URL}/albums/amnesiac`);
+  await open("/albums/amnesiac");
   const disappear = page.getByRole("button", { name: "Disappear completely" });
   await disappear.waitFor();
   await page.evaluate(() => {
@@ -139,7 +144,7 @@ test("no page is wider than a phone", async () => {
   await tuneIn();
   await page.setViewportSize({ width: 360, height: 740 });
   for (const path of ["/", "/albums", "/albums/hail-to-the-thief"]) {
-    await page.goto(URL + path);
+    await open(path);
     const extra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     assert.ok(extra <= 0, `${path} is ${extra}px too wide`);
   }
