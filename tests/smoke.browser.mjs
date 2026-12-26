@@ -214,7 +214,7 @@ test("one push of the wheel is one album, and the arrows belong to the volume on
   await page.locator('nav[aria-label="Albums"]').getByRole("button", { name: "Kid A" }).click();
   await at("Kid A");
   await settled();
-  await page.getByRole("button", { name: "Play Kid A", exact: true }).click();
+  await page.locator("section", { has: page.getByRole("heading", { name: "Kid A" }) }).getByRole("button", { name: "Play" }).click();
   await visible(`${PLAYER} [aria-label="Pause"]`);
   await page.keyboard.press("ArrowDown");
   await settled();
