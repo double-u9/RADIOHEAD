@@ -6,6 +6,7 @@ import { X } from "lucide-react";
 import { useLyrics } from "@/hooks/useLyrics";
 import { getCoverUrl } from "@/lib/player-media";
 import { usePlayerStore } from "@/store/player-store";
+import { useWorldStore } from "@/store/world-store";
 import { IconButton } from "./controls";
 import FullscreenPlayer from "./FullscreenPlayer";
 import MiniPlayer from "./MiniPlayer";
@@ -17,10 +18,17 @@ function useKeyboardShortcuts() {
     const onKeyDown = (e: KeyboardEvent) => {
       const s = usePlayerStore.getState();
       const target = e.target as HTMLElement;
+      const world = useWorldStore.getState();
+      const isTyping = target.closest?.("textarea, select, [contenteditable], input:not([type='range'])");
+      if (e.code === "KeyH" && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !isTyping && !s.isHelpOpen) {
+        if (s.isExpanded) s.toggleExpanded();
+        world.setVanished(!world.vanished && !world.unavailable);
+        return;
+      }
       if (!s.currentTrack || s.isHelpOpen || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (target.closest?.("textarea, select, [contenteditable], input:not([type='range'])")) return;
+      if (isTyping) return;
       // Let focused buttons, links and sliders keep their own keys
-      if (e.code === "Space" && target.closest?.("button, a")) return;
+      if (e.code === "Space" && !world.vanished && target.closest?.("button, a")) return;
       if (e.code.startsWith("Arrow") && target.closest?.("input")) return;
 
       const openPanel = (panel: "lyrics" | "queue" | "sound") =>
@@ -45,6 +53,7 @@ function useKeyboardShortcuts() {
 
       if (e.key === "?") s.toggleHelp();
       else if (e.code === "Escape") {
+        if (world.vanished) return; // Escape only brings the page back
         if (s.isExpanded) s.toggleExpanded();
         else if (s.isQueueOpen) s.toggleQueue();
       } else if (actions[e.code]) {

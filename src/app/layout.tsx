@@ -1,9 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Header from "@/components/layout/Header";
 import GrainOverlay from "@/components/layout/GrainOverlay";
 import FloatingPlayer from "@/components/player/FloatingPlayer";
 import CustomCursor from "@/components/layout/CustomCursor";
+import World from "@/components/world/World";
+import Vanish from "@/components/world/Vanish";
 
 export const metadata: Metadata = {
   title: "Radiohead — A Complete Discography Experience",
@@ -20,6 +22,8 @@ export const metadata: Metadata = {
   ],
 };
 
+export const viewport: Viewport = { themeColor: "#000000" };
+
 export default function RootLayout({
   children,
 }: {
@@ -28,11 +32,13 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body className="min-h-screen bg-black text-text-primary font-sans antialiased">
+        <World />
         <CustomCursor />
         <GrainOverlay />
         <Header />
-        <main>{children}</main>
+        <main className="relative z-10">{children}</main>
         <FloatingPlayer />
+        <Vanish />
       </body>
     </html>
   );

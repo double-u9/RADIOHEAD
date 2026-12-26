@@ -1,43 +1,51 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { FOCUS_RING } from "@/components/player/controls";
+import { usePlayerStore } from "@/store/player-store";
+import { useWorldStore } from "@/store/world-store";
 
+const VISITED_KEY = "hasEnteredSite";
+
+/** The opening screen: nothing but static, until the visitor tunes in. */
 export default function EnterOverlay() {
-  const [entered, setEntered] = useState(false);
+  const entered = useWorldStore((s) => s.entered);
+  const hasTrack = usePlayerStore((s) => s.currentTrack !== null);
+  const isMusicPlaying = usePlayerStore((s) => s.isPlaying);
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
-    if (sessionStorage.getItem("hasEnteredSite")) {
-      setTimeout(() => setEntered(true), 0);
-      // We do not auto-play here because browsers will block it without a fresh click.
-      // The user can click the toggle button if they refresh.
-    }
+    // Browsers block sound without a fresh click, so a return visit starts silent
+    if (sessionStorage.getItem(VISITED_KEY)) useWorldStore.setState({ entered: true });
   }, []);
 
-  const handleEnter = () => {
-    setEntered(true);
-    sessionStorage.setItem("hasEnteredSite", "true");
+  useEffect(() => {
+    if (entered) return;
+    const { overflow } = document.body.style;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = overflow;
+    };
+  }, [entered]);
 
-    if (audioRef.current) {
-      audioRef.current.volume = 0.5;
-      audioRef.current.play().then(() => {
-        setIsPlaying(true);
-      }).catch(e => console.log("Audio play failed", e));
-    }
+  // The ambience makes room for real music
+  useEffect(() => {
+    if (isMusicPlaying) audioRef.current?.pause();
+  }, [isMusicPlaying]);
+
+  const playAmbience = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.volume = 0.5;
+    audio.play().catch((error) => console.warn("The ambience could not play:", error));
   };
 
-  const toggleAudio = () => {
-    if (audioRef.current) {
-      if (isPlaying) {
-        audioRef.current.pause();
-        setIsPlaying(false);
-      } else {
-        audioRef.current.play();
-        setIsPlaying(true);
-      }
-    }
+  const enter = (withSound: boolean) => {
+    useWorldStore.setState({ entered: true });
+    sessionStorage.setItem(VISITED_KEY, "true");
+    if (withSound) playAmbience();
   };
 
   return (
@@ -46,49 +54,51 @@ export default function EnterOverlay() {
         ref={audioRef}
         src="/ambient.mp3"
         loop
+        preload="none"
+        onPlay={() => setIsPlaying(true)}
+        onPause={() => setIsPlaying(false)}
       />
 
       <AnimatePresence>
         {!entered && (
           <motion.div
-            initial={{ opacity: 1 }}
+            key="enter"
             exit={{ opacity: 0 }}
-            transition={{ duration: 1.5, ease: "easeInOut" }}
-            className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black cursor-pointer"
-            onClick={handleEnter}
+            transition={{ duration: 0.9 }}
+            className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[radial-gradient(circle_at_center,rgb(0_0_0/0.85),transparent_70%)] text-center"
           >
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.5, duration: 2 }}
-              className="text-white/50 uppercase font-mono text-[10px] md:text-xs tracking-[0.3em] mb-4"
+            <button
+              type="button"
+              onClick={() => enter(true)}
+              className="absolute inset-0 flex flex-col items-center justify-center gap-5 text-white outline-none focus-visible:underline"
             >
-              Click anywhere to begin
-            </motion.p>
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ delay: 1, duration: 1, type: "spring" }}
-              className="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse"
-            />
+              <span aria-hidden className="h-2 w-2 animate-pulse rounded-full bg-red-600" />
+              <span className="text-3xl font-black tracking-[-0.03em] md:text-5xl">Tap to tune in</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => enter(false)}
+              className={`absolute bottom-10 min-h-11 px-4 text-sm text-white/75 hover:text-white ${FOCUS_RING}`}
+            >
+              Enter without sound
+            </button>
           </motion.div>
         )}
       </AnimatePresence>
 
-      <AnimatePresence>
-        {entered && (
-          <motion.button
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 2, duration: 1 }}
-            className="fixed bottom-8 left-8 z-[60] text-[9px] uppercase tracking-[0.3em] text-white/30 hover:text-white transition-colors flex items-center gap-2"
-            onClick={toggleAudio}
-          >
-            <div className={`w-1 h-1 rounded-full ${isPlaying ? 'bg-red-600 animate-pulse' : 'bg-white/30'}`} />
-            {isPlaying ? 'Mute' : 'Play'}
-          </motion.button>
-        )}
-      </AnimatePresence>
+      {entered && !isMusicPlaying && (
+        <button
+          type="button"
+          aria-pressed={isPlaying}
+          onClick={() => (isPlaying ? audioRef.current?.pause() : playAmbience())}
+          className={`fixed left-4 z-40 flex min-h-11 items-center gap-2 px-2 text-xs text-white/65 transition-colors hover:text-white md:left-10 ${
+            hasTrack ? "bottom-24" : "bottom-4"
+          } ${FOCUS_RING}`}
+        >
+          <span className={`h-1.5 w-1.5 rounded-full ${isPlaying ? "animate-pulse bg-red-600" : "bg-white/40"}`} />
+          {isPlaying ? "Ambience on" : "Ambience off"}
+        </button>
+      )}
     </>
   );
 }

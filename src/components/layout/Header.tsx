@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
+import { DisappearButton } from "@/components/world/Vanish";
+import { useWorldStore } from "@/store/world-store";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -44,20 +46,26 @@ export default function Header() {
     };
   }, [isMenuOpen]);
 
+  // Disappearing takes the menu with it
+  useEffect(
+    () => useWorldStore.subscribe(({ vanished }) => vanished && setIsMenuOpen(false)),
+    []
+  );
+
   return (
     <>
       <motion.header
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 1, ease: "easeOut", delay: 0.5 }}
-        className={`fixed top-0 left-0 right-0 mix-blend-difference ${isMenuOpen ? "z-[95]" : "z-50"}`}
+        className={`fixed inset-x-0 top-0 ${isMenuOpen ? "z-[95]" : "z-50 bg-gradient-to-b from-black via-black/75 to-transparent"}`}
       >
         <div className="flex items-center justify-between px-6 md:px-12 py-6">
           {/* Logo — just text */}
           <Link
             href="/"
             onClick={() => setIsMenuOpen(false)}
-            className="nav-link text-[11px] tracking-[0.3em] uppercase text-white font-medium"
+            className="nav-link text-base font-black tracking-[-0.02em] text-white"
           >
             Radiohead
           </Link>
@@ -68,8 +76,8 @@ export default function Header() {
               <Link
                 key={href}
                 href={href}
-                className={`nav-link text-[11px] tracking-[0.2em] uppercase font-medium transition-opacity duration-300 ${
-                  isActive(href) ? "text-white active" : "text-white/50 hover:text-white"
+                className={`nav-link text-sm font-medium transition-colors duration-300 ${
+                  isActive(href) ? "text-white active" : "text-white/75 hover:text-white"
                 }`}
               >
                 {label}
@@ -83,14 +91,13 @@ export default function Header() {
             onClick={() => setIsMenuOpen((open) => !open)}
             aria-expanded={isMenuOpen}
             aria-controls="mobile-menu"
-            className="lg:hidden -my-4 -mr-3 min-h-11 px-3 text-[11px] tracking-[0.2em] uppercase text-white font-medium"
+            className="lg:hidden -my-4 -mr-3 min-h-11 px-3 text-sm text-white font-medium"
           >
             {isMenuOpen ? "Close" : "Menu"}
           </button>
         </div>
       </motion.header>
 
-      {/* Outside the header so its blend mode does not affect the menu */}
       <AnimatePresence>
         {isMenuOpen && (
           <motion.nav
@@ -100,7 +107,7 @@ export default function Header() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="lg:hidden fixed inset-0 z-[90] flex flex-col overflow-y-auto bg-black px-6 md:px-12 pt-24 pb-12"
+            className="lg:hidden fixed inset-0 z-[90] flex mobile-menu flex-col overflow-y-auto bg-black/80 px-6 md:px-12 pt-28 pb-12"
           >
             {NAV_LINKS.map(({ href, label }) => (
               <Link
@@ -108,13 +115,14 @@ export default function Header() {
                 href={href}
                 onClick={() => setIsMenuOpen(false)}
                 aria-current={isActive(href) ? "page" : undefined}
-                className={`border-b border-white/10 py-5 text-2xl font-medium transition-colors ${
-                  isActive(href) ? "text-white" : "text-white/50 active:text-white"
+                className={`border-b border-white/20 py-5 text-4xl leading-none font-black tracking-[-0.03em] transition-colors ${
+                  isActive(href) ? "text-white" : "text-white/70 active:text-white"
                 }`}
               >
                 {label}
               </Link>
             ))}
+            <DisappearButton className="mt-8 w-fit" />
           </motion.nav>
         )}
       </AnimatePresence>

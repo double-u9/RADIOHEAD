@@ -3,84 +3,43 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Album } from "@/types";
-import { usePlayerStore } from "@/store/player-store";
+import { FOCUS_RING } from "@/components/player/controls";
+import PlayButton from "@/components/tracks/PlayButton";
+import { getAlbumWorld } from "@/lib/player-media";
+import { useWorldStore } from "@/store/world-store";
+import type { Album } from "@/types";
 
-interface AlbumCardProps {
-  album: Album;
-  index: number;
-}
-
-export default function AlbumCard({ album, index }: AlbumCardProps) {
-  const playAlbum = usePlayerStore((s) => s.playAlbum);
-
+export default function AlbumCard({ album, index }: { album: Album; index: number }) {
   return (
-    <motion.div
+    <motion.article
       initial={{ opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{
-        duration: 0.7,
-        delay: (index % 3) * 0.12,
-        ease: [0.16, 1, 0.3, 1],
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.7, delay: (index % 3) * 0.1, ease: [0.16, 1, 0.3, 1] }}
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") useWorldStore.getState().show(getAlbumWorld(album), { light: 0.7 });
       }}
-      className="group"
     >
-      <Link href={`/albums/${album.id}`} className="block outline-none">
-        <div className="relative aspect-square overflow-hidden mb-5">
+      <Link href={`/albums/${album.id}`} className={`group block ${FOCUS_RING}`}>
+        <div className="relative mb-4 aspect-square overflow-hidden">
           <Image
             src={album.coverPath}
-            alt={album.title}
+            alt={`${album.title} cover`}
             fill
-            className="object-cover transition-all duration-700 group-hover:scale-105"
+            className="object-cover transition duration-700 group-hover:scale-105"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           />
-
-          {/* Subtle accent gradient on hover */}
-          <div
-            className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-            style={{
-              background: `linear-gradient(to top, rgba(${album.accentColorRGB}, 0.25), transparent 60%)`,
-            }}
-          />
-
-          {/* Outline play button on hover */}
-          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-            <button
-              onClick={(e) => {
-                e.preventDefault();
-                playAlbum(album);
-              }}
-              className="w-14 h-14 rounded-full border border-white/40 flex items-center justify-center hover:border-white hover:bg-white/10 transition-all duration-300"
-            >
-              <svg
-                width="16"
-                height="18"
-                viewBox="0 0 16 18"
-                fill="white"
-                className="ml-1"
-              >
-                <polygon points="0,0 16,9 0,18" />
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        {/* Info */}
-        <div className="flex justify-between items-baseline">
-          <div className="min-w-0 flex-1 pr-4">
-            <h3 className="font-sans font-semibold text-base text-white/80 group-hover:text-white transition-colors truncate">
-              {album.title}
-            </h3>
-            <p className="text-[11px] text-white/20 mt-1.5 tracking-wide">
-              {album.trackCount} tracks · {album.label}
-            </p>
-          </div>
-          <span className="text-xl font-sans font-black text-white/10 group-hover:text-white/20 transition-colors flex-shrink-0">
-            {album.year}
-          </span>
         </div>
       </Link>
-    </motion.div>
+      <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <h2 className="text-xl leading-tight font-bold tracking-[-0.02em] text-white">{album.title}</h2>
+          <p className="mt-1 text-sm text-white/75">
+            {album.year}, {album.trackCount} songs
+          </p>
+        </div>
+        <PlayButton album={album} />
+      </div>
+    </motion.article>
   );
 }
