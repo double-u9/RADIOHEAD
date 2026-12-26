@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { MAX_MHZ, MIN_MHZ, receive, STATIONS } from "@/lib/radio";
+import { MAX_MHZ, MIN_MHZ, receive, STATIONS, sweep } from "@/lib/radio";
 
 test("every album is a station on its year, inside the dial", () => {
   assert.equal(STATIONS.length, 9);
@@ -32,4 +32,19 @@ test("the signal only gets weaker on the way out", () => {
 test("the ends of the dial belong to the first and last album", () => {
   assert.equal(receive(MIN_MHZ).index, 0);
   assert.equal(receive(MAX_MHZ).index, STATIONS.length - 1);
+});
+
+test("one sweep of a thumb passes every album, with static between them", () => {
+  const clear = new Set<number>();
+  let last = 0;
+  for (let place = 0; place <= 1; place += 0.002) {
+    const { index, mhz, signal } = sweep(place);
+    assert.ok(mhz >= last, "the number only goes up");
+    last = mhz;
+    if (signal === 1) clear.add(index);
+  }
+  assert.equal(clear.size, STATIONS.length);
+  assert.equal(sweep(1 / STATIONS.length).signal, 0);
+  assert.equal(sweep(-1).index, 0);
+  assert.equal(sweep(2).index, STATIONS.length - 1);
 });

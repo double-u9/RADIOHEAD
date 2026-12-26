@@ -9,6 +9,7 @@ import TunedText from "@/components/text/TunedText";
 import { useBackButton } from "@/hooks/useBackButton";
 import { useGuestWorld } from "@/hooks/useGuestWorld";
 import { useSearchStore } from "@/store/search-store";
+import { tick } from "@/lib/tick";
 import { useWorldStore } from "@/store/world-store";
 
 const NAV_LINKS = [
@@ -39,7 +40,11 @@ export default function Header() {
   /** Sliding a thumb along the list goes through the worlds, and letting go goes there */
   const slide = (e: React.PointerEvent) => {
     const link = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("[data-place]");
-    if (link) setPointed(Number(link.dataset.place));
+    const place = link ? Number(link.dataset.place) : pointed;
+    if (place !== pointed) {
+      setPointed(place);
+      tick();
+    }
     return link;
   };
   const pressed = useRef<number | null>(null);

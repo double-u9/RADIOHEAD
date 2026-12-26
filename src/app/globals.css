@@ -528,3 +528,20 @@ body.page-away > section[aria-label="Music player"] {
     mask-composite: intersect;
   }
 }
+
+/* The needle on the opening screen looks for a station by itself, which shows that it can move */
+.opening-needle {
+  left: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .opening-needle {
+    animation: opening-needle 7s ease-in-out infinite alternate;
+  }
+}
+@keyframes opening-needle {
+  0% { left: 8%; }
+  22%, 34% { left: 27.8%; }
+  52%, 58% { left: 50%; }
+  78%, 86% { left: 72.2%; }
+  100% { left: 92%; }
+}

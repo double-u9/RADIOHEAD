@@ -28,3 +28,18 @@ export function receive(mhz: number): { index: number; signal: number } {
   const lost = Math.min(1, Math.max(0, (off - CLEAR_MHZ) / (REACH_MHZ - CLEAR_MHZ)));
   return { index, signal: 1 - lost * lost * (3 - 2 * lost) };
 }
+
+/**
+ * The whole band under one sweep of a thumb. The albums stand at equal distances here, since
+ * real ones leave a few pixels between 2000 and 2001. Takes and gives the place as 0..1.
+ */
+export function sweep(place: number) {
+  const at = Math.min(1, Math.max(0, place));
+  const slot = Math.min(STATIONS.length - 1, Math.max(0, at * STATIONS.length - 0.5));
+  const index = Math.round(slot);
+  const low = Math.floor(slot);
+  const from = STATIONS[low].mhz;
+  const to = STATIONS[Math.min(low + 1, STATIONS.length - 1)].mhz;
+  const signal = Math.min(1, Math.max(0, 1.5 - Math.abs(slot - index) * 3));
+  return { at, index, mhz: from + (to - from) * (slot - low), signal };
+}

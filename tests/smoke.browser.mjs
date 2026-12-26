@@ -92,6 +92,28 @@ test("the opening screen lets the visitor in", async () => {
   await page.getByRole("dialog", { name: "Radiohead" }).waitFor({ state: "detached" });
 });
 
+test("a slide across the opening screen goes into the album it lets go of", async () => {
+  await page.setViewportSize({ width: 400, height: 800 });
+  await open("/");
+  const opening = page.getByRole("dialog", { name: "Radiohead" });
+  await opening.waitFor();
+  const at = (slot) => ((slot + 0.5) / 9) * 400;
+
+  // Between two albums there is only static, so nothing opens
+  await page.mouse.move(200, 600);
+  await page.mouse.down();
+  await page.mouse.move(at(4.5), 600, { steps: 4 });
+  await page.mouse.up();
+  await page.waitForTimeout(200);
+  assert.equal(await opening.count(), 1);
+
+  await page.mouse.down();
+  await page.mouse.move(at(3), 600, { steps: 6 });
+  await page.mouse.up();
+  await page.waitForURL("**/albums/kid-a");
+  await opening.waitFor({ state: "detached" });
+});
+
 test("an album plays, pauses and opens in the player", async () => {
   await tuneIn();
   await open("/albums/kid-a");

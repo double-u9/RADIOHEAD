@@ -10,6 +10,7 @@ import TunedText from "@/components/text/TunedText";
 import { audioEngine } from "@/lib/audio-engine";
 import { FM_END_MHZ, MAX_MHZ, MIN_MHZ, receive, STATIONS } from "@/lib/radio";
 import { getAlbumWorld } from "@/lib/player-media";
+import { tick } from "@/lib/tick";
 import { usePlayerStore } from "@/store/player-store";
 import { useMiddle, useWorldStore } from "@/store/world-store";
 
@@ -33,6 +34,7 @@ export default function RadioDial() {
   const nameRef = useRef<HTMLDivElement>(null);
   const mhz = useRef(STATIONS[START_STATION].mhz);
   const inView = useRef(false);
+  const lastStation = useRef(START_STATION);
   const tuneTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const heading = useRef({ index: 0, at: -Infinity });
   const drag = useRef<{ x: number; left: number } | null>(null);
@@ -61,6 +63,8 @@ export default function RadioDial() {
     const { index, signal } = receive(mhz.current);
     if (numberRef.current) numberRef.current.textContent = mhz.current.toFixed(1);
     if (nameRef.current) nameRef.current.style.opacity = String(signal);
+    if (index !== lastStation.current && inView.current) tick();
+    lastStation.current = index;
     setStation(index);
     if (!inView.current) return;
 
