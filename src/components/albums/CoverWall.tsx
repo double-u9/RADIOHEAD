@@ -44,10 +44,10 @@ export default function CoverWall() {
   };
 
   return (
-    <div className="flex min-h-[calc(100svh-10.5rem)] flex-col gap-6 pb-28 wide:flex-row wide:items-end wide:gap-12 wide:px-12 wide:pb-16">
+    <div className="flex min-h-[calc(100svh-10.5rem)] short:min-h-0 flex-col gap-6 pb-28 wide:flex-row wide:items-end wide:gap-12 wide:px-12 wide:pb-16 short:pb-22!">
       <ul
         aria-label="Covers"
-        className="grid w-full shrink-0 touch-none grid-cols-3 select-none wide:w-[min(48vw,calc(100svh-15rem))]"
+        className="mx-auto grid w-[min(100%,calc(100svh-25rem))] shrink-0 touch-none grid-cols-3 select-none wide:mx-0 wide:w-[min(48vw,calc(100svh-15rem))] short:w-[calc(100svh-13.5rem)]!"
         onPointerDown={(e) => {
           wasSlide.current = false;
           if (e.isPrimary && e.button === 0) slide.current = { x: e.clientX, y: e.clientY, isSliding: false };
@@ -102,23 +102,19 @@ export default function CoverWall() {
         ))}
       </ul>
 
-      <div className="mt-auto flex w-full flex-col gap-5 px-6 wide:px-0">
-        <div>
-          <p className="text-base text-white/80 tabular-nums">
+      <div className="mt-auto w-full px-6 wide:px-0">
+        <div className="flex items-center justify-between gap-4 wide:flex-col-reverse wide:items-start short:flex-row!">
+          <p className="text-base text-white/85 tabular-nums">
             {album.year}, {album.trackCount} songs
           </p>
-          <h2
-            className="mt-2 flex min-h-[1.8em] items-end leading-[0.9] font-black tracking-[-0.045em] text-balance text-white wide:min-h-0"
-            style={{ fontSize: "clamp(2.6rem, min(12vw, 14svh), 7rem)" }}
-          >
-            <span>
-              <TunedText key={album.id} text={album.title} isOn duration={420} />
-            </span>
-          </h2>
-        </div>
-        <div>
           <PlayButton album={album} />
         </div>
+        <h2
+          className="mt-3 pr-14 wide:pr-0 leading-[0.95] font-black tracking-[-0.045em] text-balance text-white"
+          style={{ fontSize: `clamp(1.7rem, min(${album.title.length > 12 ? 8 : 11.5}vw, 14svh), 7rem)` }}
+        >
+          <TunedText key={album.id} text={album.title} isOn duration={420} />
+        </h2>
       </div>
     </div>
   );

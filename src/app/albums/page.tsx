@@ -53,7 +53,7 @@ export default function AlbumsPage() {
     <div className="relative has-player">
       <div
         className={`z-20 flex items-center justify-between gap-4 px-6 md:px-12 ${
-          view === "worlds" ? "absolute inset-x-0 top-20 md:top-24 short:top-14!" : "pt-24 pb-8"
+          view === "worlds" ? "absolute inset-x-0 top-20 md:top-24 short:top-14!" : "pt-24 pb-8 short:pt-14 short:pb-2"
         }`}
       >
         <h1 className="text-[min(1.5rem,6vw)] font-black tracking-[-0.03em] whitespace-nowrap text-white md:text-4xl short:text-lg!">Nine albums</h1>
