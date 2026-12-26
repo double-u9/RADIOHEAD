@@ -43,7 +43,7 @@ export default function AlbumsPage() {
           view === "worlds" ? "absolute inset-x-0 top-20 md:top-24 short:top-14!" : "pt-28 pb-10"
         }`}
       >
-        <h1 className="text-2xl font-black tracking-[-0.03em] text-white md:text-4xl short:text-lg!">Nine albums</h1>
+        <h1 className="text-[min(1.5rem,6vw)] font-black tracking-[-0.03em] whitespace-nowrap text-white md:text-4xl short:text-lg!">Nine albums</h1>
         <ViewSwitch view={view} onChange={setView} />
       </div>
 

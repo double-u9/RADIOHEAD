@@ -36,7 +36,7 @@ export default function ToweringCDPage({ params }: { params: Promise<{ cd: strin
       above={
         <div className="mb-8 flex flex-col items-start gap-6">
           <BackLink href="/towering">All discs</BackLink>
-          <Image src={cover} alt="" width={176} height={176} unoptimized priority className="h-36 w-36 object-cover md:h-44 md:w-44" />
+          <Image src={cover} alt="" width={176} height={176} priority className="h-36 w-36 object-cover md:h-44 md:w-44 short:hidden" />
         </div>
       }
     />

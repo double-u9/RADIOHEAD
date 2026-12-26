@@ -50,7 +50,6 @@ export default function ToweringPage() {
                       fill
                       className="object-cover transition duration-700 group-hover:scale-105"
                       sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 16vw"
-                      unoptimized
                     />
                   </div>
                   <h2 className="text-lg leading-tight font-bold text-white">{words.slice(0, 2).join(" ")}</h2>

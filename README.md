@@ -38,6 +38,7 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Radi
 
 - **A world for every album:** one cloud of particles lives behind the whole site and flies into a new shape for each album: a flower, a rib cage that breathes, a motorway junction, mountains, a labyrinth, a city, a rainbow, a tree and a moon over water. Its colours come from the album's cover, and it moves with the music.
 - **The radio:** every album broadcasts on its year, so *OK Computer* (1997) is on 97.0 MHz. Turn the dial and the world and the music sink into static until the next station comes in.
+- **Worlds that follow the song:** a quiet verse gathers the world and a loud chorus opens it. The flower of *Pablo Honey* closes into a bud, the peaks of *Kid A* freeze and crack, and the tide of *A Moon Shaped Pool* rises to the moon.
 - **Disappear completely:** hides the page and leaves only the world and the lyrics.
 - **Home page:** an opening screen of static, the band's history told through the worlds, the band members and the radio.
 - **Studio albums:** all nine albums from *Pablo Honey* to *A Moon Shaped Pool*, as worlds or as a grid of covers, with descriptions, fun facts and production notes for tracks.
@@ -162,6 +163,7 @@ There is no database. Studio album details are in `src/data/albums.ts`; the othe
 ├── docs/screenshots/     # Images used in this README
 ├── public/               # Covers, band photos, ambient audio, B-side lyrics
 ├── scripts/              # Lyrics scripts, and windows/ for running the site at startup
+├── tests/                # Unit and browser tests
 ├── songs/                # Audio collections (see "Add your own music")
 └── src/
     ├── app/              # Pages and API routes
@@ -180,6 +182,11 @@ There is no database. Studio album details are in `src/data/albums.ts`; the othe
 | `npm run build` | Create a production build |
 | `npm run start` | Serve the production build |
 | `npm run lint` | Run ESLint |
+| `npm run typecheck` | Check the types |
+| `npm test` | Run the unit tests (Node.js 22.18 or newer) |
+| `npm run test:browser` | Open the built site in Chrome and try the main features. Run `npm run build` first |
+
+The tests need none of the music. GitHub runs all of these on every pull request.
 
 ## Hosting
 
@@ -196,6 +203,8 @@ powershell -ExecutionPolicy Bypass -File setup.ps1 -SongsPath "D:\Music\songs"
 ```
 
 It installs Node.js, Git and Tailscale if they are missing, downloads the site without the audio, and reads your music where it is. Run it again to update the site, or with `-Uninstall` to turn it off. Your music is never changed. Nothing plays while the PC is off or asleep.
+
+To put the site on an Android home screen, open it in Chrome and choose **Add to Home screen** in the menu. Over a plain `http://` address this makes a shortcut that opens in Chrome. Chrome only installs it as an app, without the address bar, when the address starts with `https://`.
 
 Tailscale signs a device out after 180 days by default. To avoid that, open the [Machines page](https://login.tailscale.com/admin/machines) and choose **Disable key expiry** for the PC.
 

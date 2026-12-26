@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import { Album, QueueItem, Track } from "@/types";
+import type { Album, QueueItem, Track } from "@/types";
 import { audioEngine } from "@/lib/audio-engine";
 import { getTrackUrl, trackKey } from "@/lib/player-media";
 import { loadPlayer, savePlayer } from "@/lib/player-storage";

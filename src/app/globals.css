@@ -286,6 +286,18 @@ input[type="range"]:hover::-moz-range-thumb {
   position: relative;
 }
 
+/* The words are small: the space around them takes the tap as well */
+.nav-link::before {
+  content: "";
+  position: absolute;
+  inset: -12px -10px;
+}
+
+.nav-link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 6px;
+}
+
 .nav-link::after {
   content: "";
   position: absolute;

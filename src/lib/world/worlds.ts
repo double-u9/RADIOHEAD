@@ -26,6 +26,24 @@ export interface Motion {
   flow: [strength: number, count: number, speed: number];
 }
 
+/**
+ * What a world does when its song gets quiet or loud. The shader has one scene
+ * for each number, see perform() in shaders.ts.
+ */
+const ACTS = {
+  "pablo-honey": 1,
+  "the-bends": 2,
+  "ok-computer": 3,
+  "kid-a": 4,
+  amnesiac: 5,
+  "hail-to-the-thief": 6,
+  "in-rainbows": 7,
+  "king-of-limbs": 8,
+  "moon-shaped-pool": 9,
+} as Partial<Record<WorldId, number>>;
+
+export const actOf = (id: WorldId) => ACTS[id] ?? 0;
+
 export interface World {
   camera: Camera;
   motion: Motion;
@@ -191,6 +209,7 @@ export async function loadPalette(id: WorldId): Promise<Rgb[]> {
   const album = albums.find((a) => a.id === id);
   const fallback = fromHex(PAPER);
   if (!album) return fallback;
+  // The full picture: a smaller one has softer edges, and the rainbow loses its blue
   const image = await loadImage(album.coverPath).catch(() => null);
   return (image && fromImage(image, world)) ?? fallback;
 }

@@ -95,19 +95,19 @@ function MemberCard({ member, index }: { member: (typeof members)[0]; index: num
 
         <motion.div
           style={{ opacity: text, y }}
-          className="relative w-full max-w-4xl px-6 pb-28 md:px-16 lg:px-24 short:pb-6"
+          className="relative w-full max-w-4xl px-6 pb-28 md:px-16 lg:px-24 short:pb-14"
         >
-          <p className="mb-3 text-sm text-white/80">{member.birthDate}</p>
+          <p className="mb-3 text-sm text-white/80 short:mb-1">{member.birthDate}</p>
           <h2
-            className={`${rockSalt.className} mb-4 text-4xl leading-tight text-[#FF0000] md:mb-6 md:text-6xl lg:text-[6rem] short:text-3xl`}
+            className={`${rockSalt.className} mb-4 text-4xl leading-tight text-[#FF0000] md:mb-6 md:text-6xl lg:text-[6rem] short:mb-2 short:text-3xl`}
           >
             {member.name}
           </h2>
-          <p className="mb-4 text-base font-semibold text-white md:mb-6 md:text-xl">{member.role}</p>
+          <p className="mb-4 text-base font-semibold text-white md:mb-6 md:text-xl short:mb-2 short:text-base">{member.role}</p>
           <p className="max-w-3xl text-base leading-relaxed text-white/90 md:text-xl lg:text-2xl lg:font-light short:text-sm">
             {member.bio}
           </p>
-          <p className="mt-5 text-sm text-white/80 italic md:mt-8 md:text-base">{member.signature}</p>
+          <p className="mt-5 text-sm text-white/80 italic md:mt-8 md:text-base short:mt-2 short:text-sm">{member.signature}</p>
         </motion.div>
       </article>
     </div>

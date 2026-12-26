@@ -1,4 +1,4 @@
-import { Album } from "@/types";
+import type { Album } from "@/types";
 
 export const albums: Album[] = [
   {
