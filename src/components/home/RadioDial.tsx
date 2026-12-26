@@ -165,7 +165,7 @@ export default function RadioDial() {
       ref={sectionRef}
       id="dial"
       aria-labelledby="dial-title"
-      className="relative flex min-h-svh flex-col justify-between gap-6 pt-24 pb-28 short:gap-2 short:pt-15 short:pb-22"
+      className="relative isolate flex min-h-svh flex-col justify-between gap-6 pt-24 pb-28 short:gap-2 short:pt-15 short:pb-22"
     >
       <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(0_0_0/0.7),transparent_30%,transparent_50%,rgb(0_0_0/0.7))]" />
       <div className="px-6 md:px-12">

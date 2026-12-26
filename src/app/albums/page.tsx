@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import AlbumCard from "@/components/albums/AlbumCard";
 import AlbumWorld from "@/components/albums/AlbumWorld";
 import { FOCUS_RING } from "@/components/player/controls";
+import StopRail from "@/components/layout/StopRail";
+import { useStops } from "@/hooks/useStops";
 import { albums } from "@/data/albums";
 import { useWorldStore } from "@/store/world-store";
 
@@ -29,6 +31,22 @@ function ViewSwitch({ view, onChange }: { view: View; onChange: (view: View) => 
   );
 }
 
+/** One short swipe, one album */
+function Worlds() {
+  const ref = useRef<HTMLDivElement>(null);
+  const { index, goTo } = useStops(ref, albums.length, { flows: true });
+  return (
+    <>
+      <div ref={ref}>
+        {albums.map((album) => (
+          <AlbumWorld key={album.id} album={album} />
+        ))}
+      </div>
+      <StopRail label="Albums" names={albums.map((album) => album.title)} index={index} onPick={goTo} className="fixed" />
+    </>
+  );
+}
+
 export default function AlbumsPage() {
   const [view, setView] = useState<View>("worlds");
 
@@ -48,7 +66,7 @@ export default function AlbumsPage() {
       </div>
 
       {view === "worlds" ? (
-        albums.map((album) => <AlbumWorld key={album.id} album={album} />)
+        <Worlds />
       ) : (
         <div className="grid grid-cols-1 gap-x-6 gap-y-12 px-6 pb-32 sm:grid-cols-2 md:gap-x-10 md:px-12 lg:grid-cols-3">
           {albums.map((album, i) => (

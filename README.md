@@ -41,9 +41,10 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Radi
 - **Worlds that follow the song:** a quiet verse gathers the world and a loud chorus opens it. The flower of *Pablo Honey* closes into a bud, the peaks of *Kid A* freeze and crack, and the tide of *A Moon Shaped Pool* rises to the moon.
 - **Search:** finds any song on the site by its title, album or a line of its lyrics, and a timed line starts the song right there. Press `/`, or the button by your thumb on a phone.
 - **Disappear completely:** hides the page and leaves only the world and the lyrics.
-- **Home page:** an opening screen of static, the band's history told through the worlds, the band members and the radio.
+- **Home page:** an opening screen of static, the band's history, the band members and the radio.
+- **The story:** one swipe for each part of the band's history. The particles write its big words, and the words become type with the world they belong to moving through the letters.
 - **The band:** one short swipe, wheel push or arrow key brings the next member, who gathers from particles into a figure of light and then into their photo. Hold the picture to turn it back into light. A button opens a performance from the band's or From The Basement's own YouTube channel; nothing loads from YouTube before that.
-- **Studio albums:** all nine albums from *Pablo Honey* to *A Moon Shaped Pool*, as worlds or as a grid of covers, with descriptions, fun facts and production notes for tracks.
+- **Studio albums:** all nine albums from *Pablo Honey* to *A Moon Shaped Pool*, as worlds, one swipe each, or as a grid of covers, with descriptions, fun facts and production notes for tracks.
 - **B-sides and rarities:** built from the MP3 files in `songs/B-side`, with artwork read from the files and a search.
 - **MiniDiscs:** the 18 *OK Computer* era discs.
 - **Towering Above the Rest:** a browser for the 24-CD fan compilation, if you have your own copy.

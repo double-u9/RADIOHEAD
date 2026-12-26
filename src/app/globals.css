@@ -446,6 +446,37 @@ body.vanished > section[aria-label="Music player"] {
     transparent calc(var(--scan, 1) * 7px) 7px
   );
 }
+/* The story's words develop over the light that wrote them */
+.story-type {
+  animation: develop 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@property --scan {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@keyframes develop {
+  from {
+    opacity: 0;
+    --scan: 0.08;
+  }
+}
+/* Letters that are noise until they are found */
+.tuned [data-letter] {
+  position: relative;
+}
+.tuned [data-letter="off"],
+.tuned [data-letter="noise"] {
+  color: transparent;
+}
+.tuned [data-letter="noise"]::before {
+  content: attr(data-noise);
+  position: absolute;
+  inset-inline: 0;
+  text-align: center;
+  font-weight: 400;
+  color: #ff2a1f;
+}
 /* The foot of a wide photo on a phone, where it ends in the middle of the screen */
 .scan.fade-landscape {
   @media (max-width: 48rem) and (orientation: portrait) {

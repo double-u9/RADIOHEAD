@@ -148,13 +148,40 @@ test("a phone has a search button on every page but the opening screen", async (
   await page.getByRole("dialog", { name: "Search" }).waitFor({ state: "detached" });
 });
 
+test("the story is written part by part, and hands over to the band", async () => {
+  await tuneIn();
+  await open("/");
+  const current = (section, name) =>
+    page.locator(`section[aria-label="${section}"] nav [aria-current="true"][aria-label="${name}"]`).waitFor();
+  const story = page.getByRole("region", { name: "The story" });
+  const settled = () => page.waitForTimeout(900);
+  await story.evaluate((section) => section.scrollIntoView({ behavior: "instant" }));
+  await page.waitForFunction(() => document.querySelector('[aria-label="The story"]').style.touchAction === "pinch-zoom");
+  await settled();
+  for (const name of ["1991", "RADIOHEAD", "Creep"]) {
+    await page.keyboard.press("PageDown");
+    await current("The story", name);
+    await settled();
+  }
+  // The light has become type
+  await story.locator(".story-type", { hasText: "Creep" }).waitFor();
+  await story.getByRole("button", { name: "avant-garde" }).click();
+  await settled();
+  await page.keyboard.press("PageDown");
+  await page.waitForFunction(() => document.querySelector('[aria-label="The band"]').style.touchAction === "pinch-zoom");
+  await settled();
+  await page.keyboard.press("PageUp");
+  await page.waitForFunction(() => document.querySelector('[aria-label="The story"]').style.touchAction === "pinch-zoom");
+  await current("The story", "avant-garde");
+});
+
 test("the band arrives one member at a time, by wheel, by key and by finger", async () => {
   await tuneIn();
   await open("/");
   const band = page.getByRole("region", { name: "The band" });
   const at = (name) => band.locator(`nav button[aria-current="true"][aria-label="${name}"]`).waitFor();
   const settled = () => page.waitForTimeout(900);
-  await band.evaluate((section) => window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY));
+  await band.evaluate((section) => section.scrollIntoView({ behavior: "instant" }));
   await page.waitForFunction(() => document.querySelector('[aria-label="The band"]').style.touchAction === "pinch-zoom");
   await at("Thom Yorke");
   await settled();
@@ -186,7 +213,7 @@ test("the band's own films open on request, and give the page back", async () =>
   await page.route("https://www.youtube-nocookie.com/**", (route) => route.fulfill({ contentType: "text/html", body: "film" }));
   await open("/");
   const band = page.getByRole("region", { name: "The band" });
-  await band.evaluate((section) => window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY));
+  await band.evaluate((section) => section.scrollIntoView({ behavior: "instant" }));
   const watch = page.getByRole("button", { name: /^Watch them play Lotus Flower/ }).last();
   assert.equal(await page.locator("iframe").count(), 0);
   await watch.click();
@@ -194,6 +221,38 @@ test("the band's own films open on request, and give the page back", async () =>
   await page.getByRole("button", { name: "Close" }).click();
   await page.locator("iframe").waitFor({ state: "detached" });
   assert.match(await page.evaluate(() => document.activeElement.textContent), /Lotus Flower/);
+});
+
+test("one push of the wheel is one album, and the arrows belong to the volume once a song is on", async () => {
+  await tuneIn();
+  await open("/albums");
+  const at = (name) => page.locator(`nav[aria-label="Albums"] [aria-current="true"][aria-label="${name}"]`).waitFor();
+  const settled = () => page.waitForTimeout(900);
+  await page.mouse.move(600, 300);
+  await page.mouse.wheel(0, -300);
+  await settled();
+  await at("Pablo Honey");
+  await page.mouse.wheel(0, 900);
+  await at("The Bends");
+  await settled();
+  await page.keyboard.press("ArrowDown");
+  await at("OK Computer");
+  await settled();
+  await page.locator('nav[aria-label="Albums"]').getByRole("button", { name: "Kid A" }).click();
+  await at("Kid A");
+  await settled();
+  // By keyboard, because click() may scroll the page a little
+  await page
+    .locator("section", { has: page.getByRole("heading", { name: "Kid A" }) })
+    .getByRole("button", { name: "Play" })
+    .evaluate((button) => button.focus({ preventScroll: true }));
+  await page.keyboard.press("Enter");
+  await visible(`${PLAYER} [aria-label="Pause"]`);
+  await page.keyboard.press("ArrowDown");
+  await settled();
+  await at("Kid A");
+  await page.keyboard.press("PageDown");
+  await at("Amnesiac");
 });
 
 test("the radio tunes from the keyboard, and pausing turns it off", async () => {

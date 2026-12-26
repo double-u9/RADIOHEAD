@@ -151,5 +151,5 @@ export default function World() {
   // A page change always brings the page back
   useEffect(() => useWorldStore.getState().setVanished(false), [pathname]);
 
-  return <canvas ref={canvasRef} aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-0 h-lvh w-full" />;
+  return <canvas ref={canvasRef} data-world aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-0 h-lvh w-full" />;
 }

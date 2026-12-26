@@ -1,16 +1,15 @@
-import { members } from "@/data/members";
 import { FrameKeeper } from "@/lib/frame-keeper";
 import { buildFormation, type WorldId } from "./formations";
-import { loadFigure } from "./figure";
-import { buildPortrait, memberOf, PORTRAIT } from "./portraits";
+import { figureOf } from "./figure";
+import { buildPortrait, PORTRAIT } from "./portraits";
 import { POINT_FRAG, POINT_VERT } from "./shaders";
 import { SongShape } from "./song-shape";
 import { actOf, loadPalette, WORLDS, type Motion } from "./worlds";
 
-/** A world of its own, or the id of a member of the band */
+/** A world of its own, or something on the page that is drawn in light, see figure.ts */
 export type SceneId = WorldId | (string & {});
 
-const lookOf = (id: SceneId | null) => (id && memberOf(id) ? PORTRAIT : WORLDS[(id ?? "static") as WorldId]);
+const lookOf = (id: SceneId | null) => (id && figureOf(id) ? PORTRAIT : WORLDS[(id ?? "static") as WorldId]);
 
 const MORPH_SECONDS = 1.9;
 /** A person arrives faster than a world */
@@ -215,9 +214,9 @@ export class WorldScene {
     this.shape = shape;
     this.morph = first ? 1 : 0;
     this.bindModels();
-    // The next swipe should find the next person ready
-    const place = members.findIndex((member) => member.id === id);
-    if (place >= 0) [members[place].world, members[place + 1]?.id, members[place - 1]?.id].forEach((next) => next && this.preload(next));
+    // The next swipe should find the next one ready
+    const source = figureOf(id);
+    if (source) [source.world, ...source.near].forEach((next) => this.preload(next));
   }
 
   /** Prepare a world ahead of time, so turning into it does not stutter. */
@@ -411,7 +410,7 @@ export class WorldScene {
 
   /** What is measured against the screen has a shape for each size of it. */
   private shapeOf(id: SceneId) {
-    if (memberOf(id)) return `${id} ${this.canvas.clientWidth}x${this.canvas.clientHeight}`;
+    if (figureOf(id)) return `${id} ${this.canvas.clientWidth}x${this.canvas.clientHeight}`;
     return id === "signal" && this.aspect < 0.8 ? "signal-tall" : id;
   }
 
@@ -426,18 +425,18 @@ export class WorldScene {
   }
 
   private async build(id: SceneId, aspect: number): Promise<Model> {
-    const member = memberOf(id);
+    const source = figureOf(id);
     const stage = { width: this.canvas.clientWidth, height: this.canvas.clientHeight };
     const [palette, figure] = await Promise.all([
-      loadPalette(member?.world ?? (id as WorldId)),
-      member ? loadFigure(member.image).catch(() => null) : null,
+      loadPalette(source?.world ?? (id as WorldId)),
+      source?.load() ?? null,
       // The name is drawn with the site's own font
       id === "signal" ? document.fonts?.load("900 100px Inter", "RADIOHEAD").catch(() => null) : null,
     ]);
     if (this.disposed) return this.baked;
     const { points, tones } = figure
       ? buildPortrait(figure, stage, this.count, LENS)
-      : buildFormation(member?.world ?? (id as WorldId), this.count, aspect);
+      : buildFormation(source?.world ?? (id as WorldId), this.count, aspect);
     const tints = new Uint8Array(this.count * 4);
     for (let i = 0; i < this.count; i++) {
       const color = palette[Math.min(palette.length - 1, Math.max(0, Math.floor(tones[i] * palette.length)))];
