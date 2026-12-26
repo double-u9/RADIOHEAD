@@ -10,7 +10,7 @@ export interface Member {
   bio: string;
   signature: string;
   image: string;
-  /** The photo is wider than it is high, so on a phone it ends in the middle of the screen */
+  /** The photo is wider than it is high. An upright phone shows the middle of it, as large as the others. */
   isLandscape?: boolean;
   /** A performance from the band's own YouTube channel, or From The Basement's */
   live: { video: string; title: string };
@@ -69,7 +69,7 @@ export const members: Member[] = [
     birthDate: "May 23, 1967",
     bio: "Blending human precision with mechanical complexities, Selway's drumming bridges the gap between organic rock and electronic IDM, serving as the heartbeat of the band's evolving rhythm.",
     signature: "Precise & IDM-influenced Rhythms",
-    image: "/shadow/Philip Selway.png",
+    image: "/shadow/Philip Selway drums.png",
     isLandscape: true,
     live: { video: "i9rN9eY2hRc", title: "Reckoner, From the Basement" },
   },

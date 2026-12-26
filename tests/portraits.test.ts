@@ -23,3 +23,16 @@ for (const stage of [
     }
   });
 }
+
+test("a wide photo fills an upright phone, and no particle is spent beside the screen", () => {
+  const stage = { width: 412, height: 839 };
+  const wide: Figure = { width: 60, height: 40, light: new Float32Array(60 * 40).fill(0.8) };
+  const place = placeOf(stage, wide);
+  assert.ok(place.height > stage.height * 0.6 && place.left < 0 && place.left + place.width > stage.width);
+  const { points } = buildPortrait(wide, stage, 400, LENS);
+  for (let i = 0; i < points.length; i += 4) {
+    const depth = LENS * (PORTRAIT.camera.distance - points[i + 2]);
+    const x = points[i] / (depth * (stage.width / stage.height));
+    assert.ok(Math.abs(x) < 1.05, `x ${x}`);
+  }
+});

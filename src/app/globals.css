@@ -10,6 +10,8 @@
   }
 }
 @custom-variant short (@media (max-height: 500px) and (orientation: landscape));
+/* A small phone held upright */
+@custom-variant small (@media (width < 48rem) and (max-height: 700px) and (orientation: portrait));
 
 @theme {
   --font-sans: "Inter", "Inter Fallback", system-ui, -apple-system, sans-serif;
@@ -541,9 +543,9 @@ body.player-open > [data-world] {
 }
 /* The foot of a wide photo on a phone, where it ends in the middle of the screen */
 .scan.fade-landscape {
-  @media (max-width: 48rem) and (orientation: portrait) {
+  @media (width < 48rem) and (orientation: portrait) {
     mask-image:
-      linear-gradient(to bottom, #000 52vw, transparent 71vw),
+      linear-gradient(to bottom, #000 42%, transparent 62%),
       repeating-linear-gradient(
         to bottom,
         #000 0 calc(var(--scan, 1) * 7px),

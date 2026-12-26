@@ -13,6 +13,7 @@ import { members, type Member } from "@/data/members";
 import { useHold } from "@/hooks/useHold";
 import { useLight } from "@/hooks/useLight";
 import { useStops } from "@/hooks/useStops";
+import { usePlayerStore } from "@/store/player-store";
 import { useWorldStore } from "@/store/world-store";
 
 const rockSalt = Rock_Salt({ weight: "400", subsets: ["latin"] });
@@ -83,7 +84,11 @@ function useClips() {
 
 function Picture({ member, clip }: { member: Member; clip?: string }) {
   const [isClipReady, setIsClipReady] = useState(false);
-  const fit = "object-contain object-right-top md:object-[80%_center]";
+  // Must match placeOf in portraits.ts, where the particles find the photo
+  const fit = `object-contain object-right-top md:object-[80%_center] ${
+    member.isLandscape ? "max-md:portrait:h-[62%]! max-md:portrait:object-cover max-md:portrait:object-[63%_0]" : ""
+  }`;
+  const sizes = member.isLandscape ? "(max-width: 48rem) 180vw, 100vw" : "100vw";
   return (
     <>
       {clip && (
@@ -99,7 +104,7 @@ function Picture({ member, clip }: { member: Member; clip?: string }) {
       )}
       {!isClipReady && (
         <>
-          <Image src={member.image} alt={member.name} fill sizes="100vw" className={`${fit} opacity-90`} />
+          <Image src={member.image} alt={member.name} fill sizes={sizes} className={`${fit} opacity-90`} />
           {GHOSTS.map(({ x, scale, delay, color }) => (
             <motion.div
               key={x}
@@ -110,7 +115,7 @@ function Picture({ member, clip }: { member: Member; clip?: string }) {
               className="absolute inset-0 mix-blend-screen motion-reduce:hidden"
               style={{ filter: color }}
             >
-              <Image src={member.image} alt="" fill sizes="100vw" className={fit} />
+              <Image src={member.image} alt="" fill sizes={sizes} className={fit} />
             </motion.div>
           ))}
         </>
@@ -124,6 +129,7 @@ export default function BandMembersShowcase() {
   const ref = useRef<HTMLElement>(null);
   const { index, direction, isHere, goTo } = useStops(ref, members.length);
   const hasNoScene = useWorldStore((s) => s.unavailable);
+  const hasTrack = usePlayerStore((s) => s.currentTrack !== null);
   const reducedMotion = useReducedMotion();
   const isLit = !hasNoScene && !reducedMotion;
   const clips = useClips();
@@ -164,7 +170,8 @@ export default function BandMembersShowcase() {
             />
             <motion.div
               variants={words}
-              className="relative w-full max-w-4xl px-6 pb-24 md:px-16 lg:px-24 short:pb-10"
+              // On a phone the ambience switch stands above the player's bar, and the last button above the switch
+              className={`relative w-full max-w-4xl px-6 md:px-16 lg:px-24 ${hasTrack ? "pb-36 md:pb-24 short:pb-20" : "pb-24 short:pb-10"}`}
             >
               <motion.p variants={line} className="mb-3 text-sm text-white/80 short:mb-1">
                 <TunedText text={member.birthDate} isOn={isHere} delay={200} />
@@ -180,7 +187,7 @@ export default function BandMembersShowcase() {
               </motion.p>
               <motion.p
                 variants={line}
-                className="max-w-3xl text-base leading-relaxed text-white/90 md:text-xl lg:text-2xl lg:font-light short:text-sm"
+                className="max-w-3xl text-base leading-relaxed text-white/90 md:text-xl lg:text-2xl lg:font-light short:text-sm small:text-sm"
               >
                 <TunedText text={member.bio} isOn={isHere} delay={500} />
               </motion.p>
@@ -204,7 +211,9 @@ export default function BandMembersShowcase() {
 
         {isLit && (
           <p
-            className={`pointer-events-none absolute top-20 left-6 max-w-36 text-sm text-white/80 transition-opacity duration-700 md:left-16 lg:left-24 short:hidden ${
+            className={`pointer-events-none absolute left-6 text-sm text-white/80 transition-opacity duration-700 md:top-20 md:left-16 md:max-w-36 lg:left-24 short:hidden small:hidden ${
+              member.isLandscape ? "top-16" : "top-20 max-w-36"
+            } ${
               isHere && isPhoto && !hasHeld ? "opacity-100 delay-1000" : "opacity-0"
             }`}
           >

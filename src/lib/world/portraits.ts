@@ -21,6 +21,8 @@ export interface Stage {
   height: number;
 }
 const WIDE_PX = 768;
+/** On an upright phone a wide photo fills this much of the height, and its sides are cut off */
+const CROP = { height: 0.62, x: 0.63 };
 
 const DISTANCE = 2.4;
 /** How far the light parts of the photo come forward */
@@ -35,26 +37,33 @@ export const PORTRAIT: World = {
 };
 
 export function placeOf({ width, height }: Stage, figure: { width: number; height: number }) {
-  const scale = Math.min(width / figure.width, height / figure.height);
-  const size = { width: figure.width * scale, height: figure.height * scale };
   const isWide = width >= WIDE_PX;
+  const isCropped = !isWide && height >= width && figure.width > figure.height;
+  const scale = isCropped
+    ? Math.max(width / figure.width, (height * CROP.height) / figure.height)
+    : Math.min(width / figure.width, height / figure.height);
+  const size = { width: figure.width * scale, height: figure.height * scale };
   return {
     ...size,
-    left: (width - size.width) * (isWide ? 0.8 : 1),
+    left: (width - size.width) * (isWide ? 0.8 : isCropped ? CROP.x : 1),
     top: isWide ? (height - size.height) / 2 : 0,
   };
 }
 
 /** `lens` is the tangent of half the camera's field of view. */
 export function buildPortrait(figure: Figure, stage: Stage, count: number, lens: number): Formation {
+  const place = placeOf(stage, figure);
+  const isOnStage = (column: number) => {
+    const x = place.left + ((column + 0.5) / figure.width) * place.width;
+    return x >= 0 && x <= stage.width;
+  };
   // Bright places get more particles, and dark clothes still get a few
   const totals = new Float32Array(figure.light.length);
   let total = 0;
   figure.light.forEach((light, i) => {
-    total += light > 0.02 ? 0.02 + light ** 1.4 : 0;
+    total += light > 0.02 && isOnStage(i % figure.width) ? 0.02 + light ** 1.4 : 0;
     totals[i] = total;
   });
-  const place = placeOf(stage, figure);
   const points = new Float32Array(count * 4);
   const tones = new Float32Array(count);
   for (let i = 0; i < count; i++) {
