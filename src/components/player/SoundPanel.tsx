@@ -60,10 +60,10 @@ export default function SoundPanel() {
 
   return (
     <div className="scrollbar-hide flex h-full flex-col gap-8 overflow-y-auto overscroll-contain px-2 pb-6">
-      <div className="min-h-[340px] flex-1">
+      <div className="min-h-[340px] flex-1 short:min-h-[220px]">
         <EqualizerPanel />
       </div>
-      <VolumeControl className="lg:hidden" />
+      <VolumeControl className="wide:hidden" />
       <div className="flex flex-wrap gap-x-14 gap-y-6">
         <Choice title="Between tracks" options={CROSSFADES} value={crossfade} onChange={setCrossfade} />
         <Choice title="Sleep timer" options={SLEEP_OPTIONS} value={sleep} onChange={setSleep} />

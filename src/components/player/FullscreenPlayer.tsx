@@ -106,7 +106,7 @@ function CurrentLyric({ lyrics }: { lyrics: Lyrics }) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8, transition: { duration: 0.15 } }}
           transition={{ duration: 0.45, ease: EASE }}
-          className="text-lg leading-snug font-medium text-balance text-white lg:text-right lg:text-2xl"
+          className="text-lg leading-snug font-medium text-balance text-white wide:text-right wide:text-2xl"
         >
           {text}
         </motion.p>
@@ -208,7 +208,7 @@ export default function FullscreenPlayer({
       >
         <h2
           className={`font-black tracking-[-0.035em] text-white ${
-            panel ? "line-clamp-2 text-lg leading-tight lg:text-4xl lg:leading-none" : "leading-[0.92] text-balance"
+            panel ? "line-clamp-2 text-lg leading-tight pb-1 wide:text-4xl wide:leading-[1.1] short:text-lg" : "leading-[0.92] text-balance"
           }`}
           style={
             panel
@@ -252,20 +252,20 @@ export default function FullscreenPlayer({
       <div
         className={`flex min-h-0 flex-1 pt-[calc(env(safe-area-inset-top)+4rem)] ${
           panel
-            ? "flex-col gap-3 px-5 lg:flex-row lg:gap-16 lg:px-12 lg:pt-24"
-            : "flex-col items-center justify-center px-5 pb-24 lg:px-12 lg:pb-16"
+            ? "flex-col gap-3 px-5 wide:flex-row wide:gap-16 wide:px-12 wide:pt-24 short:gap-8 short:pt-14"
+            : "flex-col items-center justify-center px-5 pb-24 wide:px-12 wide:pb-16 short:pt-4 short:pb-4"
         }`}
       >
         {/* One element in both layouts, so the cover glides between them */}
-        <div className={panel ? "flex items-center gap-4 lg:w-[34vw] lg:flex-col lg:items-start lg:justify-center lg:gap-6" : "contents"}>
+        <div className={panel ? "flex items-center gap-4 wide:w-[34vw] wide:flex-col wide:items-start wide:justify-center wide:gap-6 short:gap-2" : "contents"}>
           <CoverStage
             coverUrl={getCoverUrl(album, track)}
             accentRGB={album.accentColorRGB}
             rootRef={rootRef}
             isIdle={isIdle}
-            className={panel ? "w-16 lg:w-[min(30vw,46vh)]" : "w-[min(74vw,54vh)]"}
+            className={panel ? "w-16 wide:w-[min(30vw,46vh)] short:w-[24vh]" : "w-[min(74vw,54vh)] short:w-[44vh]"}
           />
-          {panel && <div className="relative min-w-0 flex-1 lg:w-full lg:flex-none">{title}</div>}
+          {panel && <div className="relative min-w-0 flex-1 wide:w-full wide:flex-none">{title}</div>}
         </div>
 
         {panel && (
@@ -288,10 +288,10 @@ export default function FullscreenPlayer({
       {/* Inverts whatever is behind it, so it stays readable over any cover */}
       {!panel && (
         <div className="pointer-events-none relative h-0 mix-blend-difference">
-          <div className="absolute inset-x-5 bottom-3 flex flex-col gap-3 lg:inset-x-12 lg:flex-row lg:items-end lg:justify-between lg:gap-10 [&_a]:pointer-events-auto">
+          <div className="absolute inset-x-5 bottom-3 flex flex-col gap-3 wide:inset-x-12 wide:flex-row wide:items-end wide:justify-between wide:gap-10 [&_a]:pointer-events-auto">
             <div className="min-w-0">{title}</div>
             {lyrics?.synced && (
-              <div className="flex min-h-7 shrink-0 items-end lg:w-[26vw] lg:justify-end">
+              <div className="flex min-h-7 shrink-0 items-end wide:w-[26vw] wide:justify-end">
                 <CurrentLyric key={trackKey(album, track)} lyrics={lyrics} />
               </div>
             )}
@@ -300,14 +300,14 @@ export default function FullscreenPlayer({
       )}
 
       <div
-        className={`absolute inset-x-0 top-0 flex items-center justify-between px-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] lg:px-9 lg:pt-6 ${chrome}`}
+        className={`absolute inset-x-0 top-0 flex items-center justify-between px-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] wide:px-9 wide:pt-6 ${chrome}`}
       >
         <IconButton label="Close player" shortcut="Esc" onClick={toggleExpanded}>
           <ChevronDown size={24} strokeWidth={1.75} />
         </IconButton>
         <div className="flex items-center">
           <SleepStatus />
-          <IconButton label="Keyboard shortcuts" shortcut="?" onClick={toggleHelp} className="hidden lg:flex">
+          <IconButton label="Keyboard shortcuts" shortcut="?" onClick={toggleHelp} className="hidden wide:flex">
             <Keyboard size={19} strokeWidth={1.75} />
           </IconButton>
           <IconButton
@@ -321,12 +321,12 @@ export default function FullscreenPlayer({
         </div>
       </div>
 
-      <div className="relative px-5 pb-[calc(env(safe-area-inset-bottom)+1rem)] lg:px-12 lg:pb-7">
-        <SeekBar lyrics={lyrics} amplitude={20} className="h-12" />
+      <div className="relative px-5 pb-[calc(env(safe-area-inset-bottom)+1rem)] wide:px-12 wide:pb-7 short:pb-2">
+        <SeekBar lyrics={lyrics} amplitude={20} className="h-12 short:h-8" />
         <div className={chrome}>
           <Times />
-          <div className="grid grid-cols-1 items-center gap-1 pt-1 lg:grid-cols-[1fr_auto_1fr]">
-            <div className="order-2 flex justify-center lg:order-1 lg:justify-start">
+          <div className="grid grid-cols-1 items-center gap-1 pt-1 wide:grid-cols-[1fr_auto_1fr]">
+            <div className="order-2 flex justify-center wide:order-1 wide:justify-start">
               {panels.map(({ id, label, shortcut, icon: Icon }) => (
                 <button
                   key={id}
@@ -334,7 +334,7 @@ export default function FullscreenPlayer({
                   aria-pressed={panel === id}
                   title={`${label} (${shortcut})`}
                   onClick={() => togglePanel(id)}
-                  className={`flex h-11 items-center gap-2 px-3 text-sm transition-colors lg:first:pl-0 ${FOCUS_RING} ${
+                  className={`flex h-11 items-center gap-2 px-3 text-sm transition-colors wide:first:pl-0 ${FOCUS_RING} ${
                     panel === id ? "text-white" : "text-white/65 hover:text-white"
                   }`}
                 >
@@ -343,7 +343,7 @@ export default function FullscreenPlayer({
                 </button>
               ))}
             </div>
-            <div className="order-1 flex items-center justify-center gap-2 lg:order-2 lg:gap-4">
+            <div className="order-1 flex items-center justify-center gap-2 wide:order-2 wide:gap-4">
               <IconButton label="Shuffle" shortcut="S" pressed={shuffle} onClick={toggleShuffle}>
                 <Shuffle size={18} strokeWidth={1.75} />
               </IconButton>
@@ -371,7 +371,7 @@ export default function FullscreenPlayer({
                 {repeatMode === "one" ? <Repeat1 size={18} strokeWidth={1.75} /> : <Repeat size={18} strokeWidth={1.75} />}
               </IconButton>
             </div>
-            <div className="order-3 hidden justify-end lg:flex">
+            <div className="order-3 hidden justify-end wide:flex">
               <VolumeControl className="w-44" />
             </div>
           </div>

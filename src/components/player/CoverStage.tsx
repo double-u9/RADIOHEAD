@@ -230,6 +230,8 @@ export default function CoverStage({ coverUrl, accentRGB, className, rootRef, is
         aria-label={`${isPlaying ? "Pause" : "Play"} ${title ?? ""}`}
         // Pointers are handled below, so only a keyboard or screen reader click counts here
         onClick={(e) => e.detail === 0 && togglePlay()}
+        // Keeps the focus ring for people who reach the cover with the keyboard
+        onMouseDown={(e) => e.preventDefault()}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}

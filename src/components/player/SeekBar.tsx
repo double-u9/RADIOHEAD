@@ -178,6 +178,8 @@ export default function SeekBar({ lyrics, amplitude, className = "" }: SeekBarPr
       aria-valuemax={Math.round(duration)}
       aria-valuenow={Math.round(shown)}
       aria-valuetext={`${formatTime(shown)} of ${formatTime(duration)}`}
+      // Keeps the focus ring for people who reach the bar with the keyboard
+      onMouseDown={(e) => e.preventDefault()}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}

@@ -62,7 +62,7 @@ export default function LyricsPanel({ lyrics, loading }: LyricsPanelProps) {
       className={`player-fade scrollbar-hide relative h-full overflow-y-auto overscroll-contain ${FOCUS_RING}`}
     >
       {lyrics.synced ? (
-        <div className="flex flex-col items-start pt-[30vh] pb-[45vh]">
+        <div className="flex flex-col items-start pt-[30vh] pb-[45vh] short:pt-[10vh]">
           {lyrics.lines.map(({ time, text }, i) => {
             const distance = Math.abs(i - active);
             return (
