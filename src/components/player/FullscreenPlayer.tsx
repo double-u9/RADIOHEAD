@@ -12,6 +12,7 @@ import {
   Moon,
   Pause,
   Play,
+  Pointer,
   Repeat,
   Repeat1,
   Shuffle,
@@ -26,6 +27,7 @@ import { formatTime, getAlbumHref, getCoverUrl, trackKey } from "@/lib/player-me
 import { moodOf } from "@/lib/world/moods";
 import type { SceneId } from "@/lib/world/scene";
 import { usePlayerStore, type PlayerPanel } from "@/store/player-store";
+import { useWorldStore } from "@/store/world-store";
 import type { Album, Track } from "@/types";
 import TunedText from "@/components/text/TunedText";
 import { FOCUS_RING, IconButton, VolumeControl } from "./controls";
@@ -143,6 +145,7 @@ export default function FullscreenPlayer({
 }: FullscreenPlayerProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
+  const hasNoWorld = useWorldStore((s) => s.unavailable);
   const isPlaying = usePlayerStore((s) => s.isPlaying);
   const hasError = usePlayerStore((s) => s.hasError);
   const repeatMode = usePlayerStore((s) => s.repeatMode);
@@ -316,6 +319,18 @@ export default function FullscreenPlayer({
           <IconButton label="Keyboard shortcuts" shortcut="?" onClick={toggleHelp} className="hidden wide:flex">
             <Keyboard size={19} strokeWidth={1.75} />
           </IconButton>
+          {!hasNoWorld && (
+            <IconButton
+              label="Play with the song"
+              shortcut="H"
+              onClick={() => {
+                toggleExpanded();
+                useWorldStore.getState().setVanished(true);
+              }}
+            >
+              <Pointer size={20} strokeWidth={1.75} />
+            </IconButton>
+          )}
           <IconButton
             label="Favourite"
             shortcut="F"

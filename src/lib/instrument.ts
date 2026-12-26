@@ -40,6 +40,29 @@ export function noteAt(world: SceneId, { x }: Place): { step: number; hz: number
   return { step, hz: 440 * 2 ** ((lowest + notes[step] - 69) / 12) };
 }
 
+/** Time between two echoes under a finger, in seconds */
+export const ECHO_SECONDS = 0.36;
+
+export interface Note {
+  /** Seconds since the finger came down */
+  at: number;
+  hz: number;
+  /** Height of the finger */
+  height: number;
+}
+
+/** How loud a phrase is each time it comes back */
+const RETURNS = [0.62, 0.4, 0.24, 0.13];
+const SHORTEST_ROUND = ECHO_SECONDS * 6;
+
+/** What was played comes back by itself, each time from further away, in step with the echo. */
+export function returnsOf(phrase: Note[], length: number): (Note & { level: number })[] {
+  const round = Math.ceil(Math.max(SHORTEST_ROUND, length) / ECHO_SECONDS - 0.001) * ECHO_SECONDS;
+  return RETURNS.flatMap((level, i) =>
+    phrase.map((note) => ({ ...note, at: note.at + round * (i + 1), height: note.height * level, level }))
+  );
+}
+
 export interface Bend {
   /** The band of sound that is left, in hertz */
   hz: number;
