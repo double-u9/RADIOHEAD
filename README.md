@@ -123,7 +123,7 @@ Use copies that you own, such as files you bought or ripped from your own CDs. T
 | Collection | Folder | Format | How files are found |
 |---|---|---|---|
 | Studio albums | `songs/MAIN ALBUMS/<album folder>/` | FLAC | Folder and file names must match `folderName` and `fileName` in `src/data/albums.ts` |
-| Studio album lyrics | Next to each FLAC file | `.lrc` | Same name as the FLAC file |
+| Studio album lyrics | Next to each FLAC file | `.lrc` | Same name as the FLAC file. A file in `lyrics/`, which comes with the site, goes first |
 | B-sides | `songs/B-side/` | MP3 | Any `.mp3` file |
 | MiniDiscs | `songs/MINI DISKS/` | MP3 | Any `.mp3` file, with covers in `covers/<disc id>.jpg` |
 | Towering Above the Rest | `songs/TOWERING ABOVE THE REST/<CD folder>/` | FLAC or MP3 | One folder per CD, with an optional `cover.jpg` |
@@ -199,13 +199,14 @@ There is no database. Studio album details are in `src/data/albums.ts`; the othe
 | `GET /api/towering/[cd]` | Tracks on one CD. Cached in `cd-cache.json` |
 | `GET /api/towering/artwork?cd=` | A CD cover |
 | `GET /api/lyrics/albums` | The `.lrc` files of the studio albums, for the search |
-| `GET /api/lyrics?artist=&title=` | Lyrics looked up online when there is no local file |
+| `GET /api/lyrics?artist=&title=&duration=` | Lyrics looked up online when there is no timed file. Timed when a recording of that length has them |
 
 ### Project structure
 
 ```text
 ├── docs/screenshots/     # Images used in this README
 ├── public/               # Covers, band photos, ambient audio, B-side lyrics
+├── lyrics/               # Lyrics timed to the recordings: `<album folder>/` and `B-side/`
 ├── scripts/              # Lyrics scripts, and windows/ for running the site at startup
 ├── tests/                # Unit and browser tests
 ├── songs/                # Audio collections (see "Add your own music")

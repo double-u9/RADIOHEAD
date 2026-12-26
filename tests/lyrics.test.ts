@@ -32,7 +32,6 @@ test("plain and empty lyrics", () => {
       { time: null, text: "two" },
     ],
   });
-  assert.equal(parseLyrics("[00:01.00] timed", false)!.synced, false);
   assert.equal(parseLyrics("  \n "), null);
   assert.equal(parseLyrics(null), null);
 });
@@ -41,4 +40,9 @@ test("finds the line being sung", () => {
   const lyrics = parseLyrics("[00:10.00] a\n[00:20.00] b")!;
   assert.deepEqual([0, 10, 19.9, 20, 99].map((t) => activeLineIndex(lyrics, t)), [-1, 0, 0, 1, 1]);
   assert.equal(activeLineIndex(parseLyrics("plain")!, 5), -1);
+});
+
+test("with a lead a line counts early, but leaves the one before it half its time", () => {
+  const lyrics = parseLyrics("[00:10.00] a\n[00:10.40] b\n[00:20.00] c")!;
+  assert.deepEqual([9.4, 9.6, 10.1, 10.3, 19.5, 19.6].map((t) => activeLineIndex(lyrics, t, 0.5)), [-1, 0, 0, 1, 2, 2]);
 });

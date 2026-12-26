@@ -5,7 +5,7 @@ import { promisify } from "util";
 import { Readable } from "stream";
 import { parseByteRange } from "@/lib/byte-range";
 import { decodeSegment, resolveInside } from "@/lib/safe-path";
-import { mainAlbumsDir, songsDir } from "@/lib/songs";
+import { mainAlbumsDir, siteLyricsDir, songsDir } from "@/lib/songs";
 
 const statAsync = promisify(stat);
 
@@ -30,13 +30,16 @@ export async function GET(
   const [collection, ...rest] = decodedPath;
 
   // Security: resolveInside rejects any path that leaves its own folder
-  const filePath = LOCAL_COLLECTIONS.includes(collection)
+  const songPath = LOCAL_COLLECTIONS.includes(collection)
     ? resolveInside(songsDir(collection), ...rest)
     : resolveInside(mainAlbumsDir(), ...decodedPath);
 
-  if (!filePath) {
+  if (!songPath) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
+
+  const ownLyrics = songPath.endsWith(".lrc") && resolveInside(siteLyricsDir(), ...decodedPath);
+  const filePath = ownLyrics && (await statAsync(ownLyrics).catch(() => null)) ? ownLyrics : songPath;
 
   const contentType = CONTENT_TYPES[extname(filePath).toLowerCase()];
   if (!contentType) {

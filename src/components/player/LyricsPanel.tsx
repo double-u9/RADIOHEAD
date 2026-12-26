@@ -2,14 +2,13 @@
 
 import { useEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
-import { activeLineIndex, type Lyrics } from "@/lib/lyrics";
+import { useActiveLine } from "@/hooks/useActiveLine";
+import type { Lyrics } from "@/lib/lyrics";
 import { usePlayerStore } from "@/store/player-store";
 import TunedText from "@/components/text/TunedText";
 import type { SceneId } from "@/lib/world/scene";
 import { FOCUS_RING } from "./controls";
 
-/** Lines light up slightly early, so they can be read as they are sung. */
-export const LYRIC_LEAD = 0.3;
 /** After the listener scrolls by hand, wait before following the song again. */
 const RESUME_FOLLOW_MS = 3500;
 
@@ -20,9 +19,7 @@ interface LyricsPanelProps {
 }
 
 export default function LyricsPanel({ lyrics, loading, world }: LyricsPanelProps) {
-  const active = usePlayerStore((s) =>
-    lyrics ? activeLineIndex(lyrics, s.progress + LYRIC_LEAD) : -1
-  );
+  const active = useActiveLine(lyrics);
   const seek = usePlayerStore((s) => s.seek);
   const reducedMotion = useReducedMotion();
   const scrollRef = useRef<HTMLDivElement>(null);
