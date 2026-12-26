@@ -2,7 +2,7 @@ import { readFile } from "fs/promises";
 import { NextResponse } from "next/server";
 import { albums } from "@/data/albums";
 import { resolveInside } from "@/lib/safe-path";
-import { mainAlbumsDir } from "@/lib/songs";
+import { mainAlbumsDir, siteLyricsDir } from "@/lib/songs";
 
 let cached: Record<string, string> | null = null;
 
@@ -13,8 +13,11 @@ export async function GET() {
     await Promise.all(
       albums.flatMap((album) =>
         album.tracks.map(async ({ fileName }) => {
-          const path = resolveInside(mainAlbumsDir(), album.folderName, fileName.replace(/\.flac$/, ".lrc"));
-          const text = path && (await readFile(path, "utf-8").catch(() => null)); // instrumentals have none
+          const read = (folder: string) => {
+            const path = resolveInside(folder, album.folderName, fileName.replace(/\.flac$/, ".lrc"));
+            return path && readFile(path, "utf-8").catch(() => null); // instrumentals have none
+          };
+          const text = (await read(siteLyricsDir())) ?? (await read(mainAlbumsDir()));
           if (text) found[`${album.id}/${fileName}`] = text;
         })
       )

@@ -120,6 +120,18 @@ test("an album plays, pauses and opens in the player", async () => {
   await page.getByRole("dialog", { name: "Now playing" }).waitFor();
 });
 
+test("the lyrics follow the song, line by line", async () => {
+  await tuneIn();
+  await page.route("**/api/music/**/*.lrc", (route) =>
+    route.fulfill({ contentType: "text/plain", body: "[00:01.00]first words\n[00:02.00]second words\n[00:03.00]third words" })
+  );
+  await open("/albums/kid-a");
+  await page.getByRole("button", { name: "Play Kid A", exact: true }).click();
+  await visible(`${PLAYER} [aria-label="Pause"]`);
+  await page.keyboard.press("l");
+  for (const line of [1, 2]) await visible(`[aria-label="Lyrics"] [data-line="${line}"][aria-current="true"]`);
+});
+
 test("the album covers are thumbnails, not the full pictures", async () => {
   await tuneIn();
   await open("/albums");
@@ -411,6 +423,27 @@ test("disappearing hides the page, and Escape brings it back", async () => {
   await page.locator("main").waitFor({ state: "hidden" });
   await page.keyboard.press("Escape");
   await page.locator("main").waitFor({ state: "visible" });
+});
+
+test("a slide over the sky of songs plays the star it lets go of, and the keyboard reaches every star", async () => {
+  await tuneIn();
+  await page.setViewportSize({ width: 400, height: 800 });
+  await open("/albums");
+  await page.getByRole("button", { name: "songs", exact: true }).click();
+  const star = async (name) => {
+    const box = await page.getByRole("button", { name, exact: true }).boundingBox();
+    return [box.x + box.width / 2, box.y + box.height / 2];
+  };
+  const [from, to] = [await star("Play Creep, Pablo Honey"), await star("Play Idioteque, Kid A")];
+  await page.mouse.move(...from);
+  await page.mouse.down();
+  await page.mouse.move(...to, { steps: 10 });
+  await page.getByText("Kid A, 5:09").waitFor();
+  await page.mouse.up();
+  await page.locator(PLAYER).getByText("Idioteque").first().waitFor();
+
+  await page.getByRole("button", { name: "Play Nude, In Rainbows", exact: true }).press("Enter");
+  await page.locator(PLAYER).getByText("Nude").first().waitFor();
 });
 
 test("the vanished world is played by sliding over it, and only a tap leaves it", async () => {

@@ -40,6 +40,7 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Radi
 - **The player in the mood of its album:** the sound bends into a ring around the play button, and when you leave the player alone the line being sung takes the whole screen. On a phone, slide the bar at the bottom sideways to change the song, or up to open the player.
 - **The opening screen is a radio:** tap to come in, or slide a thumb across the static, find an album and let go to land in its world.
 - **A wall of covers:** slide over the nine covers to light them one by one, each with its world, and let go to open one.
+- **A sky of songs:** every song is a star, every album a constellation, and longer songs stand higher. Slide over the sky to read the names, let go to play, and the album that is on moves with its sound.
 - **Titles that dance:** the letters of what is playing stand on their line like an equalizer.
 - **Stories:** the book next to a song opens its story in front of its world, one thought to a screen. Tap or swipe to go on, and the next song follows.
 - **Letters for long lists:** slide along the right edge of the B-sides to fly through them, with the letter as big as the screen.
@@ -54,7 +55,7 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Radi
 - **Home page:** an opening screen of static, the band's history, the band members and the radio.
 - **The story:** one swipe for each part of the band's history. The particles write its big words, and the words become type with the world they belong to moving through the letters.
 - **The band:** one short swipe, wheel push or arrow key brings the next member, who gathers from particles into a figure of light and then into their photo. Hold the picture to turn it back into light. A button opens a performance from the band's or From The Basement's own YouTube channel; nothing loads from YouTube before that.
-- **Studio albums:** all nine albums from *Pablo Honey* to *A Moon Shaped Pool*, as worlds, one swipe each, or as a grid of covers, with descriptions, fun facts and production notes for tracks.
+- **Studio albums:** all nine albums from *Pablo Honey* to *A Moon Shaped Pool*, as worlds, one swipe each, as a wall of covers or as a sky of songs, with descriptions, fun facts and production notes for tracks.
 - **B-sides and rarities:** built from the MP3 files in `songs/B-side`, with artwork read from the files and a search.
 - **MiniDiscs:** the 18 *OK Computer* era discs.
 - **Towering Above the Rest:** a browser for the 24-CD fan compilation, if you have your own copy.
@@ -96,16 +97,14 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Radi
 
 ### Install and run
 
-The repository is large: expect a download of about 2 GB. This command skips a further 3.9 GB of Git LFS files:
+The repository comes without music. `--depth 1` leaves out its large history:
 
 ```bash
-GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/double-u9/radiohead.git
+git clone --depth 1 https://github.com/double-u9/radiohead.git
 cd radiohead
 npm install
 npm run dev
 ```
-
-On Windows PowerShell, run `$env:GIT_LFS_SKIP_SMUDGE=1` first, then the `git clone` command on its own.
 
 Open http://localhost:3000. The pages, artwork and album notes work without any album audio. A track plays only if its audio file is present.
 
@@ -118,12 +117,14 @@ npm run start
 
 ### Add your own music
 
-Use copies that you own, such as files you bought or ripped from your own CDs. This project does not provide download links.
+Use copies that you own, such as files you bought or ripped from your own CDs. This project does not provide them.
+
+Keep them in a folder outside the project, laid out like `songs/`, and put its path in `.env.local` as [`SONGS_PATH`](#configuration). They also work inside `songs/`, where Git ignores them.
 
 | Collection | Folder | Format | How files are found |
 |---|---|---|---|
 | Studio albums | `songs/MAIN ALBUMS/<album folder>/` | FLAC | Folder and file names must match `folderName` and `fileName` in `src/data/albums.ts` |
-| Studio album lyrics | Next to each FLAC file | `.lrc` | Same name as the FLAC file |
+| Studio album lyrics | Next to each FLAC file | `.lrc` | Same name as the FLAC file. A file in `lyrics/`, which comes with the site, goes first |
 | B-sides | `songs/B-side/` | MP3 | Any `.mp3` file |
 | MiniDiscs | `songs/MINI DISKS/` | MP3 | Any `.mp3` file, with covers in `covers/<disc id>.jpg` |
 | Towering Above the Rest | `songs/TOWERING ABOVE THE REST/<CD folder>/` | FLAC or MP3 | One folder per CD, with an optional `cover.jpg` |
@@ -199,13 +200,14 @@ There is no database. Studio album details are in `src/data/albums.ts`; the othe
 | `GET /api/towering/[cd]` | Tracks on one CD. Cached in `cd-cache.json` |
 | `GET /api/towering/artwork?cd=` | A CD cover |
 | `GET /api/lyrics/albums` | The `.lrc` files of the studio albums, for the search |
-| `GET /api/lyrics?artist=&title=` | Lyrics looked up online when there is no local file |
+| `GET /api/lyrics?artist=&title=&duration=` | Lyrics looked up online when there is no timed file. Timed when a recording of that length has them |
 
 ### Project structure
 
 ```text
 ├── docs/screenshots/     # Images used in this README
 ├── public/               # Covers, band photos, ambient audio, B-side lyrics
+├── lyrics/               # Lyrics timed to the recordings: `<album folder>/` and `B-side/`
 ├── scripts/              # Lyrics scripts, and windows/ for running the site at startup
 ├── tests/                # Unit and browser tests
 ├── songs/                # Audio collections (see "Add your own music")
@@ -256,7 +258,7 @@ It also needs a normal Node.js server with access to the `songs/` folder, so ser
 
 ## Troubleshooting
 
-- **A track does not play:** check that its audio file exists and its name matches. A FLAC file of around 130 bytes is a Git LFS pointer, not real audio.
+- **A track does not play:** check that its audio file exists and its name matches.
 - **New files do not appear:** see the cache notes in [Add your own music](#add-your-own-music).
 - **No sound or a still spectrum:** browsers block audio until you click. Click the enter screen or a play button.
 

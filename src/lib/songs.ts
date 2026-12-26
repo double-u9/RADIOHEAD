@@ -16,6 +16,12 @@ export function songsDir(...segments: string[]): string {
 export const mainAlbumsDir = () => process.env.MUSIC_BASE_PATH || songsDir("MAIN ALBUMS");
 
 /**
+ * The site's own lyrics, timed to these recordings. They come with the site and go before a
+ * file in the music folder, which may be an older copy on another drive.
+ */
+export const siteLyricsDir = () => join(process.cwd(), "lyrics");
+
+/**
  * Where to keep a cache file that belongs in a songs folder. A collection set
  * with SONGS_PATH is only ever read, so its caches go in the project's .cache folder.
  */

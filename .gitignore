@@ -43,15 +43,10 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Media
-
-
-
-
-
-# Ignore heavy audio files in Towering Above the Rest
-songs/TOWERING ABOVE THE REST/**/*.flac
-songs/TOWERING ABOVE THE REST/**/*.mp3
+# Your own music and clips stay on your computer
+/songs/**/*.flac
+/songs/**/*.mp3
+/songs/BAND/
 songs/TOWERING ABOVE THE REST/**/cd-cache.json
 
 # Made by android/bundle.mjs from the built site

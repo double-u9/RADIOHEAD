@@ -45,7 +45,7 @@ export const useSearchStore = create<SearchState>((set, get) => {
     readPart(info.title, async () => {
       const tracks = await read<Track[]>(url);
       const album = { ...info, tracks, trackCount: tracks.length };
-      return tracks.map((track) => makeSong(album, track, parseLyrics(track.lyrics, false)?.lines));
+      return tracks.map((track) => makeSong(album, track, parseLyrics(track.lyrics)?.lines));
     });
 
   const load = async () => {
