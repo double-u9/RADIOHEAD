@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useReducedMotion } from "framer-motion";
 import { audioEngine } from "@/lib/audio-engine";
 import { getAlbumWorld } from "@/lib/player-media";
+import { followTilt } from "@/lib/tilt";
 import { moodOf } from "@/lib/world/moods";
 import { WorldScene, type SceneId } from "@/lib/world/scene";
 import { usePlayerStore } from "@/store/player-store";
@@ -163,6 +164,8 @@ export default function World() {
       if (state.id !== previous.id || state.guest !== previous.guest) paint(state);
     });
   }, []);
+
+  useEffect(followTilt, []);
 
   // A page change always brings the page back
   useEffect(() => useWorldStore.getState().setVanished(false), [pathname]);

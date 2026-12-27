@@ -1,3 +1,4 @@
+import { tilt } from "@/lib/tilt";
 import { FrameKeeper } from "@/lib/frame-keeper";
 import {
   BACKDROP_FRAG,
@@ -236,9 +237,9 @@ export class CoverScene {
     this.hover.y = ease(this.hover.y, localY, 12, dt);
     this.hover.force = ease(this.hover.force, over && !diving ? 0.9 : 0, 6, dt);
 
-    // Lean towards the pointer, or drift slowly when there is none
-    const tiltX = pointer ? (x / width - 0.5) * 0.42 : Math.sin(this.time * 0.35) * 0.1;
-    const tiltY = pointer ? (y / height - 0.5) * -0.32 : Math.cos(this.time * 0.28) * 0.07;
+    // Lean towards the pointer. When there is none, drift slowly and lean with the phone
+    const tiltX = pointer ? (x / width - 0.5) * 0.42 : Math.sin(this.time * 0.35) * 0.1 + tilt.x * 0.3;
+    const tiltY = pointer ? (y / height - 0.5) * -0.32 : Math.cos(this.time * 0.28) * 0.07 - tilt.y * 0.24;
     this.tilt.x = ease(this.tilt.x, tiltX, 4, dt);
     this.tilt.y = ease(this.tilt.y, tiltY, 4, dt);
 
