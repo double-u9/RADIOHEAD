@@ -1,7 +1,7 @@
 import { isWorldId, type WorldId } from "@/lib/world/formations";
 import type { Album, Track } from "@/types";
 
-const INSTRUMENTALS = ["Treefingers", "Hunting Bears", "Feral"];
+const INSTRUMENTALS = ["Treefingers", "Hunting Bears"];
 
 const isTowering = (album: Album) => album.id.startsWith("towering-");
 
