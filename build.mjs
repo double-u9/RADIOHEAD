@@ -16,7 +16,7 @@ const { outputFiles } = await build({
 const script = outputFiles[0].text;
 const css = read("src/site.css");
 // A new version gets a new address, so nobody sees new pages with an old style
-const stamp = createHash("sha256").update(css + script).digest("hex").slice(0, 8);
+const stamp = createHash("sha256").update("2" + css + script).digest("hex").slice(0, 8);
 const icon = `<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M4 11h3v10H4zM9.500 11h3v6h-3zM19.500 11h3v6h-3zM25 11h3v10h-3z"/><path class="needle" d="M14.500 5h3v22h-3z"/></svg>`;
 const links = [["worlds.html", "Worlds"], ["player.html", "Player"], ["download.html", "Download"], ["code.html", "Code"]];
 
