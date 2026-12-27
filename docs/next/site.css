@@ -145,7 +145,7 @@ header nav a[aria-current] { text-decoration-color: var(--mood); }
 @keyframes cross { 0% { transform: translateX(-52px); opacity: 0; } 15%, 85% { opacity: 1; } 100% { transform: translateX(52px); opacity: 0; } }
 @media (min-width: 48rem) { .path { grid-template-columns: repeat(3, 1fr); } }
 
-.doors { display: grid; background: #000; }
+.doors { display: grid; grid-template-columns: minmax(0, 1fr); background: #000; }
 .door { display: block; text-decoration: none; font-weight: 900; letter-spacing: -0.055em; line-height: 0.8; overflow: clip; padding: 0.05em 0.9vw; background: var(--paint); color: #000; }
 .door:hover { color: #000; }
 .door span { display: inline-block; white-space: nowrap; font-size: 14vw; padding-block: 0.03em 0.07em; transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
