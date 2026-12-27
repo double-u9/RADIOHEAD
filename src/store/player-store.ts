@@ -75,6 +75,10 @@ interface PlayerState {
   toggleFavourite: (album: Album, track: Track) => void;
   /** Play all favourites, starting from this one. */
   playFavourite: (index: number) => void;
+  /** Play songs of any albums in exactly this order. */
+  playInOrder: (songs: Favourite[], index: number, startAt?: number) => void;
+  /** Change what is lined up around the song that plays. */
+  lineUp: (songs: Favourite[]) => void;
   setEqBand: (index: number, gain: number) => void;
   setEqPreset: (bands: number[]) => void;
   setCrossfade: (seconds: number) => void;
@@ -381,6 +385,23 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
       const { shuffle } = get();
       set({ queue: shuffle ? shuffleAround(queue, index) : queue });
       start(shuffle ? 0 : index);
+    },
+
+    playInOrder: (songs, index, startAt = 0) => {
+      const song = songs[index];
+      if (!song || offerElsewhere(song.album, song.track)) return;
+      set({ queue: songs.map(({ album, track }, i) => makeItem(album, track, i)), shuffle: false });
+      start(index);
+      if (startAt > 0) get().seek(startAt);
+    },
+
+    lineUp: (songs) => {
+      const { currentAlbum, currentTrack } = get();
+      if (!currentAlbum || !currentTrack) return;
+      const key = trackKey(currentAlbum, currentTrack);
+      const queueIndex = songs.findIndex(({ album, track }) => trackKey(album, track) === key);
+      if (queueIndex < 0) return;
+      set({ queue: songs.map(({ album, track }, i) => makeItem(album, track, i)), queueIndex });
     },
 
     setEqBand: (index, gain) => get().setEqPreset(get().eqBands.map((b, i) => (i === index ? gain : b))),

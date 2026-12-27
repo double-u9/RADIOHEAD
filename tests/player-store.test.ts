@@ -169,3 +169,23 @@ test("without a computer, only what is on the phone plays", () => {
     usePhoneStore.setState({ isAlone: false, missing: null });
   }
 });
+
+test("songs of different albums play in the order they are given, and can be lined up again", () => {
+  const songs = [
+    { album, track: album.tracks[4] },
+    { album: other, track: other.tracks[0] },
+    { album, track: album.tracks[1] },
+  ];
+  usePlayerStore.setState({ shuffle: true });
+  player().playInOrder(songs, 1);
+  assert.deepEqual(titles(), [5, 1, 2]);
+  assert.equal(player().currentAlbum?.id, "other");
+
+  const count = loaded.length;
+  player().lineUp([songs[1], songs[0]]);
+  assert.deepEqual(titles(), [1, 5]);
+  assert.equal(player().queueIndex, 0);
+  player().lineUp([songs[0]]);
+  assert.deepEqual(titles(), [1, 5], "the song that plays is never dropped");
+  assert.equal(loaded.length, count, "the music does not start again");
+});

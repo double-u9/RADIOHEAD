@@ -126,6 +126,8 @@ test("a song plays from the computer, and the phone's controls know it", async (
 });
 
 test("the back button closes what is open", async () => {
+  // The header is away while a page is read, and comes back on the way up
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.getByRole("button", { name: "Menu" }).click();
   await visible("#mobile-menu");
   await page.waitForTimeout(300);

@@ -571,3 +571,16 @@ body.player-open > [data-world] {
   78%, 86% { left: 72.2%; }
   100% { left: 92%; }
 }
+
+/* ─── Tape ──────────────────────────────────────────── */
+/* It turns once around itself, and the other side is there when it stands still again */
+.tape-shell {
+  transition: transform 0.7s cubic-bezier(0.3, 0.1, 0.2, 1);
+  filter: drop-shadow(0 18px 30px rgb(0 0 0 / 0.7));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tape-shell {
+    transition: none;
+  }
+}
