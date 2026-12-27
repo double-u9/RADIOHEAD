@@ -271,6 +271,6 @@ Press the bug at the top of any page, or [open an issue](https://github.com/doub
 
 ## Music and copyright
 
-The [MIT License](LICENSE) covers this project's source code only. It does not cover music, lyrics, album artwork, band photos or the Radiohead name, which belong to Radiohead, their labels and other rights holders.
+The [GNU Affero General Public License v3.0](LICENSE) covers this project's source code only. It does not cover music, lyrics, album artwork, band photos or the Radiohead name, which belong to Radiohead, their labels and other rights holders.
 
 To support the band, buy or stream their music through official channels at [radiohead.com](https://www.radiohead.com).
