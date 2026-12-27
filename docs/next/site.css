@@ -75,7 +75,7 @@ header nav a[aria-current] { text-decoration-color: var(--mood); }
 .hero { margin-top: -3.75rem; }
 .foot { display: flex; flex-direction: column; justify-content: flex-end; gap: clamp(0.75rem, 1.8vh, 1.25rem); padding-block: 4rem clamp(1.25rem, 3.5vh, 2.5rem); }
 .beside { display: grid; gap: 1.5rem; }
-.scene { min-height: 125svh; align-items: stretch; }
+.scene { min-height: 125svh; align-items: stretch; scroll-margin-top: -5rem; }
 .scene .foot { position: sticky; top: 0; min-height: 100svh; align-self: flex-start; }
 .reading { padding-block: clamp(6rem, 16vh, 11rem); }
 .reading .wrap { display: grid; gap: 1.75rem; }
@@ -126,6 +126,7 @@ header nav a[aria-current] { text-decoration-color: var(--mood); }
 .scale canvas { display: block; width: 100%; height: 100%; }
 .scale:focus-visible { outline-offset: -3px; }
 .dial .actions { align-items: center; }
+.dial [data-drift][aria-pressed="true"] { background: rgb(0 0 0 / 0.55); color: var(--mood); box-shadow: inset 0 0 0 2px var(--mood); }
 .keys-row { display: flex; gap: 0.5rem; }
 .square { padding-inline: 0; width: 3.25rem; }
 .square svg { width: 1.5rem; fill: none; stroke: currentColor; stroke-width: 3; }
