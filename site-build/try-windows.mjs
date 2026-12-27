@@ -5,6 +5,7 @@ import { join, resolve } from "node:path";
 const songs = resolve("..", "drive $F music", "songs"), cd = join(songs, "TOWERING ABOVE THE REST", "CD 01 Singles B-Side");
 mkdirSync(cd, { recursive: true }); mkdirSync(join(songs, "B-side"), { recursive: true });
 writeFileSync(join(cd, "01 Prove Yourself.flac"), Buffer.alloc(200000, 7));
+mkdirSync(join(songs, "MINI DISKS"), { recursive: true });
 writeFileSync(join(cd, "secret.txt"), "no");
 writeFileSync(join(songs, "B-side", "Lift.mp3"), Buffer.alloc(5000, 7));
 const p = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", "3199"], { env: { ...process.env, SONGS_PATH: songs }, stdio: "inherit" });
