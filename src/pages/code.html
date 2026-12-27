@@ -2,9 +2,9 @@
 title: Open source: the code of the Radiohead fan player
 description: The Radiohead fan player is open source under the AGPL-3.0. See how a world is made, what it is built with and how to help.
 -->
-<section class="hero" data-world="amnesiac" data-light=".85" data-place=".3 .1" data-place-small="0 .34">
-  <div class="wrap foot narrow">
-    <h1>Take it apart.</h1>
+<section class="hero" data-world="in-rainbows" data-wall="TAKE IT/APART" data-paint="#4a22c9">
+  <div class="wrap foot">
+    <h1 class="on-wall">Take it apart.</h1>
     <p class="lead">All of it is open: the player, the nine worlds, the Android app and this site. Read it, change it, and share what you make under the same licence.</p>
     <div class="actions"><a class="button" href="{{repo}}" target="_blank" rel="noopener">Open the code on GitHub</a></div>
   </div>
@@ -12,7 +12,7 @@ description: The Radiohead fan player is open source under the AGPL-3.0. See how
 
 <section class="reading" data-world="in-rainbows" data-light=".2">
   <div class="wrap">
-    <h2 data-tune>A world is a function.</h2>
+    <h2 class="huge" data-tune>A world is a function.</h2>
     <p class="lead">It places one particle at a time: where it stands, how far along the shape it is, and which colour it takes. This is the static between the stations, in full.</p>
     <pre tabindex="0"><code>const noise: Shape = (random) =&gt; () =&gt; {
   const y = random();
@@ -23,9 +23,9 @@ description: The Radiohead fan player is open source under the AGPL-3.0. See how
   </div>
 </section>
 
-<section class="reading" data-world="in-rainbows" data-light=".14">
+<section class="flood" style="--paint:#ff9d2e" data-world="in-rainbows" data-light="0">
   <div class="wrap">
-    <h2>What it is made with</h2>
+    <h2 class="huge" data-tune>What it is made with.</h2>
     <dl class="facts">
       <div><dt>Next.js and React</dt><dd>The pages, and the small server that reads your files.</dd></div>
       <div><dt>WebGL 2</dt><dd>The worlds and the 3D cover, written by hand without a 3D library.</dd></div>
@@ -37,7 +37,7 @@ description: The Radiohead fan player is open source under the AGPL-3.0. See how
 
 <section class="reading" data-world="the-bends" data-light=".16">
   <div class="wrap">
-    <h2 data-tune>Ways to help</h2>
+    <h2 class="huge" data-tune>Ways to help.</h2>
     <dl class="facts">
       <div><dt><a href="{{repo}}/issues/new" target="_blank" rel="noopener">Report a problem</a></dt><dd>Say what you did, and what happened instead. In the player, the bug at the top of any page fills in the details.</dd></div>
       <div><dt><a href="{{repo}}/pulls" target="_blank" rel="noopener">Send a change</a></dt><dd>The tests need none of the music, and GitHub runs them on every pull request.</dd></div>
@@ -46,9 +46,9 @@ description: The Radiohead fan player is open source under the AGPL-3.0. See how
   </div>
 </section>
 
-<section class="reading" id="rights" data-world="moon-shaped-pool" data-light=".2">
+<section class="flood" style="--paint:#e9e4d6" id="rights" data-world="moon-shaped-pool" data-light="0">
   <div class="wrap">
-    <h2 data-tune>What is whose</h2>
+    <h2 class="huge" data-tune>What is whose.</h2>
     <p class="lead">The source code is under the <a href="{{repo}}/blob/main/LICENSE" target="_blank" rel="noopener">GNU AGPL v3.0</a>. Version 1.0 of the Android app was released under the MIT licence.</p>
     <p class="lead">The licence covers the code only. The music, lyrics, artwork, photos and the name Radiohead belong to the band, their labels and other rights holders. This is a fan project, and none of them made or endorsed it.</p>
     <p class="lead">To support the band, buy or stream their music at <a href="https://www.radiohead.com" target="_blank" rel="noopener">radiohead.com</a>.</p>

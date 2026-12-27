@@ -10,7 +10,7 @@ export function renderStill(id: WorldId, width: number, height: number, count: n
   const { points, tones } = buildFormation(id, count, aspect);
   const palette = paletteOf(id);
   const sum = new Float32Array(width * height * 3);
-  const distance = Math.max(camera.distance, camera.fit / (LENS * Math.min(aspect, 1.6)));
+  const distance = Math.max(camera.distance, camera.fit / (LENS * Math.min(aspect, id === "signal" ? Infinity : 1.6)));
   const [cy, sy, cp, sp] = [Math.cos(camera.yaw), Math.sin(camera.yaw), Math.cos(camera.pitch), Math.sin(camera.pitch)];
   const power = light * gain * (width * height) / count / 14;
   for (let i = 0; i < count; i++) {

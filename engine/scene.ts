@@ -1,6 +1,6 @@
 import { tilt } from "./tilt";
 import { FrameKeeper } from "./frame-keeper";
-import { buildFormation, type WorldId } from "./formations";
+import { buildFormation, type WorldId, nameBox } from "./formations";
 import { POINT_FRAG, POINT_VERT } from "./shaders";
 import { SongShape } from "./song-shape";
 import { actOf, loadPalette, WORLDS, type Motion } from "./worlds";
@@ -261,7 +261,7 @@ export class WorldScene {
 
   private framing() {
     const { camera } = lookOf(this.world);
-    const distance = Math.max(camera.distance, camera.fit / (LENS * Math.min(this.aspect, 1.6)));
+    const distance = Math.max(camera.distance, camera.fit / (LENS * Math.min(this.aspect, this.world === "signal" ? Infinity : 1.6)));
     return { ...camera, distance };
   }
 
@@ -430,7 +430,7 @@ export class WorldScene {
   // ─── GPU resources ─────────────────────────────────────────
 
   private shapeOf(id: SceneId) {
-    return id === "signal" && this.aspect < 0.8 ? "signal-tall" : id;
+    return id === "signal" ? `signal ${nameBox.ratio.toFixed(2)}` : id;
   }
 
   private load(id: SceneId): Promise<Model> {

@@ -2,7 +2,7 @@
 title: The player: try it here with a test signal
 description: Try the play button, the equalizer and the keyboard of the Radiohead fan player in your browser, with a test signal instead of music.
 -->
-<section class="player" data-world="ok-computer" data-light=".6" data-place="0 .1" data-place-small="0 .1">
+<section class="player" data-world="ok-computer" data-wall="97" data-light=".8">
   <div class="wrap">
     <h1>Press play. This one works.</h1>
     <p class="lead">There is no Radiohead here, only a test signal that your browser makes up as it goes. The world behind the page listens to it, as it does to your songs in the player.</p>
@@ -15,7 +15,7 @@ description: Try the play button, the equalizer and the keyboard of the Radiohea
           <span class="press"><canvas data-ring aria-hidden="true"></canvas><button type="button" class="round big" data-play aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M7 4v16l13-8z"/><path class="rest" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></span>
           <button type="button" class="round" data-next aria-label="Next album"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.500 5H18v14h-2.500zM4 5v14l10.500-7z"/></svg></button>
         </div>
-        <div class="line"><span data-now>0:00</span><input type="range" min="0" max="1000" value="0" data-seek aria-label="Place in the signal"><span data-length>0:45</span></div>
+        <div class="line"><span data-now>0:00</span><input type="range" min="0" max="1000" value="0" style="--at:0%" data-seek aria-label="Place in the signal"><span data-length>0:45</span></div>
         <div class="line"><span id="volume-name">Volume</span><input type="range" min="0" max="100" value="70" data-volume aria-labelledby="volume-name"></div>
         <button type="button" class="button quiet" data-dive aria-pressed="false">Sink it under water</button>
       </div>
@@ -37,9 +37,9 @@ description: Try the play button, the equalizer and the keyboard of the Radiohea
   </div>
 </section>
 
-<section class="reading" data-world="minidiscs" data-light=".16">
+<section class="flood" style="--paint:#7fded2" data-world="minidiscs" data-light="0">
   <div class="wrap">
-    <h2 data-tune>The things you use every day.</h2>
+    <h2 class="huge" data-tune>The things you use every day.</h2>
     <dl class="facts">
       <div><dt>No gaps</dt><dd>Songs that belong together stay together. Or cross them over, for 3 to 12 seconds.</dd></div>
       <div><dt>Lyrics that follow</dt><dd>Click a line to jump to it. Leave the player alone, and the line being sung takes the whole screen.</dd></div>
@@ -70,16 +70,16 @@ description: Try the play button, the equalizer and the keyboard of the Radiohea
       <g transform="translate(218 105)"><g data-reel fill="#f4f1e8"><circle r="15"/><circle r="9" fill="#0b0b0b"/><rect x="-1.6" y="-10" width="3.2" height="5" transform="rotate(0)"/><rect x="-1.6" y="-10" width="3.2" height="5" transform="rotate(60)"/><rect x="-1.6" y="-10" width="3.2" height="5" transform="rotate(120)"/><rect x="-1.6" y="-10" width="3.2" height="5" transform="rotate(180)"/><rect x="-1.6" y="-10" width="3.2" height="5" transform="rotate(240)"/><rect x="-1.6" y="-10" width="3.2" height="5" transform="rotate(300)"/></g></g>
     </svg>
     <div>
-      <h2 data-tune>Make somebody a tape.</h2>
+      <h2 class="huge" data-tune>Make somebody a tape.</h2>
       <p class="lead">Two sides of half an hour each. Wind it with a finger, turn it over, and give it away as a link. The whole tape is inside the link, so nothing is stored on a server.</p>
       <p>Whoever opens it plays it from their own copies.</p>
     </div>
   </div>
 </section>
 
-<section class="reading" data-world="signal" data-light=".2">
+<section class="flood" style="--paint:#ff3b30" data-world="signal" data-light="0">
   <div class="wrap">
-    <h2 data-tune>Then there are the odd corners.</h2>
+    <h2 class="huge" data-tune>Then there are the odd corners.</h2>
     <dl class="facts">
       <div><dt>A sky of songs</dt><dd>Every song is a star and every album a constellation. Longer songs stand higher.</dd></div>
       <div><dt>Name the song</dt><dd>Five songs come out of the static. The sooner you know one, the more it is worth.</dd></div>

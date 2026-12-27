@@ -59,7 +59,7 @@ const PAPER = ["#5c5c62", "#8a8a90", "#c9c9cc", "#ffffff"];
 
 export const WORLDS: Record<WorldId, World> = {
   signal: {
-    camera: { yaw: 0, pitch: 0.02, distance: 1.6, fit: 1.1, y: 0 },
+    camera: { yaw: 0, pitch: 0, distance: 0.5, fit: 1.03, y: 0 },
     motion: { ...STILL, spin: 0, wave: 0.12, flow: [0.5, 1, 0.12] },
     light: 0.95,
     colors: ["#7a0000", "#ff2a1f", "#e8e6e3", "#ffffff"],

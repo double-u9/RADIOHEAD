@@ -1,10 +1,11 @@
 import { WorldScene } from "../engine/scene";
-import { isWorldId, type WorldId } from "../engine/formations";
-import { moodOf, mhzOf, STATIONS } from "../engine/moods";
+import { isWorldId, nameBox, type WorldId } from "../engine/formations";
+import { moodOf, mhzOf, START, STATIONS } from "../engine/moods";
 import { noteAt, returnsOf, type Note } from "../engine/instrument";
 import { renderStill } from "../engine/still";
 import { followTilt } from "../engine/tilt";
 import { BANDS, LENGTH, sound } from "./sound";
+import { Wall, type Sign } from "./wall";
 
 declare global {
   interface Window {
@@ -36,11 +37,20 @@ const view = {
   song: null as number | null,
   place: { x: 0, y: 0 },
   hidden: false,
-  pulled: 0,
+  sign: null as Sign | null,
+  room: { top: 0, bottom: 0 },
 };
 const canvas = $<HTMLCanvasElement>("#world")!;
 let scene: WorldScene | null = null;
 let shown = "";
+const wall = new Wall($<HTMLCanvasElement>("#wall")!, still.matches);
+const samples = new Uint8Array(1024);
+wall.wave = (into) => {
+  if (!sound.playing || !sound.analyser) return false;
+  sound.analyser.getByteTimeDomainData(samples);
+  for (let i = 0; i < into.length; i++) into[i] = Math.tanh((samples[i * 8] / 128 - 1) * 1.6);
+  return true;
+};
 
 function startWorld() {
   const isSmall = matchMedia("(pointer: coarse), (max-width: 48rem)").matches;
@@ -80,6 +90,8 @@ function apply() {
   root.style.setProperty("--mood", moodOf(view.world).accent);
   const light = view.hidden ? 1 : view.light;
   root.style.setProperty("--light", String(light));
+  wall.signal = view.hidden ? 0 : still.matches ? 1 : view.signal;
+  wall.set(view.sign, view.room);
   if (!scene) {
     if (root.classList.contains("no-webgl")) paintStill();
     return;
@@ -114,6 +126,27 @@ document.addEventListener("visibilitychange", () => {
 });
 still.addEventListener("change", () => location.reload());
 
+/** What is written on the wall behind a part of the page, and the room it has there. */
+function readSign(part: HTMLElement) {
+  const says = part.dataset.wall;
+  view.sign = null;
+  if (!says) return;
+  const isTall = innerWidth < innerHeight * 0.85;
+  const station = [START, ...STATIONS].find(({ id }) => id === part.dataset.world) ?? START;
+  const words = says === "station" ? station[isTall ? "tall" : "wall"] : says;
+  view.sign = { lines: words.split("/"), color: part.dataset.paint ?? station.paint };
+  // The words leave the lower part of the screen to whatever is said there
+  const foot = $(".foot", part);
+  const top = $("header")!.offsetHeight + innerHeight * 0.015;
+  const first = foot && $(":scope > :not(.on-wall)", foot);
+  const said = first ? foot.getBoundingClientRect().bottom - first.getBoundingClientRect().top : 0;
+  view.room = { top, bottom: Math.max(top + innerHeight * 0.28, innerHeight - said - innerHeight * 0.025) };
+  const middle = (view.room.top + view.room.bottom) / 2;
+  const y = Math.round((1 - (2 * middle) / innerHeight) * 100) / 100;
+  if (view.place.y !== y || view.place.x) view.place = { x: 0, y };
+  nameBox.ratio = (view.room.bottom - view.room.top) / innerWidth;
+}
+
 /** The part of the page in the middle of the screen says which world is on. */
 function follow() {
   const middle = innerHeight * 0.55;
@@ -123,7 +156,15 @@ function follow() {
     if (isWorldId(id)) view.world = id;
     view.light = Number((wide.matches ? null : part.dataset.lightSmall) ?? part.dataset.light ?? 1);
     const [x, y] = (part.dataset[wide.matches ? "place" : "placeSmall"] ?? "0 0").split(" ").map(Number);
-    if (view.place.x !== x || view.place.y !== y) view.place = { x, y };
+    if (!part.dataset.wall && (view.place.x !== x || view.place.y !== y)) view.place = { x, y };
+    readSign(part);
+    if (part.dataset.act !== undefined) {
+      // Scrolling through this part takes the song from its verse to its chorus
+      const box = part.getBoundingClientRect();
+      const share = clamp(-box.top / Math.max(1, box.height - innerHeight));
+      view.song = share * 2 - 1;
+      view.sign = { lines: [share < 0.5 ? "QUIET" : "LOUD"], color: share < 0.5 ? "#26364f" : "#d81e14" };
+    } else if (!$("#swell")) view.song = null;
     if (part.dataset.world !== root.dataset.at) {
       root.dataset.at = part.dataset.world;
       $$("[data-station]").forEach((link) => (link.dataset.station === id ? link.setAttribute("aria-current", "true") : link.removeAttribute("aria-current")));
@@ -132,9 +173,13 @@ function follow() {
   apply();
 }
 let queued = 0;
+let scrolled = scrollY;
 const queueFollow = () => {
   queued ||= requestAnimationFrame(() => {
     queued = 0;
+    const speed = Math.abs(scrollY - scrolled) / innerHeight;
+    scrolled = scrollY;
+    if (speed > 0.03 && speed < 0.6) wall.shake(Math.min(0.22, speed * 0.9));
     follow();
   });
 };
@@ -198,9 +243,10 @@ function watchWords() {
 
 /** The last words of a page are as wide as the screen. */
 function fitDoors() {
-  $$(".door span").forEach((word) => {
+  $$(".door span, .fit").forEach((word) => {
     word.style.fontSize = "100px";
-    const room = word.parentElement!.clientWidth;
+    const box = getComputedStyle(word.parentElement!);
+    const room = word.parentElement!.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
     const width = word.getBoundingClientRect().width;
     if (room && width) word.style.fontSize = `${(100 * room) / width - 0.2}px`;
   });
@@ -208,25 +254,28 @@ function fitDoors() {
 
 // ─── The dial ────────────────────────────────────────────────
 
-const [MIN, MAX] = [92, 117];
+const [MIN, MAX] = [87, 117];
+const DIAL = [START, ...STATIONS];
 
 function receive(mhz: number) {
-  const index = STATIONS.reduce((best, s, i) => (Math.abs(mhzOf(s) - mhz) < Math.abs(mhzOf(STATIONS[best]) - mhz) ? i : best), 0);
-  const lost = clamp((Math.abs(mhzOf(STATIONS[index]) - mhz) - 0.08) / 0.4);
+  const index = DIAL.reduce((best, s, i) => (Math.abs(mhzOf(s) - mhz) < Math.abs(mhzOf(DIAL[best]) - mhz) ? i : best), 0);
+  const lost = clamp((Math.abs(mhzOf(DIAL[index]) - mhz) - 0.08) / 0.4);
   return { index, signal: 1 - lost * lost * (3 - 2 * lost) };
 }
 
 function startDial(part: HTMLElement) {
   const scale = $<HTMLCanvasElement>("canvas", part)!;
   const slider = $("[role=slider]", part)!;
-  const [number, name, listen] = [$("[data-mhz]", part)!, $("[data-name]", part)!, $<HTMLButtonElement>("[data-listen]", part)!];
+  const [number, name, listen, drift] = [$("[data-mhz]", part)!, $("[data-name]", part)!, $<HTMLButtonElement>("[data-listen]", part)!, $<HTMLButtonElement>("[data-drift]", part)!];
   const ctx = scale.getContext("2d");
-  let mhz = 97;
+  let mhz = 88;
   let target: number | null = null;
   let isListening = false;
   let station = -1;
   let frame = 0;
-  const step = () => Math.max(34, Math.min(64, part.clientWidth / 14));
+  let pace = 0.14;
+  let drifting = 0;
+  const step = () => Math.max(30, Math.min(64, part.clientWidth / 14));
 
   const draw = () => {
     if (!ctx) return;
@@ -243,25 +292,25 @@ function startDial(part: HTMLElement) {
       const x = w / 2 + (at - mhz) * gap;
       if (x < -40 || x > w + 40) continue;
       const isWhole = tenth % 5 === 0;
-      const isStation = isWhole && STATIONS.some((s) => mhzOf(s) === at);
+      const isStation = isWhole && DIAL.some((s) => mhzOf(s) === at);
       const fade = 1 - clamp(Math.abs(x - w / 2) / (w / 2)) ** 2;
       ctx.globalAlpha = fade * (isStation ? 1 : isWhole ? 0.55 : 0.28) * (at > 108 && !isStation ? 0.55 : 1);
       ctx.fillStyle = "#fff";
-      const tall = isStation ? 46 : isWhole ? 26 : 13;
-      ctx.fillRect(Math.round(x) - (isStation ? 1.5 : 0.5), h - 34 - tall, isStation ? 3 : 1, tall);
+      const tall = isStation ? 40 : isWhole ? 20 : 10;
+      ctx.fillRect(Math.round(x) - (isStation ? 1.5 : 0.5), h - 28 - tall, isStation ? 3 : 1, tall);
       if (isStation) {
         ctx.font = "700 15px Inter, system-ui, sans-serif";
-        ctx.fillText(String(at), x, h - 10);
+        ctx.fillText(String(at), x, h - 6);
       }
     }
     const end = w / 2 + (108 - mhz) * gap;
     ctx.globalAlpha = 0.75 * (1 - clamp(Math.abs(end - w / 2) / (w / 2)) ** 2);
     ctx.font = "500 13px Inter, system-ui, sans-serif";
     ctx.textAlign = "left";
-    if (ctx.globalAlpha > 0.02) ctx.fillText("Real FM ends at 108", end + 8, 16);
+    if (ctx.globalAlpha > 0.02) ctx.fillText("Real FM ends at 108", end + 8, 14);
     ctx.globalAlpha = 1;
     ctx.fillStyle = "#ff3b30";
-    ctx.fillRect(w / 2 - 1.5, 0, 3, h - 30);
+    ctx.fillRect(w / 2 - 2, 0, 4, h - 26);
   };
 
   const set = (value: number, isPlucked = true) => {
@@ -269,14 +318,14 @@ function startDial(part: HTMLElement) {
     const { index, signal } = receive(mhz);
     number.textContent = mhz.toFixed(1);
     const on = signal > 0.5 ? index : -1;
-    part.dataset.world = STATIONS[index].id;
+    part.dataset.world = DIAL[index].id;
     view.signal = 0.06 + signal * 0.94;
     if (on !== station) {
       station = on;
       if (on >= 0) {
         name.hidden = false;
-        tuneIn(name, STATIONS[on].name, 450);
-        if (isPlucked && isListening) [0, 2, 4].forEach((n, i) => setTimeout(() => sound.pluck(noteAt(STATIONS[on].id, { x: n / 10 + 0.05, y: 0 }).hz, 0.4, 0.8), 160 + i * 110));
+        tuneIn(name, DIAL[on].name, 450);
+        if (isPlucked && isListening) [0, 2, 4].forEach((n, i) => setTimeout(() => sound.pluck(noteAt(DIAL[on].id, { x: n / 10 + 0.05, y: 0 }).hz, 0.4, 0.8), 160 + i * 110));
         scene?.strike();
       }
     }
@@ -285,7 +334,7 @@ function startDial(part: HTMLElement) {
       name.textContent = "Static";
     }
     slider.setAttribute("aria-valuenow", mhz.toFixed(1));
-    slider.setAttribute("aria-valuetext", `${mhz.toFixed(1)} megahertz, ${on < 0 ? "static" : STATIONS[on].name}`);
+    slider.setAttribute("aria-valuetext", `${mhz.toFixed(1)} megahertz, ${on < 0 ? "static" : DIAL[on].name}`);
     if (isListening) sound.tune(signal);
     draw();
     follow();
@@ -299,22 +348,37 @@ function startDial(part: HTMLElement) {
       target = null;
       return set(to);
     }
-    set(mhz + left * 0.14);
+    set(mhz + clamp(left * pace, -0.9, 0.9));
     frame = requestAnimationFrame(glide);
   };
-  const go = (to: number) => {
+  const go = (to: number, speed = 0.14) => {
+    pace = speed;
     target = clamp(to, MIN, MAX);
     glide();
   };
   const next = (way: 1 | -1) => {
     const from = target ?? mhz;
-    const list = STATIONS.map(mhzOf);
+    const list = DIAL.map(mhzOf);
     go((way > 0 ? list.find((at) => at > from + 0.05) : list.findLast((at) => at < from - 0.05)) ?? (way > 0 ? list[0] : list.at(-1)!));
   };
+
+  /** Left alone, the needle leaves for the next station by itself */
+  const setDrift = (isOn: boolean) => {
+    clearInterval(drifting);
+    drifting = isOn ? window.setInterval(() => {
+      if (document.hidden || view.hidden || part.dataset.seen !== "true" || target !== null) return;
+      const list = DIAL.map(mhzOf);
+      go(list.find((at) => at > mhz + 0.05) ?? list[0], 0.075);
+    }, 5200) : 0;
+    drift.setAttribute("aria-pressed", String(isOn));
+  };
+  drift.hidden = still.matches;
+  drift.addEventListener("click", () => setDrift(!drifting));
 
   let grip: { x: number; from: number; id: number } | null = null;
   slider.addEventListener("pointerdown", (e) => {
     if (e.button) return;
+    setDrift(false);
     slider.setPointerCapture(e.pointerId);
     target = null;
     cancelAnimationFrame(frame);
@@ -328,23 +392,23 @@ function startDial(part: HTMLElement) {
     grip = null;
     // Let go near a station, and the dial falls into it
     const { index } = receive(mhz);
-    if (Math.abs(mhzOf(STATIONS[index]) - mhz) < 0.6) go(mhzOf(STATIONS[index]));
+    if (Math.abs(mhzOf(DIAL[index]) - mhz) < 0.6) go(mhzOf(DIAL[index]));
   };
   slider.addEventListener("pointerup", drop);
   slider.addEventListener("pointercancel", drop);
   slider.addEventListener("keydown", (e) => {
     const base = target ?? mhz;
-    const to = { ArrowRight: base + 0.2, ArrowUp: base + 0.2, ArrowLeft: base - 0.2, ArrowDown: base - 0.2, PageUp: base + 2, PageDown: base - 2, Home: 93, End: 116 }[e.key];
+    const to = { ArrowRight: base + 0.2, ArrowUp: base + 0.2, ArrowLeft: base - 0.2, ArrowDown: base - 0.2, PageUp: base + 2, PageDown: base - 2, Home: 88, End: 116 }[e.key];
     if (to === undefined) return;
     e.preventDefault();
+    setDrift(false);
     go(Math.round(to * 5) / 5);
   });
-  $("[data-prev]", part)!.addEventListener("click", () => next(-1));
-  $("[data-next]", part)!.addEventListener("click", () => next(1));
+  $("[data-prev]", part)!.addEventListener("click", () => (setDrift(false), next(-1)));
+  $("[data-next]", part)!.addEventListener("click", () => (setDrift(false), next(1)));
   listen.addEventListener("click", () => {
     isListening = !isListening && !!sound.wake();
-    listen.setAttribute("aria-pressed", String(isListening));
-    listen.textContent = isListening ? "Turn the sound off" : "Turn the sound on";
+        listen.textContent = isListening ? "Sound off" : "Sound on";
     sound.tune(isListening ? receive(mhz).signal : null);
   });
 
@@ -363,8 +427,10 @@ function startDial(part: HTMLElement) {
   void document.fonts?.ready.then(draw);
   set(mhz, false);
   view.signal = 1;
+  if (!still.matches) setDrift(true);
   leaving.push(() => {
     sight.disconnect();
+    clearInterval(drifting);
     cancelAnimationFrame(frame);
     sound.tune(null);
   });
@@ -515,6 +581,8 @@ function startPlayer(part: HTMLElement) {
     sound.world = station.id;
     part.dataset.world = station.id;
     mood.textContent = `In the mood of ${station.name}`;
+    part.dataset.wall = mhzOf(station).toFixed(0);
+    part.dataset.paint = station.paint;
     title.textContent = `Test signal ${mhzOf(station).toFixed(1)}`;
     follow();
   };
@@ -559,6 +627,7 @@ function startPlayer(part: HTMLElement) {
     part.toggleAttribute("data-playing", sound.playing);
     cancelAnimationFrame(frame);
     tick();
+    wall.shake(0.3);
   };
   pauseDemo = () => sound.playing && toggle();
   const setVolume = (value: number) => {
@@ -708,7 +777,10 @@ function startPage() {
   startCopies();
   watchWords();
   fitDoors();
-  void document.fonts?.ready.then(fitDoors);
+  void document.fonts?.ready.then(() => {
+    fitDoors();
+    follow();
+  });
   $$("header nav a").forEach((link) => {
     if (link.getAttribute("href") === document.body.dataset.page) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -741,6 +813,17 @@ function load(page: string) {
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 let trip = 0;
 
+/** Seven strips that shut the picture between two pages */
+const cut = still.matches ? null : Object.assign(document.createElement("div"), { id: "cut", ariaHidden: "true" });
+if (cut) {
+  cut.append(...[9, 17, 6, 22, 12, 20, 14].map((size, i) => {
+    const strip = document.createElement("i");
+    strip.style.cssText = `flex:${size};--wait:${[90, 0, 150, 50, 120, 20, 70][i]}ms;--from:${i % 2 ? "0%" : "100%"}`;
+    return strip;
+  }));
+  document.body.append(cut);
+}
+
 function land(hash: string, y = 0) {
   const place = hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
   if (place) place.scrollIntoView({ behavior: "instant" as ScrollBehavior });
@@ -755,8 +838,10 @@ async function visit(page: string, hash = "", y = 0) {
     root.classList.add("leaving");
     view.signal = 0;
     apply();
-    [next] = await Promise.all([load(page), wait(still.matches ? 0 : 260)]);
+    cut?.classList.add("shut");
+    [next] = await Promise.all([load(page), wait(still.matches ? 0 : 420)]);
   } catch {
+    cut?.classList.remove("shut");
     location.href = page + hash;
     return;
   }
@@ -775,6 +860,7 @@ async function visit(page: string, hash = "", y = 0) {
   view.signal = 1;
   follow();
   root.classList.remove("leaving");
+  cut?.classList.remove("shut");
   const heading = $("main h1");
   if (heading && !hash) {
     heading.tabIndex = -1;

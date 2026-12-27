@@ -60,21 +60,35 @@ function dust(random: Random): Point {
 
 // ─── Name and noise ──────────────────────────────────────────
 
-/** RADIOHEAD, in one line, or in two on a tall screen. */
-const signal: Shape = (random, aspect) => {
-  const lines = aspect < 0.8 ? ["RADIO", "HEAD"] : ["RADIOHEAD"];
+/** Height of the name for its width. The page sets it, so the dust lies on the letters of the wall. */
+export const nameBox = { ratio: 0.42 };
+
+/** RADIOHEAD, in two lines that fill the screen. */
+const signal: Shape = (random) => {
+  const lines = ["RADIO", "HEAD"];
   const canvas = document.createElement("canvas");
-  const [width, height] = [900, lines.length > 1 ? 560 : 200];
+  const width = 900;
+  const height = Math.round(width * nameBox.ratio);
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
   ctx.fillStyle = "#fff";
-  ctx.textBaseline = "middle";
-  lines.forEach((line, i) => {
-    ctx.font = "900 100px Inter, system-ui, sans-serif";
-    ctx.font = `900 ${(100 * width * 0.97) / ctx.measureText(line).width}px Inter, system-ui, sans-serif`;
-    ctx.fillText(line, width * 0.015, (height * (i + 0.5)) / lines.length + 6);
+  ctx.font = "900 200px Inter, system-ui, sans-serif";
+  if ("letterSpacing" in ctx) ctx.letterSpacing = "-9px";
+  const boxes = lines.map((line) => {
+    const box = ctx.measureText(line);
+    const left = -box.actualBoundingBoxLeft;
+    return { line, left, scale: width / (box.actualBoundingBoxRight - left) };
   });
+  const gap = height * 0.035;
+  const pull = (height - gap) / boxes.reduce((sum, box) => sum + 146 * box.scale, 0);
+  let y = 0;
+  for (const { line, left, scale } of boxes) {
+    y += 146 * scale * pull;
+    ctx.setTransform(scale, 0, 0, scale * pull, -left * scale, y);
+    ctx.fillText(line, 0, 0);
+    y += gap;
+  }
   const { data } = ctx.getImageData(0, 0, width, height);
   const inside: number[] = [];
   for (let i = 0; i < width * height; i++) if (data[i * 4 + 3] > 128) inside.push(i);

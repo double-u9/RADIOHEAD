@@ -2,50 +2,52 @@
 title: Radiohead fan player: your collection as nine worlds
 description: A free, open source fan player for your computer and your Android phone. It plays the copies you own, and every album is a place that moves with the sound. Unofficial.
 -->
-<section class="hero" data-world="signal" data-place="0 .4" data-place-small="0 .46">
+<section class="hero dial" data-world="signal" data-wall="station">
   <div class="wrap foot">
-    <h1 class="home-title">Your Radiohead collection, as nine worlds.</h1>
-    <div class="beside">
-      <p class="lead">A free player made by a fan. It plays the copies you own, on your computer and your Android phone, and every album is a place that moves with the sound.</p>
-      <div class="actions">
-        <a class="button" href="download.html">Get the Android app</a>
-        <button class="button quiet js-only" type="button" data-hide="in-rainbows">Play a world</button>
-      </div>
+    <div class="console">
+      <h1>Your Radiohead collection, as nine worlds.</h1>
+      <p class="mhz js-only"><b data-mhz>88.0</b> <span data-name>Fan player</span></p>
     </div>
-    <p class="small">Unofficial. Not affiliated with Radiohead or their labels. No music is included.</p>
-  </div>
-</section>
-
-<section class="dial" data-world="ok-computer" data-light=".6" data-place="0 .3" data-place-small="0 .34">
-  <div class="wrap foot">
-    <h2 data-tune>Every album broadcasts on its year.</h2>
-    <p class="lead">OK Computer came out in 1997, so it is on 97.0. Turn the dial, and the world sinks into static until the next station comes in.</p>
-    <div class="tuner js-only">
-      <p class="mhz"><b data-mhz>97.0</b> MHz <span data-name>OK Computer</span></p>
-      <div class="scale" role="slider" tabindex="0" aria-label="Radio dial" aria-valuemin="92" aria-valuemax="117" aria-valuenow="97.0">
-        <canvas aria-hidden="true"></canvas>
-      </div>
-      <div class="actions">
-        <button class="button quiet" type="button" data-prev>Previous station</button>
-        <button class="button quiet" type="button" data-next>Next station</button>
-        <button class="button quiet" type="button" data-listen aria-pressed="false">Turn the sound on</button>
-      </div>
-      <p class="small">The hiss and the notes are made by your browser. There are no recordings on this site.</p>
+    <div class="scale js-only" role="slider" tabindex="0" aria-label="Radio dial. Every album is on its year" aria-valuemin="87" aria-valuemax="117" aria-valuenow="88.0">
+      <canvas aria-hidden="true"></canvas>
+    </div>
+    <div class="actions">
+      <a class="button" href="download.html">Get the Android app</a>
+      <span class="keys-row js-only">
+        <button class="button quiet square" type="button" data-prev aria-label="Previous station"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.500 4.500 8 12l7.500 7.500"/></svg></button>
+        <button class="button quiet square" type="button" data-next aria-label="Next station"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 4.500 16 12l-7.500 7.500"/></svg></button>
+        <button class="button quiet" type="button" data-drift aria-pressed="false">Drift</button>
+        <button class="button quiet" type="button" data-listen>Sound on</button>
+      </span>
+      <p class="small">Unofficial. No music is included.</p>
     </div>
   </div>
 </section>
 
-<section class="scene" data-world="moon-shaped-pool" data-light=".9" data-place=".3 .1" data-place-small="0 .34">
-  <div class="wrap foot narrow">
-    <h2 data-tune>A quiet verse gathers the world. A loud chorus opens it.</h2>
-    <p class="lead">The player measures each song against itself. Leaves fall, ice cracks, and the tide of A Moon Shaped Pool rises to the moon.</p>
-    <p><a class="more" href="worlds.html">See what all nine do</a></p>
-  </div>
-</section>
-
-<section class="reading" data-world="b-sides" data-light=".16">
+<section class="flood" style="--paint:#ff3b30" data-world="signal" data-light="0">
   <div class="wrap">
-    <h2 data-tune>Your songs never leave your own machines.</h2>
+    <h2 class="huge" data-tune>It plays the copies you own.</h2>
+    <div class="columns">
+      <p>A free player made by a fan, for your computer and your Android phone. Every album is a place, and the place moves with the sound.</p>
+      <p>On this dial each one broadcasts on its year. OK Computer came out in 1997, so it is on 97.0. Between the stations there is only static.</p>
+      <p>The hiss and the notes here are made by your browser. There are no recordings on this site.</p>
+    </div>
+  </div>
+</section>
+
+<section class="scene act" data-world="moon-shaped-pool" data-wall="QUIET" data-act>
+  <div class="wrap foot">
+    <h2>A quiet verse gathers the world. A loud chorus opens it.</h2>
+    <div class="beside">
+      <p class="lead">The player measures each song against itself. Leaves fall, ice cracks, and the tide of A Moon Shaped Pool rises to the moon.</p>
+      <p><a class="button" href="worlds.html">See what all nine do</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="flood" style="--paint:#e9e4d6" data-world="b-sides" data-light="0">
+  <div class="wrap">
+    <h2 class="huge" data-tune>Your songs never leave your own machines.</h2>
     <p class="lead">There is no account and no streaming service behind it. Your computer holds the music and runs the player. Your phone reaches it over a private address that only your own devices can open.</p>
     <ol class="path">
       <li>
@@ -67,11 +69,9 @@ description: A free, open source fan player for your computer and your Android p
   </div>
 </section>
 
-<nav class="doors" aria-label="The rest of this site" data-world="king-of-limbs" data-light=".45">
-  <div class="wrap">
-    <a class="door" href="worlds.html"><span>WORLDS</span></a>
-    <a class="door" href="player.html"><span>PLAYER</span></a>
-    <a class="door" href="download.html"><span>DOWNLOAD</span></a>
-    <a class="door" href="code.html"><span>OPEN SOURCE</span></a>
-  </div>
+<nav class="doors" aria-label="The rest of this site" data-world="king-of-limbs" data-light=".5">
+  <a class="door" style="--paint:#ffc52e" href="worlds.html"><span>WORLDS</span></a>
+  <a class="door" style="--paint:#ff3b30" href="player.html"><span>PLAYER</span></a>
+  <a class="door" style="--paint:#9fd4ff" href="download.html"><span>DOWNLOAD</span></a>
+  <a class="door" style="--paint:#c7d36b" href="code.html"><span>OPEN SOURCE</span></a>
 </nav>

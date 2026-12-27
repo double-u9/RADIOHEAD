@@ -14,112 +14,131 @@
 <meta property="og:image" content="https://double-u9.github.io/RADIOHEAD/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A moon over water, made of points of light, with the words: Radiohead fan player, unofficial.">
+<meta property="og:image:alt" content="The word Radiohead in huge red letters full of static, with the words: Fan player, unofficial, plays the copies you own.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css">
-<script defer src="site.js"></script>
+<link rel="stylesheet" href="site.css?f65c10f0">
+<script defer src="site.js?f65c10f0"></script>
 </head>
 <body data-page="worlds.html">
+<canvas id="wall" aria-hidden="true"></canvas>
 <canvas id="world" aria-hidden="true"></canvas>
 <a class="skip button" href="#main">Skip to the page</a>
 <header><div class="wrap">
-<a class="home" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M4 11h3v10H4zM9.500 11h3v6h-3zM19.500 11h3v6h-3zM25 11h3v10h-3z"/><path class="needle" d="M14.500 5h3v22h-3z"/></svg><span>Radiohead fan player</span></a>
+<a class="home" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M4 11h3v10H4zM9.500 11h3v6h-3zM19.500 11h3v6h-3zM25 11h3v10h-3z"/><path class="needle" d="M14.500 5h3v22h-3z"/></svg><span>Radiohead <b>fan player</b></span></a>
 <nav aria-label="Pages"><a href="worlds.html" aria-current="page">Worlds</a><a href="player.html">Player</a><a href="download.html">Download</a><a href="code.html">Code</a></nav>
 </div></header>
 <main id="main" tabindex="-1">
-<section class="hero" data-world="pablo-honey" data-light=".9" data-place=".3 .1" data-place-small="0 .34">
-  <div class="wrap foot narrow">
-    <h1>Nine albums, nine places.</h1>
+<section class="hero" data-world="kid-a" data-wall="NINE/WORLDS" data-paint="#d81e14">
+  <div class="wrap foot">
+    <h1 class="as-line">Nine albums, nine places.</h1>
     <p class="lead">One cloud of particles lives behind the whole player and flies into a new shape for each album. Slide from quiet to loud below, and scroll through all nine.</p>
   </div>
 </section>
 
-<section class="scene left" id="pablo-honey" data-world="pablo-honey" data-place=".3 .08" data-place-small="0 .3">
-  <div class="wrap foot narrow">
-    <h2 data-tune>Pablo Honey</h2>
-    <p class="lead">An open flower, breathing slowly.</p>
-    <dl class="parts"><div><dt>Quiet</dt><dd>It closes into a bud.</dd></div><div><dt>Loud</dt><dd>It opens flat, like in full sun.</dd></div></dl>
-    <p class="js-only"><button class="button quiet" type="button" data-hide="pablo-honey">Play this world</button></p>
+<section class="scene" id="pablo-honey" data-world="pablo-honey" data-wall="station">
+  <div class="wrap foot">
+    <h2 class="on-wall">Pablo Honey</h2>
+    <div class="beside">
+      <div class="says"><p class="lead">An open flower, breathing slowly.</p>
+      <dl class="parts"><div><dt>Quiet</dt><dd>It closes into a bud.</dd></div><div><dt>Loud</dt><dd>It opens flat, like in full sun.</dd></div></dl></div>
+      <p class="js-only"><button class="button quiet" type="button" data-hide="pablo-honey">Play this world</button></p>
+    </div>
   </div>
 </section>
 
-<section class="scene right" id="the-bends" data-world="the-bends" data-place="-.3 .08" data-place-small="0 .3">
-  <div class="wrap foot narrow">
-    <h2 data-tune>The Bends</h2>
-    <p class="lead">A rib cage around the light it breathes.</p>
-    <dl class="parts"><div><dt>Quiet</dt><dd>The breaths turn shallow.</dd></div><div><dt>Loud</dt><dd>The cage opens and the spine bends.</dd></div></dl>
-    <p class="js-only"><button class="button quiet" type="button" data-hide="the-bends">Play this world</button></p>
+<section class="scene" id="the-bends" data-world="the-bends" data-wall="station">
+  <div class="wrap foot">
+    <h2 class="on-wall">The Bends</h2>
+    <div class="beside">
+      <div class="says"><p class="lead">A rib cage around the light it breathes.</p>
+      <dl class="parts"><div><dt>Quiet</dt><dd>The breaths turn shallow.</dd></div><div><dt>Loud</dt><dd>The cage opens and the spine bends.</dd></div></dl></div>
+      <p class="js-only"><button class="button quiet" type="button" data-hide="the-bends">Play this world</button></p>
+    </div>
   </div>
 </section>
 
-<section class="scene left" id="ok-computer" data-world="ok-computer" data-place=".3 .08" data-place-small="0 .3">
-  <div class="wrap foot narrow">
-    <h2 data-tune>OK Computer</h2>
-    <p class="lead">A motorway junction at night, with traffic.</p>
-    <dl class="parts"><div><dt>Quiet</dt><dd>The roads go dark and empty.</dd></div><div><dt>Loud</dt><dd>The junction lifts off the ground.</dd></div></dl>
-    <p class="js-only"><button class="button quiet" type="button" data-hide="ok-computer">Play this world</button></p>
+<section class="scene" id="ok-computer" data-world="ok-computer" data-wall="station">
+  <div class="wrap foot">
+    <h2 class="on-wall">OK Computer</h2>
+    <div class="beside">
+      <div class="says"><p class="lead">A motorway junction at night, with traffic.</p>
+      <dl class="parts"><div><dt>Quiet</dt><dd>The roads go dark and empty.</dd></div><div><dt>Loud</dt><dd>The junction lifts off the ground.</dd></div></dl></div>
+      <p class="js-only"><button class="button quiet" type="button" data-hide="ok-computer">Play this world</button></p>
+    </div>
   </div>
 </section>
 
-<section class="scene right" id="kid-a" data-world="kid-a" data-place="-.3 .08" data-place-small="0 .3">
-  <div class="wrap foot narrow">
-    <h2 data-tune>Kid A</h2>
-    <p class="lead">A range of mountains made of ice.</p>
-    <dl class="parts"><div><dt>Quiet</dt><dd>The peaks freeze blue.</dd></div><div><dt>Loud</dt><dd>The ice cracks into slabs.</dd></div></dl>
-    <p class="js-only"><button class="button quiet" type="button" data-hide="kid-a">Play this world</button></p>
+<section class="scene" id="kid-a" data-world="kid-a" data-wall="station">
+  <div class="wrap foot">
+    <h2 class="on-wall">Kid A</h2>
+    <div class="beside">
+      <div class="says"><p class="lead">A range of mountains made of ice.</p>
+      <dl class="parts"><div><dt>Quiet</dt><dd>The peaks freeze blue.</dd></div><div><dt>Loud</dt><dd>The ice cracks into slabs.</dd></div></dl></div>
+      <p class="js-only"><button class="button quiet" type="button" data-hide="kid-a">Play this world</button></p>
+    </div>
   </div>
 </section>
 
-<section class="scene left" id="amnesiac" data-world="amnesiac" data-place=".3 .08" data-place-small="0 .3">
-  <div class="wrap foot narrow">
-    <h2 data-tune>Amnesiac</h2>
-    <p class="lead">A labyrinth, seen from above.</p>
-    <dl class="parts"><div><dt>Quiet</dt><dd>The walls sink into the floor.</dd></div><div><dt>Loud</dt><dd>They grow until they are over your head.</dd></div></dl>
-    <p class="js-only"><button class="button quiet" type="button" data-hide="amnesiac">Play this world</button></p>
+<section class="scene" id="amnesiac" data-world="amnesiac" data-wall="station">
+  <div class="wrap foot">
+    <h2 class="on-wall">Amnesiac</h2>
+    <div class="beside">
+      <div class="says"><p class="lead">A labyrinth, seen from above.</p>
+      <dl class="parts"><div><dt>Quiet</dt><dd>The walls sink into the floor.</dd></div><div><dt>Loud</dt><dd>They grow until they are over your head.</dd></div></dl></div>
+      <p class="js-only"><button class="button quiet" type="button" data-hide="amnesiac">Play this world</button></p>
+    </div>
   </div>
 </section>
 
-<section class="scene right" id="hail-to-the-thief" data-world="hail-to-the-thief" data-place="-.3 .08" data-place-small="0 .3">
-  <div class="wrap foot narrow">
-    <h2 data-tune>Hail to the Thief</h2>
-    <p class="lead">A city of blocks, laid out like a painted map.</p>
-    <dl class="parts"><div><dt>Quiet</dt><dd>It lies as flat as a map.</dd></div><div><dt>Loud</dt><dd>The towers stand up and follow the sound.</dd></div></dl>
-    <p class="js-only"><button class="button quiet" type="button" data-hide="hail-to-the-thief">Play this world</button></p>
+<section class="scene" id="hail-to-the-thief" data-world="hail-to-the-thief" data-wall="station">
+  <div class="wrap foot">
+    <h2 class="on-wall">Hail to the Thief</h2>
+    <div class="beside">
+      <div class="says"><p class="lead">A city of blocks, laid out like a painted map.</p>
+      <dl class="parts"><div><dt>Quiet</dt><dd>It lies as flat as a map.</dd></div><div><dt>Loud</dt><dd>The towers stand up and follow the sound.</dd></div></dl></div>
+      <p class="js-only"><button class="button quiet" type="button" data-hide="hail-to-the-thief">Play this world</button></p>
+    </div>
   </div>
 </section>
 
-<section class="scene left" id="in-rainbows" data-world="in-rainbows" data-place=".3 .08" data-place-small="0 .3">
-  <div class="wrap foot narrow">
-    <h2 data-tune>In Rainbows</h2>
-    <p class="lead">Seven bands of colour, swaying.</p>
-    <dl class="parts"><div><dt>Quiet</dt><dd>They draw together into one ribbon.</dd></div><div><dt>Loud</dt><dd>All seven come apart.</dd></div></dl>
-    <p class="js-only"><button class="button quiet" type="button" data-hide="in-rainbows">Play this world</button></p>
+<section class="scene" id="in-rainbows" data-world="in-rainbows" data-wall="station">
+  <div class="wrap foot">
+    <h2 class="on-wall">In Rainbows</h2>
+    <div class="beside">
+      <div class="says"><p class="lead">Seven bands of colour, swaying.</p>
+      <dl class="parts"><div><dt>Quiet</dt><dd>They draw together into one ribbon.</dd></div><div><dt>Loud</dt><dd>All seven come apart.</dd></div></dl></div>
+      <p class="js-only"><button class="button quiet" type="button" data-hide="in-rainbows">Play this world</button></p>
+    </div>
   </div>
 </section>
 
-<section class="scene right" id="king-of-limbs" data-world="king-of-limbs" data-place="-.3 .08" data-place-small="0 .3">
-  <div class="wrap foot narrow">
-    <h2 data-tune>The King of Limbs</h2>
-    <p class="lead">A very old tree.</p>
-    <dl class="parts"><div><dt>Quiet</dt><dd>Its leaves fall.</dd></div><div><dt>Loud</dt><dd>The crown spreads with the band.</dd></div></dl>
-    <p class="js-only"><button class="button quiet" type="button" data-hide="king-of-limbs">Play this world</button></p>
+<section class="scene" id="king-of-limbs" data-world="king-of-limbs" data-wall="station">
+  <div class="wrap foot">
+    <h2 class="on-wall">The King of Limbs</h2>
+    <div class="beside">
+      <div class="says"><p class="lead">A very old tree.</p>
+      <dl class="parts"><div><dt>Quiet</dt><dd>Its leaves fall.</dd></div><div><dt>Loud</dt><dd>The crown spreads with the band.</dd></div></dl></div>
+      <p class="js-only"><button class="button quiet" type="button" data-hide="king-of-limbs">Play this world</button></p>
+    </div>
   </div>
 </section>
 
-<section class="scene left" id="moon-shaped-pool" data-world="moon-shaped-pool" data-place=".3 .08" data-place-small="0 .3">
-  <div class="wrap foot narrow">
-    <h2 data-tune>A Moon Shaped Pool</h2>
-    <p class="lead">A moon over water.</p>
-    <dl class="parts"><div><dt>Quiet</dt><dd>The water goes still.</dd></div><div><dt>Loud</dt><dd>The tide rises to the moon.</dd></div></dl>
-    <p class="js-only"><button class="button quiet" type="button" data-hide="moon-shaped-pool">Play this world</button></p>
+<section class="scene" id="moon-shaped-pool" data-world="moon-shaped-pool" data-wall="station">
+  <div class="wrap foot">
+    <h2 class="on-wall">A Moon Shaped Pool</h2>
+    <div class="beside">
+      <div class="says"><p class="lead">A moon over water.</p>
+      <dl class="parts"><div><dt>Quiet</dt><dd>The water goes still.</dd></div><div><dt>Loud</dt><dd>The tide rises to the moon.</dd></div></dl></div>
+      <p class="js-only"><button class="button quiet" type="button" data-hide="moon-shaped-pool">Play this world</button></p>
+    </div>
   </div>
 </section>
 
-<section class="reading" data-world="towering" data-light=".22">
+<section class="flood" style="--paint:#a8c4e8" data-world="towering" data-light="0">
   <div class="wrap">
-    <h2 data-tune>And three more, for the archives.</h2>
+    <h2 class="huge" data-tune>And three more, for the archives.</h2>
     <p class="lead">The B-sides are a cassette, the 18 OK Computer MiniDiscs are discs of light, and the 24-CD fan compilation is this tower. In the player, each one waits behind its own collection, if you have the music.</p>
     <p class="lead">In the player the colours come from the covers in your collection. This site shows no covers, so here each world wears colours of its own.</p>
     <p><a class="more" href="player.html">Now try the player</a></p>

@@ -1,6 +1,7 @@
 // Puts the pages together in docs/, which is the folder GitHub Pages shows.
 // `node build.mjs --one-file <path>` makes one page with everything inside, for a preview.
 import { build } from "esbuild";
+import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 
 const REPO = "https://github.com/double-u9/RADIOHEAD";
@@ -14,6 +15,8 @@ const { outputFiles } = await build({
 });
 const script = outputFiles[0].text;
 const css = read("src/site.css");
+// A new version gets a new address, so nobody sees new pages with an old style
+const stamp = createHash("sha256").update(css + script).digest("hex").slice(0, 8);
 const icon = `<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M4 11h3v10H4zM9.500 11h3v6h-3zM19.500 11h3v6h-3zM25 11h3v10h-3z"/><path class="needle" d="M14.500 5h3v22h-3z"/></svg>`;
 const links = [["worlds.html", "Worlds"], ["player.html", "Player"], ["download.html", "Download"], ["code.html", "Code"]];
 
@@ -42,18 +45,19 @@ ${isLost ? '<meta name="robots" content="noindex">' : `<link rel="canonical" hre
 <meta property="og:image" content="${SITE}og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A moon over water, made of points of light, with the words: Radiohead fan player, unofficial.">
+<meta property="og:image:alt" content="The word Radiohead in huge red letters full of static, with the words: Fan player, unofficial, plays the copies you own.">
 <meta name="twitter:card" content="summary_large_image">`}
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css">
-<script defer src="site.js"></script>
+<link rel="stylesheet" href="site.css?${stamp}">
+<script defer src="site.js?${stamp}"></script>
 </head>
 <body data-page="${file}">
+<canvas id="wall" aria-hidden="true"></canvas>
 <canvas id="world" aria-hidden="true"></canvas>
 <a class="skip button" href="#main">Skip to the page</a>
 <header><div class="wrap">
-<a class="home" href="index.html">${icon}<span>Radiohead fan player</span></a>
+<a class="home" href="index.html">${icon}<span>Radiohead <b>fan player</b></span></a>
 <nav aria-label="Pages">${nav}</nav>
 </div></header>
 <main id="main" tabindex="-1">
@@ -83,8 +87,8 @@ if (at > 0) {
   const html = page("index.html")
     .replace(/<link rel="(icon|preload|canonical)[^>]*>\n/g, "")
     .replace(/<meta property="og:[^>]*>\n/g, "")
-    .replace('<link rel="stylesheet" href="site.css">', () => `<meta name="claude:search" content="Preview of the promotional website for the Radiohead fan player: worlds, player demo, Android download and open source pages.">\n<style>${css.replace("inter.woff2", `data:font/woff2;base64,${font}`)}</style>`)
-    .replace('<script defer src="site.js"></script>\n', "")
+    .replace(`<link rel="stylesheet" href="site.css?${stamp}">`, () => `<meta name="claude:search" content="Preview of the promotional website for the Radiohead fan player: worlds, player demo, Android download and open source pages.">\n<style>${css.replace("inter.woff2", `data:font/woff2;base64,${font}`)}</style>`)
+    .replace(`<script defer src="site.js?${stamp}"></script>\n`, "")
     .replace("</body>", () => `${inside}\n<script>window.ONE_FILE=true</script>\n<script>${script.replace(/<\/script/g, "<\\/script")}</script>\n</body>`);
   writeFileSync(process.argv[at + 1], html);
 } else {

@@ -17,6 +17,7 @@ It is separate from the player. The player needs a server and your own songs, so
 | Words on a page | `src/pages/*.html` |
 | The look | `src/site.css` |
 | What the pages do | `src/site.ts` |
+| The huge words behind a page | `data-wall` on that page's section, drawn by `src/wall.ts` |
 | The test signal | `src/sound.ts` |
 | The worlds | `engine/`, taken from the player's own code, with fixed colours of their own |
 | The app version, its size, date and checksum | `release.json` |
