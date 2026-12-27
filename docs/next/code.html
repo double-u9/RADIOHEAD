@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Open source: the code of the Radiohead fan player</title>
+<meta name="description" content="The Radiohead fan player is open source under the AGPL-3.0. See how a world is made, what it is built with and how to help.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://double-u9.github.io/RADIOHEAD/code.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Open source: the code of the Radiohead fan player">
+<meta property="og:description" content="The Radiohead fan player is open source under the AGPL-3.0. See how a world is made, what it is built with and how to help.">
+<meta property="og:url" content="https://double-u9.github.io/RADIOHEAD/code.html">
+<meta property="og:image" content="https://double-u9.github.io/RADIOHEAD/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A moon over water, made of points of light, with the words: Radiohead fan player, unofficial.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script defer src="site.js"></script>
+</head>
+<body data-page="code.html">
+<canvas id="wall" aria-hidden="true"></canvas>
+<canvas id="world" aria-hidden="true"></canvas>
+<a class="skip button" href="#main">Skip to the page</a>
+<header><div class="wrap">
+<a class="home" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M4 11h3v10H4zM9.500 11h3v6h-3zM19.500 11h3v6h-3zM25 11h3v10h-3z"/><path class="needle" d="M14.500 5h3v22h-3z"/></svg><span>Radiohead <b>fan player</b></span></a>
+<nav aria-label="Pages"><a href="worlds.html">Worlds</a><a href="player.html">Player</a><a href="download.html">Download</a><a href="code.html" aria-current="page">Code</a></nav>
+</div></header>
+<main id="main" tabindex="-1">
+<section class="hero" data-world="in-rainbows" data-wall="TAKE IT/APART" data-paint="#4a22c9">
+  <div class="wrap foot">
+    <h1 class="on-wall">Take it apart.</h1>
+    <p class="lead">All of it is open: the player, the nine worlds, the Android app and this site. Read it, change it, and share what you make under the same licence.</p>
+    <div class="actions"><a class="button" href="https://github.com/double-u9/RADIOHEAD" target="_blank" rel="noopener">Open the code on GitHub</a></div>
+  </div>
+</section>
+
+<section class="reading" data-world="in-rainbows" data-light=".2">
+  <div class="wrap">
+    <h2 class="huge" data-tune>A world is a function.</h2>
+    <p class="lead">It places one particle at a time: where it stands, how far along the shape it is, and which colour it takes. This is the static between the stations, in full.</p>
+    <pre tabindex="0"><code>const noise: Shape = (random) =&gt; () =&gt; {
+  const y = random();
+  return [(random() - 0.5) * 5, (y - 0.5) * 3.4, (random() - 0.5) * 3, y, random()];
+};</code></pre>
+    <p>When a beat comes, it travels along the shape: up the tree, down the motorway, out from the middle of the maze.</p>
+    <p><a class="more" href="https://github.com/double-u9/RADIOHEAD/blob/main/src/lib/world/formations.ts" target="_blank" rel="noopener">Read all the shapes</a></p>
+  </div>
+</section>
+
+<section class="flood" style="--paint:#ff9d2e" data-world="in-rainbows" data-light="0">
+  <div class="wrap">
+    <h2 class="huge" data-tune>What it is made with.</h2>
+    <dl class="facts">
+      <div><dt>Next.js and React</dt><dd>The pages, and the small server that reads your files.</dd></div>
+      <div><dt>WebGL 2</dt><dd>The worlds and the 3D cover, written by hand without a 3D library.</dd></div>
+      <div><dt>Web Audio</dt><dd>Gapless playback, the crossfade, the equalizer and the radio's static.</dd></div>
+      <div><dt>A server on the phone</dt><dd>The Android app keeps the site and your saved songs, and answers from there when the computer is off.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="reading" data-world="the-bends" data-light=".16">
+  <div class="wrap">
+    <h2 class="huge" data-tune>Ways to help.</h2>
+    <dl class="facts">
+      <div><dt><a href="https://github.com/double-u9/RADIOHEAD/issues/new" target="_blank" rel="noopener">Report a problem</a></dt><dd>Say what you did, and what happened instead. In the player, the bug at the top of any page fills in the details.</dd></div>
+      <div><dt><a href="https://github.com/double-u9/RADIOHEAD/pulls" target="_blank" rel="noopener">Send a change</a></dt><dd>The tests need none of the music, and GitHub runs them on every pull request.</dd></div>
+      <div><dt><a href="https://github.com/double-u9/RADIOHEAD/releases" target="_blank" rel="noopener">Follow the releases</a></dt><dd>Every version of the Android app, with what changed.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="flood" style="--paint:#e9e4d6" id="rights" data-world="moon-shaped-pool" data-light="0">
+  <div class="wrap">
+    <h2 class="huge" data-tune>What is whose.</h2>
+    <p class="lead">The source code is under the <a href="https://github.com/double-u9/RADIOHEAD/blob/main/LICENSE" target="_blank" rel="noopener">GNU AGPL v3.0</a>. Version 1.0 of the Android app was released under the MIT licence.</p>
+    <p class="lead">The licence covers the code only. The music, lyrics, artwork, photos and the name Radiohead belong to the band, their labels and other rights holders. This is a fan project, and none of them made or endorsed it.</p>
+    <p class="lead">To support the band, buy or stream their music at <a href="https://www.radiohead.com" target="_blank" rel="noopener">radiohead.com</a>.</p>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+<nav aria-label="More"><a href="https://github.com/double-u9/RADIOHEAD" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/double-u9/RADIOHEAD/releases" target="_blank" rel="noopener">Releases</a><a href="code.html#rights">Licence and rights</a><a href="https://www.radiohead.com" target="_blank" rel="noopener">radiohead.com</a></nav>
+<p>An unofficial fan project. It is not affiliated with or endorsed by Radiohead or their labels, and it includes no music.</p>
+<p>This site sets no cookies and follows nobody around. Its pictures and sounds are made in your browser.</p>
+</div></footer>
+<button id="stage" type="button" hidden aria-label="The world as an instrument. Keys 1 to 0 play notes, and Escape brings the page back."><span>Slide a finger across it to play. Tap to come back.</span></button>
+</body>
+</html>
