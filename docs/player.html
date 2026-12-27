@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The player: try it here with a test signal</title>
+<meta name="description" content="Try the play button, the equalizer and the keyboard of the Radiohead fan player in your browser, with a test signal instead of music.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://double-u9.github.io/RADIOHEAD/player.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The player: try it here with a test signal">
+<meta property="og:description" content="Try the play button, the equalizer and the keyboard of the Radiohead fan player in your browser, with a test signal instead of music.">
+<meta property="og:url" content="https://double-u9.github.io/RADIOHEAD/player.html">
+<meta property="og:image" content="https://double-u9.github.io/RADIOHEAD/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A moon over water, made of points of light, with the words: Radiohead fan player, unofficial.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script defer src="site.js"></script>
+</head>
+<body data-page="player.html">
+<canvas id="world" aria-hidden="true"></canvas>
+<a class="skip button" href="#main">Skip to the page</a>
+<header><div class="wrap">
+<a class="home" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M4 11h3v10H4zM9.500 11h3v6h-3zM19.500 11h3v6h-3zM25 11h3v10h-3z"/><path class="needle" d="M14.500 5h3v22h-3z"/></svg><span>Radiohead fan player</span></a>
+<nav aria-label="Pages"><a href="worlds.html">Worlds</a><a href="player.html" aria-current="page">Player</a><a href="download.html">Download</a><a href="code.html">Code</a></nav>
+</div></header>
+<main id="main" tabindex="-1">
+<section class="player" data-world="ok-computer" data-light=".6" data-place="0 .1" data-place-small="0 .1">
+  <div class="wrap">
+    <h1>Press play. This one works.</h1>
+    <p class="lead">There is no Radiohead here, only a test signal that your browser makes up as it goes. The world behind the page listens to it, as it does to your songs in the player.</p>
+    <div class="desk js-only">
+      <div class="deck">
+        <p class="title" data-title>Test signal 97.0</p>
+        <p data-mood>In the mood of OK Computer</p>
+        <div class="buttons">
+          <button type="button" class="round" data-prev aria-label="Previous album"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.500v14H6zM20 5v14L9.500 12z"/></svg></button>
+          <span class="press"><canvas data-ring aria-hidden="true"></canvas><button type="button" class="round big" data-play aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M7 4v16l13-8z"/><path class="rest" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></span>
+          <button type="button" class="round" data-next aria-label="Next album"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.500 5H18v14h-2.500zM4 5v14l10.500-7z"/></svg></button>
+        </div>
+        <div class="line"><span data-now>0:00</span><input type="range" min="0" max="1000" value="0" data-seek aria-label="Place in the signal"><span data-length>0:45</span></div>
+        <div class="line"><span id="volume-name">Volume</span><input type="range" min="0" max="100" value="70" data-volume aria-labelledby="volume-name"></div>
+        <button type="button" class="button quiet" data-dive aria-pressed="false">Sink it under water</button>
+      </div>
+      <div class="equalizer">
+        <h2>Ten bands</h2>
+        <div class="presets" role="group" aria-label="Equalizer presets"><button type="button" data-preset="Flat" aria-pressed="true">Flat</button><button type="button" data-preset="Bass Boost" aria-pressed="false">Bass Boost</button><button type="button" data-preset="Electronic" aria-pressed="false">Electronic</button><button type="button" data-preset="Acoustic" aria-pressed="false">Acoustic</button><button type="button" data-preset="Vocal Boost" aria-pressed="false">Vocal Boost</button><button type="button" data-preset="Rock" aria-pressed="false">Rock</button></div>
+        <div class="bands"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="zero" d="M0 50h100"/><path data-curve d="M0 50h100"/></svg><label><input type="range" min="-12" max="12" step="1" value="0" data-band aria-label="32 hertz"><span aria-hidden="true">32</span></label><label><input type="range" min="-12" max="12" step="1" value="0" data-band aria-label="64 hertz"><span aria-hidden="true">64</span></label><label><input type="range" min="-12" max="12" step="1" value="0" data-band aria-label="125 hertz"><span aria-hidden="true">125</span></label><label><input type="range" min="-12" max="12" step="1" value="0" data-band aria-label="250 hertz"><span aria-hidden="true">250</span></label><label><input type="range" min="-12" max="12" step="1" value="0" data-band aria-label="500 hertz"><span aria-hidden="true">500</span></label><label><input type="range" min="-12" max="12" step="1" value="0" data-band aria-label="1000 hertz"><span aria-hidden="true">1k</span></label><label><input type="range" min="-12" max="12" step="1" value="0" data-band aria-label="2000 hertz"><span aria-hidden="true">2k</span></label><label><input type="range" min="-12" max="12" step="1" value="0" data-band aria-label="4000 hertz"><span aria-hidden="true">4k</span></label><label><input type="range" min="-12" max="12" step="1" value="0" data-band aria-label="8000 hertz"><span aria-hidden="true">8k</span></label><label><input type="range" min="-12" max="12" step="1" value="0" data-band aria-label="16000 hertz"><span aria-hidden="true">16k</span></label></div>
+      </div>
+    </div>
+    <noscript><p class="lead">The player on this page needs JavaScript. Everything below is plain text.</p></noscript>
+  </div>
+</section>
+
+<section class="reading keys" data-world="ok-computer" data-light=".2">
+  <div class="wrap">
+    <h2>Hands on the keyboard.</h2>
+    <p class="lead">These are the player's own keys. The first seven also work on this page, once you have pressed play.</p>
+    <dl class="caps"><div><dt><kbd data-key=" ">Space</kbd></dt><dd>Play or pause</dd></div><div><dt><kbd data-key="arrowleft">←</kbd> <kbd data-key="arrowright">→</kbd></dt><dd>Back or forward 10 seconds</dd></div><div><dt><kbd data-key="arrowup">↑</kbd> <kbd data-key="arrowdown">↓</kbd></dt><dd>Volume</dd></div><div><dt><kbd data-key="m">M</kbd></dt><dd>Mute</dd></div><div><dt><kbd data-key="n">N</kbd> <kbd data-key="p">P</kbd></dt><dd>Next or previous</dd></div><div><dt><kbd data-key="d">D</kbd></dt><dd>Hold it to sink the music under water</dd></div><div><dt><kbd data-key="h">H</kbd></dt><dd>Hide everything but the world</dd></div><div><dt><kbd data-key="l">L</kbd> <kbd data-key="q">Q</kbd> <kbd data-key="e">E</kbd></dt><dd>Lyrics, queue, equalizer</dd></div><div><dt><kbd data-key="s">S</kbd> <kbd data-key="r">R</kbd></dt><dd>Shuffle, repeat</dd></div><div><dt><kbd data-key="f">F</kbd></dt><dd>Add to favourites</dd></div><div><dt><kbd data-key="/">/</kbd></dt><dd>Search every song</dd></div><div><dt><kbd data-key="?">?</kbd></dt><dd>Show all of them</dd></div></dl>
+  </div>
+</section>
+
+<section class="reading" data-world="minidiscs" data-light=".16">
+  <div class="wrap">
+    <h2 data-tune>The things you use every day.</h2>
+    <dl class="facts">
+      <div><dt>No gaps</dt><dd>Songs that belong together stay together. Or cross them over, for 3 to 12 seconds.</dd></div>
+      <div><dt>Lyrics that follow</dt><dd>Click a line to jump to it. Leave the player alone, and the line being sung takes the whole screen.</dd></div>
+      <div><dt>A search that knows the words</dt><dd>Find a song by its title, its album or a line from it, and start right at that line.</dd></div>
+      <div><dt>A queue you can reorder</dt><dd>With shuffle, repeat, favourites and a sleep timer. It remembers where you were.</dd></div>
+      <div><dt>With the phone locked</dt><dd>The Android app plays with the screen off, and has its controls on the lock screen.</dd></div>
+      <div><dt>With the computer off</dt><dd>Save a song or a whole album on the phone, and it plays from there.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="reading taping" data-world="b-sides" data-light=".22">
+  <div class="wrap two">
+    <svg class="tape" viewBox="0 0 320 204" role="img" aria-label="A drawing of a cassette. Its reels wind as you scroll.">
+      <rect x="1" y="1" width="318" height="202" rx="11" fill="#141414" stroke="#ffffff47"/>
+      <path d="M58 202 70 164h180l12 38" fill="#1f1f1f" stroke="#ffffff33"/>
+      <circle cx="92" cy="186" r="5" stroke="#ffffff33"/><circle cx="228" cy="186" r="5" stroke="#ffffff33"/>
+      <rect x="20" y="16" width="280" height="140" rx="5" fill="#e9e4d6"/>
+      <rect x="20" y="124" width="280" height="18" fill="var(--mood)"/>
+      <path d="M66 52h222" stroke="#111" stroke-opacity=".28"/>
+      <text x="31" y="49" fill="#111" font-size="28" font-weight="900">A</text>
+      <text x="70" y="45" fill="#111" font-size="15" font-weight="600">For somebody</text>
+      <text x="292" y="137" text-anchor="end" fill="#111" font-size="10" font-weight="800">60</text>
+      <clipPath id="tape-window"><rect x="54" y="66" width="212" height="78" rx="39"/></clipPath>
+      <rect x="54" y="66" width="212" height="78" rx="39" fill="#0b0b0b"/>
+      <g clip-path="url(#tape-window)" fill="#4a3429" stroke="#6d5042"><circle data-roll cx="102" cy="105" r="40"/><circle data-roll cx="218" cy="105" r="19"/></g>
+      <g transform="translate(102 105)"><g data-reel fill="#f4f1e8"><circle r="15"/><circle r="9" fill="#0b0b0b"/><rect x="-1.6" y="-10" width="3.2" height="5" transform="rotate(0)"/><rect x="-1.6" y="-10" width="3.2" height="5" transform="rotate(60)"/><rect x="-1.6" y="-10" width="3.2" height="5" transform="rotate(120)"/><rect x="-1.6" y="-10" width="3.2" height="5" transform="rotate(180)"/><rect x="-1.6" y="-10" width="3.2" height="5" transform="rotate(240)"/><rect x="-1.6" y="-10" width="3.2" height="5" transform="rotate(300)"/></g></g>
+      <g transform="translate(218 105)"><g data-reel fill="#f4f1e8"><circle r="15"/><circle r="9" fill="#0b0b0b"/><rect x="-1.6" y="-10" width="3.2" height="5" transform="rotate(0)"/><rect x="-1.6" y="-10" width="3.2" height="5" transform="rotate(60)"/><rect x="-1.6" y="-10" width="3.2" height="5" transform="rotate(120)"/><rect x="-1.6" y="-10" width="3.2" height="5" transform="rotate(180)"/><rect x="-1.6" y="-10" width="3.2" height="5" transform="rotate(240)"/><rect x="-1.6" y="-10" width="3.2" height="5" transform="rotate(300)"/></g></g>
+    </svg>
+    <div>
+      <h2 data-tune>Make somebody a tape.</h2>
+      <p class="lead">Two sides of half an hour each. Wind it with a finger, turn it over, and give it away as a link. The whole tape is inside the link, so nothing is stored on a server.</p>
+      <p>Whoever opens it plays it from their own copies.</p>
+    </div>
+  </div>
+</section>
+
+<section class="reading" data-world="signal" data-light=".2">
+  <div class="wrap">
+    <h2 data-tune>Then there are the odd corners.</h2>
+    <dl class="facts">
+      <div><dt>A sky of songs</dt><dd>Every song is a star and every album a constellation. Longer songs stand higher.</dd></div>
+      <div><dt>Name the song</dt><dd>Five songs come out of the static. The sooner you know one, the more it is worth.</dd></div>
+      <div><dt>Disappear completely</dt><dd>Hide the page, and the world is an instrument. With a song on, the same finger bends the song.</dd></div>
+      <div><dt>Drift</dt><dd>Let go of the radio, and the needle leaves for another station every 45 seconds.</dd></div>
+    </dl>
+    <p><a class="button" href="download.html">Get it</a></p>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+<nav aria-label="More"><a href="https://github.com/double-u9/RADIOHEAD" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/double-u9/RADIOHEAD/releases" target="_blank" rel="noopener">Releases</a><a href="code.html#rights">Licence and rights</a><a href="https://www.radiohead.com" target="_blank" rel="noopener">radiohead.com</a></nav>
+<p>An unofficial fan project. It is not affiliated with or endorsed by Radiohead or their labels, and it includes no music.</p>
+<p>This site sets no cookies and follows nobody around. Its pictures and sounds are made in your browser.</p>
+</div></footer>
+<button id="stage" type="button" hidden aria-label="The world as an instrument. Keys 1 to 0 play notes, and Escape brings the page back."><span>Slide a finger across it to play. Tap to come back.</span></button>
+</body>
+</html>
