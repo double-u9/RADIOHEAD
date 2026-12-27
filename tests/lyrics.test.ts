@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { activeLineIndex, parseLyrics } from "@/lib/lyrics";
@@ -45,4 +47,19 @@ test("finds the line being sung", () => {
 test("with a lead a line counts early, but leaves the one before it half its time", () => {
   const lyrics = parseLyrics("[00:10.00] a\n[00:10.40] b\n[00:20.00] c")!;
   assert.deepEqual([9.4, 9.6, 10.1, 10.3, 19.5, 19.6].map((t) => activeLineIndex(lyrics, t, 0.5)), [-1, 0, 0, 1, 2, 2]);
+});
+
+test("the site's own lyrics are timed from start to end", () => {
+  const files = readdirSync("lyrics", { recursive: true, encoding: "utf-8" }).filter((file) => file.endsWith(".lrc"));
+  assert.ok(files.length > 150);
+  for (const file of files) {
+    const text = readFileSync(join("lyrics", file), "utf-8");
+    if (text.startsWith("[au:")) continue;
+    const lyrics = parseLyrics(text);
+    assert.ok(lyrics?.synced, file);
+    const times = text.trimEnd().split("\n").map((line) => /^\[(\d\d):(\d\d\.\d\d)\]/.exec(line));
+    assert.ok(times.every(Boolean), `${file} has a line without a time`);
+    const seconds = times.map((t) => Number(t![1]) * 60 + Number(t![2]));
+    assert.ok(seconds.every((s, i) => !i || s >= seconds[i - 1]), `${file} goes back in time`);
+  }
 });
