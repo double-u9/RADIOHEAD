@@ -19,8 +19,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css">
-<script defer src="site.js"></script>
+<link rel="stylesheet" href="site.css?517a9620">
+<script defer src="site.js?517a9620"></script>
 </head>
 <body data-page="player.html">
 <canvas id="wall" aria-hidden="true"></canvas>
@@ -44,7 +44,7 @@
           <span class="press"><canvas data-ring aria-hidden="true"></canvas><button type="button" class="round big" data-play aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M7 4v16l13-8z"/><path class="rest" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button></span>
           <button type="button" class="round" data-next aria-label="Next album"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.500 5H18v14h-2.500zM4 5v14l10.500-7z"/></svg></button>
         </div>
-        <div class="line"><span data-now>0:00</span><input type="range" min="0" max="1000" value="0" data-seek aria-label="Place in the signal"><span data-length>0:45</span></div>
+        <div class="line"><span data-now>0:00</span><input type="range" min="0" max="1000" value="0" style="--at:0%" data-seek aria-label="Place in the signal"><span data-length>0:45</span></div>
         <div class="line"><span id="volume-name">Volume</span><input type="range" min="0" max="100" value="70" data-volume aria-labelledby="volume-name"></div>
         <button type="button" class="button quiet" data-dive aria-pressed="false">Sink it under water</button>
       </div>

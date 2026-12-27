@@ -177,6 +177,7 @@ input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
 .player { min-height: 100svh; padding-block: 3rem 5rem; }
 .player .wrap { display: grid; gap: 1.5rem; }
 .player h1 { font-size: clamp(2.7rem, 7vw, 6rem); max-width: 9em; }
+.player .lead { color: #fff; font-weight: 500; text-shadow: 0 0 10px rgb(0 0 0 / 0.55); }
 .desk { display: grid; gap: 1.25rem; margin-top: 1rem; }
 .deck, .equalizer { background: rgb(0 0 0 / 0.84); box-shadow: inset 0 0 0 1px var(--line); border-radius: 0; padding: clamp(1.25rem, 3vw, 2rem); display: grid; gap: 0.75rem; align-content: space-between; min-width: 0; }
 .deck { justify-items: center; text-align: center; }
@@ -224,6 +225,7 @@ kbd[data-down] { background: var(--mood); color: #000; transform: translateY(3px
 @media (min-width: 60rem) { .caps, .facts { grid-template-columns: 1fr 1fr; } .facts div { padding-block: 1.5rem; } }
 .tape { width: 100%; max-width: 34rem; font-family: Inter, system-ui, sans-serif; }
 @media (min-width: 60rem) { .two { grid-template-columns: 1fr 1fr; align-items: center; gap: 5rem; } }
+.two .huge { font-size: clamp(3.1rem, 6.4vw, 7rem); }
 .two > div { display: grid; gap: 1.25rem; }
 
 /* Download */
