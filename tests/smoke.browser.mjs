@@ -130,6 +130,10 @@ test("the lyrics follow the song, line by line", async () => {
   await visible(`${PLAYER} [aria-label="Pause"]`);
   await page.keyboard.press("l");
   for (const line of [1, 2]) await visible(`[aria-label="Lyrics"] [data-line="${line}"][aria-current="true"]`);
+  // The sung line is the only one in ink
+  assert.equal(await page.locator('[aria-label="Lyrics"] .hand').count() > 2, true);
+  assert.equal(await page.locator('[aria-label="Lyrics"] .hand[data-sung] .ink').count() > 0, true);
+  assert.equal(await page.locator('[aria-label="Lyrics"] .hand[data-sung]').count(), 1);
 });
 
 test("the album covers are thumbnails, not the full pictures", async () => {

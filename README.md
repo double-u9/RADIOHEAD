@@ -66,7 +66,7 @@ This is an unofficial fan project. It is not affiliated with or endorsed by Radi
   - a full-screen view where the cover is a sheet of 3D glass: it breaks around the pointer, moves with the beat, and holding it sinks the music under water
   - gapless playback, or a crossfade of 3 to 12 seconds
   - a queue you can reorder, shuffle, repeat, favourites and a sleep timer
-  - lyrics that follow the song when an `.lrc` file is available; click a line to jump to it
+  - lyrics that follow the song when an `.lrc` file is available; click a line to jump to it. They wait in pencil, and a pen writes each line while it is sung, in a hand and a colour of its own for every album
   - a 10-band equalizer with presets and a live spectrum
   - keyboard shortcuts and system media controls
   - your queue, position and settings kept in the browser between visits

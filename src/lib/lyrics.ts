@@ -68,3 +68,14 @@ export function activeLineIndex(lyrics: Lyrics, time: number, lead = 0): number 
   }
   return active;
 }
+
+/** The voice rarely fills the whole time until the next line, and a pen that crawls looks stuck */
+const [SUNG_PART, SLOWEST_LETTER] = [0.72, 0.13];
+
+/** About how long the line at `index` is sung, in seconds */
+export function sungFor({ lines }: Lyrics, index: number): number {
+  const line = lines[index];
+  if (line?.time == null) return 0;
+  const until = lines[index + 1]?.time ?? Infinity;
+  return Math.max(0.3, Math.min((until - line.time) * SUNG_PART, line.text.length * SLOWEST_LETTER));
+}
