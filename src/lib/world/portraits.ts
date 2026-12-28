@@ -13,16 +13,35 @@ export interface Figure {
   light: Float32Array;
   /** Letters: as large as the screen, and all equally bright */
   isText?: boolean;
+  /** Photos: how it is framed */
+  pose?: Pose;
 }
 
-/** Where the photo is on the page. Must match its classes in BandMembersShowcase. */
+/** The part of the page behind everything, in pixels. The photo and the particles share it. */
 export interface Stage {
   width: number;
   height: number;
 }
-const WIDE_PX = 768;
-/** On an upright phone a wide photo fills this much of the height, and its sides are cut off */
-const CROP = { height: 0.62, x: 0.63 };
+
+/** Where a head goes: its middle as a share of the width, its size and its top as shares of the height. */
+interface Spot {
+  x: number;
+  height: number;
+  top?: number;
+}
+
+/** Photos are framed by the head, so nobody is cut off by the menu or much smaller than the others. */
+export interface Pose {
+  /** The photo, and the head in it from the hair to the chin, in pixels of the file */
+  width: number;
+  height: number;
+  head: { x: number; top: number; height: number };
+  /** On an upright screen, and on one that is wider than high */
+  tall: Spot;
+  wide: Spot;
+}
+/** The menu ends here. On a small screen the words come up to the face, so it stands a little higher. */
+const clearOf = ({ width, height }: Stage) => (width > height ? 58 : height < 720 ? 62 : 84);
 
 const DISTANCE = 2.4;
 /** How far the light parts of the photo come forward */
@@ -36,32 +55,34 @@ export const PORTRAIT: World = {
   front: true,
 };
 
-export function placeOf({ width, height }: Stage, figure: { width: number; height: number }) {
-  const isWide = width >= WIDE_PX;
-  const isCropped = !isWide && height >= width && figure.width > figure.height;
-  const scale = isCropped
-    ? Math.max(width / figure.width, (height * CROP.height) / figure.height)
-    : Math.min(width / figure.width, height / figure.height);
-  const size = { width: figure.width * scale, height: figure.height * scale };
+export function placeOf(stage: Stage, pose: Pose) {
+  const { width, height } = stage;
+  const isWide = width > height;
+  const spot = isWide ? pose.wide : pose.tall;
+  const scale = (spot.height * height) / pose.head.height;
+  const top = Math.max(clearOf(stage), (spot.top ?? 0.09) * height);
   return {
-    ...size,
-    left: (width - size.width) * (isWide ? 0.8 : isCropped ? CROP.x : 1),
-    top: isWide ? (height - size.height) / 2 : 0,
+    width: pose.width * scale,
+    height: pose.height * scale,
+    left: spot.x * width - pose.head.x * scale,
+    top: top - pose.head.top * scale,
   };
 }
 
 /** `lens` is the tangent of half the camera's field of view. */
 export function buildPortrait(figure: Figure, stage: Stage, count: number, lens: number): Formation {
-  const place = placeOf(stage, figure);
-  const isOnStage = (column: number) => {
+  // Words are drawn over the whole stage
+  const place = figure.pose ? placeOf(stage, figure.pose) : { ...stage, left: 0, top: 0 };
+  const isOnStage = (column: number, row: number) => {
     const x = place.left + ((column + 0.5) / figure.width) * place.width;
-    return x >= 0 && x <= stage.width;
+    const y = place.top + ((row + 0.5) / figure.height) * place.height;
+    return x >= 0 && x <= stage.width && y >= 0 && y <= stage.height;
   };
   // Bright places get more particles, and dark clothes still get a few
   const totals = new Float32Array(figure.light.length);
   let total = 0;
   figure.light.forEach((light, i) => {
-    total += light > 0.02 && isOnStage(i % figure.width) ? 0.02 + light ** 1.4 : 0;
+    total += light > 0.02 && isOnStage(i % figure.width, Math.floor(i / figure.width)) ? 0.02 + light ** 1.4 : 0;
     totals[i] = total;
   });
   const points = new Float32Array(count * 4);

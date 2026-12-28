@@ -125,7 +125,7 @@ export default function MiniPlayer({ album, track, lyrics, lyricsAvailable }: Mi
             <button
               type="button"
               onClick={toggleExpanded}
-              className={`max-w-full truncate text-left text-sm font-semibold text-white ${FOCUS_RING}`}
+              className={`line-clamp-2 max-w-full text-left text-sm leading-tight font-semibold text-white ${FOCUS_RING}`}
             >
               <TunedText text={track.title} isOn duration={600} world={album.id as SceneId} />
             </button>

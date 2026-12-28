@@ -1,7 +1,7 @@
 import { getImageProps } from "next/image";
 import { members } from "@/data/members";
 import type { WorldId } from "./formations";
-import type { Figure } from "./portraits";
+import type { Figure, Pose } from "./portraits";
 
 /** Something on the page that the particles can take the exact shape of. */
 export interface FigureSource {
@@ -17,13 +17,13 @@ const SMALL_WIDTH = 260;
 const TEXT_WIDTH = 900;
 
 /** Reads how bright each part of a photo is. A small copy of it is enough. */
-async function loadPhoto(src: string): Promise<Figure> {
+async function loadPhoto(src: string, pose: Pose): Promise<Figure> {
   const image = new Image();
   image.src = getImageProps({ src, alt: "", width: 192, height: 192 }).props.src;
   await image.decode();
   const width = SMALL_WIDTH;
   const height = Math.round((width * image.naturalHeight) / image.naturalWidth);
-  return read(width, height, (ctx) => ctx.drawImage(image, 0, 0, width, height));
+  return { ...read(width, height, (ctx) => ctx.drawImage(image, 0, 0, width, height)), pose };
 }
 
 function read(width: number, height: number, draw: (ctx: CanvasRenderingContext2D) => void): Figure {
@@ -73,12 +73,12 @@ export async function readText(element: HTMLElement, stage: HTMLElement): Promis
 }
 
 const sources = new Map<string, FigureSource>(
-  members.map(({ id, world, image }, i) => [
+  members.map(({ id, world, image, pose }, i) => [
     id,
     {
       world,
       near: [members[i + 1]?.id, members[i - 1]?.id].filter(Boolean),
-      load: () => loadPhoto(image).catch(() => null),
+      load: () => loadPhoto(image, pose).catch(() => null),
     },
   ])
 );

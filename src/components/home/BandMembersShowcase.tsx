@@ -13,6 +13,7 @@ import { members, type Member } from "@/data/members";
 import { useHold } from "@/hooks/useHold";
 import { useLight } from "@/hooks/useLight";
 import { useStops } from "@/hooks/useStops";
+import { placeOf, type Stage } from "@/lib/world/portraits";
 import { usePlayerStore } from "@/store/player-store";
 import { useWorldStore } from "@/store/world-store";
 
@@ -82,13 +83,30 @@ function useClips() {
   return clips;
 }
 
-function Picture({ member, clip }: { member: Member; clip?: string }) {
+/** The size of the canvas behind the page, where the particles stand. The photo has to meet them there. */
+function useStage(): Stage | null {
+  const [stage, setStage] = useState<Stage | null>(null);
+  useEffect(() => {
+    const canvas = document.querySelector("canvas[data-world]");
+    if (!canvas) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      setStage({ width, height });
+    });
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, []);
+  return stage;
+}
+
+function Picture({ member, stage, clip }: { member: Member; stage: Stage; clip?: string }) {
   const [isClipReady, setIsClipReady] = useState(false);
-  // Must match placeOf in portraits.ts, where the particles find the photo
-  const fit = `object-contain object-right-top md:object-[80%_center] ${
-    member.isLandscape ? "max-md:portrait:h-[62%]! max-md:portrait:object-cover max-md:portrait:object-[63%_0]" : ""
-  }`;
-  const sizes = member.isLandscape ? "(max-width: 48rem) 180vw, 100vw" : "100vw";
+  const place = placeOf(stage, member.pose);
+  const image = (alt: string, className = "") => (
+    <div className={`photo-edges absolute ${className}`} style={place}>
+      <Image src={member.image} alt={alt} fill sizes={`${Math.ceil(place.width / 100) * 100}px`} />
+    </div>
+  );
   return (
     <>
       {clip && (
@@ -104,7 +122,7 @@ function Picture({ member, clip }: { member: Member; clip?: string }) {
       )}
       {!isClipReady && (
         <>
-          <Image src={member.image} alt={member.name} fill sizes={sizes} className={`${fit} opacity-90`} />
+          {image(member.name, "opacity-90")}
           {GHOSTS.map(({ x, scale, delay, color }) => (
             <motion.div
               key={x}
@@ -115,7 +133,7 @@ function Picture({ member, clip }: { member: Member; clip?: string }) {
               className="absolute inset-0 mix-blend-screen motion-reduce:hidden"
               style={{ filter: color }}
             >
-              <Image src={member.image} alt="" fill sizes={sizes} className={fit} />
+              {image("")}
             </motion.div>
           ))}
         </>
@@ -133,6 +151,7 @@ export default function BandMembersShowcase() {
   const reducedMotion = useReducedMotion();
   const isLit = !hasNoScene && !reducedMotion;
   const clips = useClips();
+  const stage = useStage();
   const [watched, setWatched] = useState<Member | null>(null);
   const [hasHeld, setHasHeld] = useState(false);
   const member = members[index];
@@ -160,9 +179,9 @@ export default function BandMembersShowcase() {
               initial="hidden"
               animate={isHere && isPhoto ? "shown" : "hidden"}
               exit="gone"
-              className={`scan absolute inset-0 ${member.isLandscape ? "fade-landscape" : ""}`}
+              className="scan absolute inset-0"
             >
-              {(isPhoto || isHeld) && <Picture member={member} clip={clips[member.id]} />}
+              {stage && (isPhoto || isHeld) && <Picture member={member} stage={stage} clip={clips[member.id]} />}
             </motion.div>
             <div
               aria-hidden
@@ -178,7 +197,7 @@ export default function BandMembersShowcase() {
               </motion.p>
               <motion.h2
                 variants={written}
-                className={`${rockSalt.className} mb-4 w-fit text-4xl leading-tight text-[#FF0000] md:mb-6 md:text-6xl lg:text-[6rem] short:mb-2 short:text-3xl`}
+                className={`${rockSalt.className} mb-4 w-fit text-4xl leading-tight text-[#FF0000] md:mb-6 md:text-6xl lg:text-[6rem] short:mb-2 short:text-3xl small:mb-2 small:text-2xl`}
               >
                 {member.name}
               </motion.h2>
@@ -211,9 +230,7 @@ export default function BandMembersShowcase() {
 
         {isLit && (
           <p
-            className={`pointer-events-none absolute left-6 text-sm text-white/80 transition-opacity duration-700 md:top-20 md:left-16 md:max-w-none lg:left-24 short:hidden small:hidden ${
-              member.isLandscape ? "top-16" : "top-20 max-w-36"
-            } ${
+            className={`pointer-events-none absolute top-14 left-6 text-sm text-white/80 transition-opacity duration-700 md:top-20 md:left-16 lg:left-24 short:hidden small:hidden ${
               isHere && isPhoto && !hasHeld ? "opacity-100 delay-1000" : "opacity-0"
             }`}
           >
