@@ -534,6 +534,43 @@ body.player-open > [data-world] {
   font-weight: 400;
   color: var(--mood);
 }
+/* Lyrics in handwriting: pencil until they are sung, then the pen goes over them */
+.hand {
+  word-spacing: 0.1em;
+}
+.hand svg {
+  display: inline-block;
+  vertical-align: -0.23em;
+  overflow: visible;
+}
+.hand path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hand[data-sung] .pencil {
+  opacity: 0.3;
+}
+.hand .slip path {
+  stroke: var(--mood);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hand .ink path,
+  .hand .slip path {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.05;
+    animation: write 0.1s linear forwards;
+  }
+  .hand.is-paused path {
+    animation-play-state: paused;
+  }
+}
+@keyframes write {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
 /* Words that wait in the dark until they are read */
 .lit span {
   transition: opacity 0.35s ease;

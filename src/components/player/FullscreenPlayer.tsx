@@ -23,7 +23,7 @@ import {
 import { useBackButton } from "@/hooks/useBackButton";
 import { useModal } from "@/hooks/useModal";
 import { useActiveLine } from "@/hooks/useActiveLine";
-import type { Lyrics } from "@/lib/lyrics";
+import { sungFor, type Lyrics } from "@/lib/lyrics";
 import { formatTime, getAlbumHref, getCoverUrl, trackKey } from "@/lib/player-media";
 import { moodOf } from "@/lib/world/moods";
 import type { SceneId } from "@/lib/world/scene";
@@ -31,6 +31,7 @@ import { usePlayerStore, type PlayerPanel } from "@/store/player-store";
 import { useWorldStore } from "@/store/world-store";
 import type { Album, Track } from "@/types";
 import TapeButton from "@/components/tape/TapeButton";
+import HandText from "@/components/text/HandText";
 import TunedText from "@/components/text/TunedText";
 import { FOCUS_RING, IconButton, VolumeControl } from "./controls";
 import CoverStage from "./CoverStage";
@@ -93,6 +94,7 @@ function useIdle(enabled: boolean) {
 function CurrentLyric({ lyrics, world, isAlone }: { lyrics: Lyrics; world: SceneId; isAlone: boolean }) {
   const index = useActiveLine(lyrics);
   const text = lyrics.lines[index]?.text;
+  const isPlaying = usePlayerStore((s) => s.isPlaying);
   return (
     <AnimatePresence mode="wait" initial={false}>
       {text && (
@@ -101,12 +103,20 @@ function CurrentLyric({ lyrics, world, isAlone }: { lyrics: Lyrics; world: Scene
           exit={{ opacity: 0, transition: { duration: 0.12 } }}
           className={`text-balance text-white ${
             isAlone
-              ? "leading-[0.98] font-black tracking-[-0.04em]"
+              ? "text-(length:--tall) leading-[0.98] font-black tracking-[-0.04em] landscape:text-(length:--wide)"
               : "text-xl leading-snug font-semibold tracking-tight wide:text-right wide:text-2xl"
           }`}
-          style={isAlone ? { fontSize: `clamp(2.4rem, min(${Math.max(8, 15 - text.length / 9)}vw, 15vh), 8rem)` } : undefined}
+          style={
+            isAlone
+              ? ({
+                  "--tall": `clamp(2.4rem, min(${Math.max(8, 15 - text.length / 9)}vw, 15vh), 8rem)`,
+                  // Under the cover: a pen is too thin to be read across it
+                  "--wide": "clamp(1.6rem, 8vh, 5.5rem)",
+                } as React.CSSProperties)
+              : undefined
+          }
         >
-          <TunedText text={text} isOn duration={450} world={world} />
+          <HandText text={text} world={world} isSung seconds={sungFor(lyrics, index)} isPaused={!isPlaying} />
         </motion.p>
       )}
     </AnimatePresence>
@@ -219,7 +229,7 @@ export default function FullscreenPlayer({
       >
         <h2
           className={`font-black tracking-[-0.035em] text-white ${
-            panel ? "line-clamp-2 text-lg leading-tight pb-1 wide:text-4xl wide:leading-[1.1] short:text-lg" : `line-clamp-4 pb-[0.12em] text-(length:--tall) leading-[0.95] text-balance landscape:text-(length:--wide) ${
+            panel ? "line-clamp-2 text-lg leading-tight pb-1 wide:text-4xl wide:leading-[1.1] short:text-lg" : `pb-[0.12em] text-(length:--tall) leading-[0.95] text-balance landscape:text-(length:--wide) ${
                   track.title.length < LONG_NAME ? "" : "landscape:max-w-[29vw]"
                 }`
           }`}

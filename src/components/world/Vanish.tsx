@@ -6,12 +6,12 @@ import { useBackButton } from "@/hooks/useBackButton";
 import { useInstrument } from "@/hooks/useInstrument";
 import { useLyrics } from "@/hooks/useLyrics";
 import { useActiveLine } from "@/hooks/useActiveLine";
-import type { Lyrics } from "@/lib/lyrics";
+import { sungFor, type Lyrics } from "@/lib/lyrics";
 import { getAlbumWorld } from "@/lib/player-media";
 import type { SceneId } from "@/lib/world/scene";
 import { usePlayerStore } from "@/store/player-store";
 import { useWorldStore } from "@/store/world-store";
-import TunedText from "../text/TunedText";
+import HandText from "../text/HandText";
 import { FOCUS_RING } from "../player/controls";
 
 const HINT_MS = 6000;
@@ -28,7 +28,7 @@ function Line({ lyrics, world }: { lyrics: Lyrics; world: SceneId }) {
           className="block leading-[0.98] font-black tracking-[-0.04em] text-balance text-white"
           style={{ fontSize: `clamp(2.2rem, min(${Math.max(7, 13 - text.length / 9)}vw, 14vh), 7rem)` }}
         >
-          <TunedText text={text} isOn duration={450} world={world} />
+          <HandText text={text} world={world} isSung seconds={sungFor(lyrics, index)} />
         </motion.span>
       )}
     </AnimatePresence>

@@ -3,9 +3,9 @@
 import { useEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
 import { useActiveLine } from "@/hooks/useActiveLine";
-import type { Lyrics } from "@/lib/lyrics";
+import { sungFor, type Lyrics } from "@/lib/lyrics";
 import { usePlayerStore } from "@/store/player-store";
-import TunedText from "@/components/text/TunedText";
+import HandText from "@/components/text/HandText";
 import type { SceneId } from "@/lib/world/scene";
 import { FOCUS_RING } from "./controls";
 
@@ -21,6 +21,7 @@ interface LyricsPanelProps {
 export default function LyricsPanel({ lyrics, loading, world }: LyricsPanelProps) {
   const active = useActiveLine(lyrics);
   const seek = usePlayerStore((s) => s.seek);
+  const isPlaying = usePlayerStore((s) => s.isPlaying);
   const reducedMotion = useReducedMotion();
   const scrollRef = useRef<HTMLDivElement>(null);
   const lastTouched = useRef(0);
@@ -78,11 +79,17 @@ export default function LyricsPanel({ lyrics, loading, world }: LyricsPanelProps
                 }}
                 className={`origin-left px-2 py-2 text-left text-[clamp(2rem,4vw,3.6rem)] leading-[1.05] font-black tracking-[-0.035em] text-white transition-[opacity,transform] duration-500 hover:opacity-100! ${FOCUS_RING}`}
                 style={{
-                  opacity: i === active ? 1 : Math.max(0.16, 0.5 - distance * 0.07),
+                  opacity: i === active ? 1 : Math.max(0.28, 0.66 - distance * 0.07),
                   transform: i === active ? "none" : "scale(0.72)",
                 }}
               >
-                {text && i === active ? <TunedText text={text} isOn duration={350} world={world} /> : text || <span aria-hidden className="text-[0.6em] tracking-[0.3em]">•••</span>}
+                {text ? (
+                  <HandText text={text} world={world} isSung={i === active} seconds={sungFor(lyrics, i)} isPaused={!isPlaying} />
+                ) : (
+                  <span aria-hidden className="text-[0.6em] tracking-[0.3em]">
+                    •••
+                  </span>
+                )}
               </button>
             );
           })}
