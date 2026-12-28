@@ -40,6 +40,23 @@ import QueuePanel from "./QueuePanel";
 import SeekBar from "./SeekBar";
 import SoundPanel from "./SoundPanel";
 
+/** From here on a name would lie across the cover, so it keeps to the space under it, or beside it on a wide screen */
+const LONG_NAME = 18;
+
+function titleSizes({ length }: string) {
+  const line = 150 / length;
+  if (length < LONG_NAME) {
+    const size = `clamp(2rem, min(13vw, 15vh, ${line.toFixed(1)}vw), 8rem)`;
+    return { "--tall": size, "--wide": size };
+  }
+  return {
+    // Two lines
+    "--tall": `clamp(1.15rem, ${Math.min(7.8, 280 / length).toFixed(1)}vw, 4rem)`,
+    // Up to four
+    "--wide": `clamp(1.25rem, min(7vh, ${Math.min(3.8, 155 / length).toFixed(1)}vw), 6rem)`,
+  };
+}
+
 const IDLE_MS = 4500;
 const COVERED_MS = 700;
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -202,13 +219,11 @@ export default function FullscreenPlayer({
       >
         <h2
           className={`font-black tracking-[-0.035em] text-white ${
-            panel ? "line-clamp-2 text-lg leading-tight pb-1 wide:text-4xl wide:leading-[1.1] short:text-lg" : "leading-[0.92] text-balance"
+            panel ? "line-clamp-2 text-lg leading-tight pb-1 wide:text-4xl wide:leading-[1.1] short:text-lg" : `line-clamp-4 pb-[0.12em] text-(length:--tall) leading-[0.95] text-balance landscape:text-(length:--wide) ${
+                  track.title.length < LONG_NAME ? "" : "landscape:max-w-[29vw]"
+                }`
           }`}
-          style={
-            panel
-              ? undefined
-              : { fontSize: `clamp(2rem, min(13vw, 15vh, ${Math.round(150 / track.title.length)}vw), 8rem)` }
-          }
+          style={panel ? undefined : (titleSizes(track.title) as React.CSSProperties)}
         >
           <TunedText text={track.title} isOn world={album.id as SceneId} dances={isPlaying && !panel} />
         </h2>
@@ -258,7 +273,7 @@ export default function FullscreenPlayer({
             accentRGB={album.accentColorRGB}
             rootRef={rootRef}
             isIdle={isIdle}
-            className={panel ? "w-16 wide:w-[min(30vw,46vh)] short:w-[24vh]" : "w-[min(74vw,54vh)] short:w-[44vh]"}
+            className={panel ? "w-16 wide:w-[min(30vw,46vh)] short:w-[24vh]" : "w-[min(74vw,54vh)] short:w-[44vh] small:mb-10 small:w-[min(74vw,35vh)]"}
           />
           {panel && <div className="relative min-w-0 flex-1 wide:w-full wide:flex-none">{title}</div>}
         </div>

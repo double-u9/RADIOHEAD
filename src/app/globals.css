@@ -541,18 +541,12 @@ body.player-open > [data-world] {
 .lit [data-lit="false"] {
   opacity: 0.22;
 }
-/* The foot of a wide photo on a phone, where it ends in the middle of the screen */
-.scan.fade-landscape {
-  @media (width < 48rem) and (orientation: portrait) {
-    mask-image:
-      linear-gradient(to bottom, #000 42%, transparent 62%),
-      repeating-linear-gradient(
-        to bottom,
-        #000 0 calc(var(--scan, 1) * 7px),
-        transparent calc(var(--scan, 1) * 7px) 7px
-      );
-    mask-composite: intersect;
-  }
+/* Photos end where the camera stopped, in the middle of an arm or a guitar. On the page they fade there. */
+.photo-edges {
+  mask-image:
+    linear-gradient(to right, transparent, #000 9%, #000 91%, transparent),
+    linear-gradient(to bottom, #000 78%, transparent);
+  mask-composite: intersect;
 }
 
 /* The needle on the opening screen looks for a station by itself, which shows that it can move */

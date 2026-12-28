@@ -532,6 +532,27 @@ test("the vanished world is played by sliding over it, and only a tap leaves it"
   await page.locator("main").waitFor({ state: "visible" });
 });
 
+test("a long song name is whole and stays off the cover", async () => {
+  await tuneIn();
+  for (const [width, height] of [[412, 839], [360, 640], [839, 412], [1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    await open("/albums/moon-shaped-pool");
+    await page.locator("main li button").filter({ hasText: "Tinker Tailor" }).first().press("Enter");
+    await page.getByLabel("Open player").press("Enter");
+    const dialog = page.getByRole("dialog", { name: "Now playing" });
+    await dialog.getByRole("heading", { name: /Beggar Man Thief/ }).waitFor();
+    await page.waitForTimeout(1500);
+    const { name, cover, hidden } = await dialog.evaluate((node) => {
+      const heading = node.querySelector("h2");
+      const box = (each) => each.getBoundingClientRect().toJSON();
+      return { name: box(heading), cover: box(node.querySelector("[data-cover]")), hidden: heading.scrollHeight - heading.clientHeight };
+    });
+    assert.ok(name.top >= cover.bottom - 2 || name.right <= cover.left + 2, `the name lies on the cover at ${width}x${height}`);
+    assert.ok(hidden < 8, `the name is cut at ${width}x${height}`);
+    await page.keyboard.press("Escape");
+  }
+});
+
 test("reporting an issue opens the repository with the page filled in", async () => {
   await tuneIn();
   await open("/albums/kid-a");
@@ -636,7 +657,8 @@ test("a tape is recorded, wound, turned over and given away", async () => {
 
   // Half a turn of the right reel, by hand
   const reel = page.getByRole("slider", { name: "Wind the tape" });
-  await reel.scrollIntoViewIfNeeded();
+  // Waits until the reel stands still
+  await reel.hover();
   const box = await reel.boundingBox();
   const [x, y] = [box.x + box.width * 0.767, box.y + box.height / 2];
   await page.mouse.move(x, y - 30);
